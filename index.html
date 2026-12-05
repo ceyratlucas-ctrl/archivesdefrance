@@ -91,7 +91,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <section id="p-admin" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Administration</h2>
 <div id="a-lock"><p class="sub" id="a-msg"></p><form id="f-lock" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="a-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input type="password" id="a-pw" required></div></div><div class="act"><button class="btn" id="a-go">Se connecter</button></div></form></div>
 <div id="a-main" class="hidden"><p class="sub">Connecté : <b id="a-who"></b> · <button class="btn sec" id="a-out">Se déconnecter</button></p><div class="note warn" id="a-mem"></div>
-<form id="f-add" autocomplete="off"><div class="grid"><div><label><em>1</em>Département</label><div class="cb" id="a-dept"></div></div><div><label><em>2</em>Commune</label><div class="cb" id="a-com"></div></div>
+<form id="f-add" autocomplete="off"><div class="grid"><div><label><em>1</em>Pays</label><div class="cb" id="a-pays-acte"></div></div><div><label><em>2</em>Région / département</label><div class="cb" id="a-dept"></div></div><div><label><em>3</em>Commune / ville</label><div class="cb" id="a-com"></div></div>
 <div><label><em>3</em>Type d’acte</label><select id="a-type"></select></div><div><label><em>4</em>Année</label><input id="a-year" type="number" inputmode="numeric" min="1000" max="2100" required></div>
 <div><label id="a-l-nom">Nom</label><input id="a-nom" required></div><div><label id="a-l-pre">Prénom</label><input id="a-pre"></div><div id="a-c-sexe"><label>Sexe</label><select id="a-sexe"><option value="I">Inconnu / non précisé</option><option value="F">Féminin</option><option value="M">Masculin</option></select></div>
 <div class="full" id="a-c-lieu"><label>Département de naissance (facultatif)</label><div class="cb" id="a-lieu-dept"></div><label id="a-lieu-com-label">Commune de naissance</label><div class="cb" id="a-lieu-com"></div></div><div><label>Pays de naissance (facultatif)</label><input id="a-lieu-pays" placeholder="Ex. France, Espagne, Algérie"></div>
@@ -567,7 +567,19 @@ $('u-list').onclick=async e=>{const b=e.target.closest('[data-u]');if(b&&session
 /* Sauvegarde / restauration */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 
-const ad=combo($('a-dept'),'Département',i=>alink(i)),ac=combo($('a-com'),'Commune');const alink=linkDept(ad,ac);ad.set(DEPTS);ac.disable(true);
+const ad=combo($('a-dept'),'Région / département',i=>linkActCountryDept(i)),ac=combo($('a-com'),'Commune / ville');ad.set(DEPTS);ac.disable(true);
+const ap=combo($('a-pays-acte'),'Rechercher un pays',i=>chooseActCountry(i));let actCountry='FR';
+async function loadActCountries(){try{const r=await fetch('https://countriesnow.space/api/v0.1/countries/positions');const j=await r.json();if(!j.error&&Array.isArray(j.data)){const rows=j.data.map(x=>({value:(x.iso2||'').toUpperCase(),name:x.name,label:x.name+' ('+(x.iso2||'').toUpperCase()+')'})).filter(x=>x.value).sort((a,b)=>a.name.localeCompare(b.name,'fr'));ap.set(rows);const fr=rows.find(x=>x.value==='FR');if(fr)ap.select('FR');}}catch(e){ap.set([{value:'FR',name:'France',label:'France (FR)'}]);ap.select('FR')}}
+async function chooseActCountry(i){actCountry=i?.value||'';ad.set([]);ac.set([]);ac.disable(true);if(!i){ad.disable(true);return}ad.disable(false);
+ if(actCountry==='FR'){ad.set(DEPTS);$('a-dept').previousElementSibling.textContent='Région / département';return}
+ $('a-dept').previousElementSibling.textContent='Région / subdivision';
+ try{const r=await fetch('https://countriesnow.space/api/v0.1/countries/states',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:i.name})});const j=await r.json();const rows=(j.data?.states||[]).map(x=>({value:x.state_code||x.name,name:x.name,label:x.name}));ad.set(rows);if(!rows.length)ad.set([{value:i.value,name:i.name,label:'Subdivision non disponible pour ce pays'}]);}
+ catch(e){ad.set([])}
+}
+async function linkActCountryDept(i){ac.set([]);ac.disable(true);if(!i||actCountry==='FR'){if(i){ac.set(communes(i.value));ac.disable(false)}return}
+ try{const r=await fetch('https://countriesnow.space/api/v0.1/countries/state/cities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:ap.item?.name,state:i.name})});const j=await r.json();ac.set((j.data||[]).map(x=>({value:x,label:x})));ac.disable(false)}catch(e){ac.set([]);ac.disable(true)}
+}
+loadActCountries();
 const ald=combo($('a-lieu-dept'),'Département',i=>albirth(i)),alc=combo($('a-lieu-com'),'Commune');const albirth=linkDept(ald,alc);ald.set(DEPTS);alc.disable(true);
 const aeld=combo($('a-ep-lieu-dept'),'Département',i=>aelbirth(i)),aelc=combo($('a-ep-lieu-com'),'Commune');const aelbirth=linkDept(aeld,aelc);aeld.set(DEPTS);aelc.disable(true);
 const kind=()=>{const t=$('a-type').value;return{n:/^(Naissance|Baptême)$/.test(t),d:/^(Décès|Sépulture)$/.test(t),m:/^(Mariage|Divorce)/.test(t)}};

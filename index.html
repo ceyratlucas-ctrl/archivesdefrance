@@ -676,8 +676,8 @@ $('d-res').onclick=async e=>{
    if(!a)throw new Error('Acte introuvable. Relance la recherche.');
    editingActId=a.id;
    ad.select(a.dept);ac.select(a.commune);
-   ald.select(a.lieu_dept||'');if(a.lieu)alc.select(a.lieu);
-   aeld.select(a.ep_lieu_dept||'');if(a.ep_lieu)aelc.select(a.ep_lieu);
+   ald.select(a.lieu_dept||'');if(a.lieu)alc.select(a.lieu);$('a-lieu-pays').value=a.lieu_pays||'';
+   aeld.select(a.ep_lieu_dept||'');if(a.ep_lieu)aelc.select(a.ep_lieu);$('a-ep-lieu-pays').value=a.ep_lieu_pays||'';
    $('a-type').value=a.type;$('a-year').value=a.year;$('a-nom').value=a.nom||'';$('a-pre').value=a.prenom||'';$('a-sexe').value=a.sexe||'I';
    $('a-dnaiss').value=a.naiss||'';$('a-ddeces').value=a.deces||'';$('a-epnom').value=a.epoux||'';$('a-epprenom').value=a.epPre||'';$('a-epnaiss').value=a.epNaiss||'';$('a-dmar').value=a.dmar||'';
    typeUI();$('a-save').textContent='Enregistrer les modifications';$('a-cancel-edit').classList.remove('hidden');

@@ -105,7 +105,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <div id="a-users" class="hidden"><h4>Personnes autorisées</h4><form id="f-user" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="u-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input id="u-pw" type="password" required></div></div><div class="act"><button class="btn">Ajouter cette personne</button><span class="note" id="u-ok"></span></div></form><div id="u-list" style="margin-top:14px"></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Nombre d’actes indexés par personne, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div></div></div></section>
 
 <section id="p-del" class="hidden"><button class="back" data-go="admin">← Retour</button><div class="panel"><h2>Rechercher un acte</h2><p class="sub">Renseignez un ou plusieurs critères, consultez la fiche, puis choisissez de modifier ou supprimer l’acte.</p>
-<form id="f-del" autocomplete="off"><div class="grid"><div><label>Type d’acte</label><select id="d-type"><option value="">Tous les types</option><option>Naissance</option><option>Mariage</option><option>Décès</option><option>Baptême</option><option>Sépulture</option></select></div><div><label>Prénom</label><input id="d-pre"></div><div><label>Nom</label><input id="d-nom"></div><div><label>Département</label><input id="d-dep" placeholder="Nom ou code du département"></div><div><label>Commune</label><input id="d-com"></div><div><label>Date</label><input id="d-date" placeholder="Année ou date (ex. 1905)"></div><div><label>ID de l’acte</label><input id="d-id" type="number" min="1" step="1" placeholder="Ex. 125"></div></div><div class="act"><button class="btn">Rechercher</button><span class="note" id="d-n"></span></div></form><div id="d-res" style="margin-top:18px"></div></div></section>
+<form id="f-del" autocomplete="off"><div class="grid"><div><label>Type d’acte</label><select id="d-type"><option value="">Tous les types</option><option>Naissance</option><option>Mariage</option><option>Décès</option><option>Baptême</option><option>Sépulture</option></select></div><div><label>Prénom</label><input id="d-pre"></div><div><label>Nom</label><input id="d-nom"></div><div><label>Département</label><input id="d-dep" placeholder="Nom ou code du département"></div><div><label>Commune</label><input id="d-com"></div><div><label>Pays de naissance</label><input id="d-pays" placeholder="Ex. Italie"></div><div><label>Date</label><input id="d-date" placeholder="Année ou date (ex. 1905)"></div><div><label>ID de l’acte</label><input id="d-id" type="number" min="1" step="1" placeholder="Ex. 125"></div></div><div class="act"><button class="btn">Rechercher</button><span class="note" id="d-n"></span></div></form><div id="d-res" style="margin-top:18px"></div></div></section>
 </main>
 <footer><div class="wrap">Archives de France · Actes et documents numérisés · Consultation libre et gratuite · <button id="adm">Administration</button></div></footer>
 <script>
@@ -636,13 +636,13 @@ $('a-list').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b||sess
 
 $('f-del').onsubmit=async e=>{
  e.preventDefault();if(!session)return;
- const f={type:$('d-type').value,nom:$('d-nom').value.trim(),prenom:$('d-pre').value.trim(),dep:$('d-dep').value.trim(),commune:$('d-com').value.trim(),date:$('d-date').value.trim(),id:$('d-id').value.trim()};
+ const f={type:$('d-type').value,nom:$('d-nom').value.trim(),prenom:$('d-pre').value.trim(),dep:$('d-dep').value.trim(),commune:$('d-com').value.trim(),pays:$('d-pays').value.trim(),date:$('d-date').value.trim(),id:$('d-id').value.trim()};
  if(!Object.values(f).some(Boolean)){$('d-n').textContent='Renseignez au moins un critère.';$('d-res').innerHTML='';return}
  const norm=v=>(v||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const contains=(v,q)=>!q||norm(v).includes(norm(q));
  const found=(await all('actes')).filter(a=>{
   const dateFields=[a.year,a.naiss,a.deces,a.dmar].filter(Boolean).join(' ');
-  return (!f.id||String(a.id)===String(Number(f.id)))&&contains(a.type,f.type)&&contains(a.nom,f.nom)&&contains(a.prenom,f.prenom)&&contains([a.dept,a.deptName].filter(Boolean).join(' '),f.dep)&&contains(a.commune,f.commune)&&contains(dateFields,f.date);
+  return (!f.id||String(a.id)===String(Number(f.id)))&&contains(a.type,f.type)&&contains(a.nom,f.nom)&&contains(a.prenom,f.prenom)&&contains([a.dept,a.deptName].filter(Boolean).join(' '),f.dep)&&contains(a.commune,f.commune)&&contains([a.lieu_pays,a.ep_lieu_pays].filter(Boolean).join(' '),f.pays)&&contains(dateFields,f.date);
  }).sort((a,b)=>(b.created||0)-(a.created||0));
  $('d-n').textContent=found.length+' acte(s) trouvé(s).';
  $('d-res').innerHTML=found.length?found.map(a=>{

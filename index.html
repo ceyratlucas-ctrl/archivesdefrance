@@ -590,8 +590,8 @@ async function linkActCountryDept(i){ac.set([]);ac.disable(true);if(!i||actCount
  try{const r=await fetch('https://countriesnow.space/api/v0.1/countries/state/cities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:ap.item?.name,state:i.name})});const j=await r.json();ac.set((j.data||[]).map(x=>({value:x,label:x})));ac.disable(false)}catch(e){ac.set([]);ac.disable(true)}
 }
 loadActCountries();
-const ald=combo($('a-lieu-dept'),'Région / département'),alc=combo($('a-lieu-com'),'Commune');
-const aeld=combo($('a-ep-lieu-dept'),'Région / département'),aelc=combo($('a-ep-lieu-com'),'Commune');
+const ald=combo($('a-lieu-dept'),'Région / département',i=>loadBirthCities(alp.item,i,alc)),alc=combo($('a-lieu-com'),'Commune');
+const aeld=combo($('a-ep-lieu-dept'),'Région / département',i=>loadBirthCities(aelp.item,i,aelc)),aelc=combo($('a-ep-lieu-com'),'Commune');
 const alp=combo($('a-lieu-pays'),'Rechercher un pays',i=>loadBirthPlace(i,ald,alc));
 const aelp=combo($('a-ep-lieu-pays'),'Rechercher un pays',i=>loadBirthPlace(i,aeld,aelc));
 let countryApiNames={};
@@ -694,8 +694,8 @@ window.adfEditAct=async function(id){
   if(!a){alert('Acte introuvable. Relance la recherche.');return}
   editingActId=a.id;
   ap.select(a.pays_acte||'FR');await chooseActCountry(ap.item);ad.select(a.dept);if(actCountry==='FR')ac.select(a.commune);else{await linkActCountryDept(ad.item);ac.select(a.commune)}
-  ald.select(a.lieu_dept||'');if(a.lieu)alc.select(a.lieu);selectPlaceCountry(alp,a.lieu_pays||'');
-  aeld.select(a.ep_lieu_dept||'');if(a.ep_lieu)aelc.select(a.ep_lieu);selectPlaceCountry(aelp,a.ep_lieu_pays||'');
+  selectPlaceCountry(alp,a.lieu_pays||'');if(alp.item){await loadBirthPlace(alp.item,ald,alc);ald.select(a.lieu_dept||'');if(ald.item){await loadBirthCities(alp.item,ald.item,alc);if(a.lieu)alc.select(a.lieu)}}
+  selectPlaceCountry(aelp,a.ep_lieu_pays||'');if(aelp.item){await loadBirthPlace(aelp.item,aeld,aelc);aeld.select(a.ep_lieu_dept||'');if(aeld.item){await loadBirthCities(aelp.item,aeld.item,aelc);if(a.ep_lieu)aelc.select(a.ep_lieu)}}
   $('a-type').value=a.type;$('a-year').value=a.year;$('a-nom').value=a.nom||'';$('a-pre').value=a.prenom||'';$('a-sexe').value=a.sexe||'I';
   $('a-dnaiss').value=a.naiss||'';$('a-ddeces').value=a.deces||'';$('a-epnom').value=a.epoux||'';$('a-epprenom').value=a.epPre||'';$('a-epnaiss').value=a.epNaiss||'';$('a-dmar').value=a.dmar||'';
   typeUI();$('a-save').textContent='Enregistrer les modifications';$('a-cancel-edit').classList.remove('hidden');
@@ -713,8 +713,8 @@ $('d-res').onclick=async e=>{
    if(!a)throw new Error('Acte introuvable. Relance la recherche.');
    editingActId=a.id;
    ap.select(a.pays_acte||'FR');await chooseActCountry(ap.item);ad.select(a.dept);if(actCountry==='FR')ac.select(a.commune);else{await linkActCountryDept(ad.item);ac.select(a.commune)}
-   ald.select(a.lieu_dept||'');if(a.lieu)alc.select(a.lieu);selectPlaceCountry(alp,a.lieu_pays||'');
-   aeld.select(a.ep_lieu_dept||'');if(a.ep_lieu)aelc.select(a.ep_lieu);selectPlaceCountry(aelp,a.ep_lieu_pays||'');
+   selectPlaceCountry(alp,a.lieu_pays||'');if(alp.item){await loadBirthPlace(alp.item,ald,alc);ald.select(a.lieu_dept||'');if(ald.item){await loadBirthCities(alp.item,ald.item,alc);if(a.lieu)alc.select(a.lieu)}}
+   selectPlaceCountry(aelp,a.ep_lieu_pays||'');if(aelp.item){await loadBirthPlace(aelp.item,aeld,aelc);aeld.select(a.ep_lieu_dept||'');if(aeld.item){await loadBirthCities(aelp.item,aeld.item,aelc);if(a.ep_lieu)aelc.select(a.ep_lieu)}}
    $('a-type').value=a.type;$('a-year').value=a.year;$('a-nom').value=a.nom||'';$('a-pre').value=a.prenom||'';$('a-sexe').value=a.sexe||'I';
    $('a-dnaiss').value=a.naiss||'';$('a-ddeces').value=a.deces||'';$('a-epnom').value=a.epoux||'';$('a-epprenom').value=a.epPre||'';$('a-epnaiss').value=a.epNaiss||'';$('a-dmar').value=a.dmar||'';
    typeUI();$('a-save').textContent='Enregistrer les modifications';$('a-cancel-edit').classList.remove('hidden');

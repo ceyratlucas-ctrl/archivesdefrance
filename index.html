@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <section id="p-other" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Autre recherche</h2><p class="sub">Ajoutez plusieurs critères pour affiner les résultats.</p><form id="f-other" autocomplete="off"><div id="o-rows"></div><div class="act"><button class="btn sec" type="button" id="o-add">+ Ajouter un critère</button><button class="btn">Rechercher</button></div></form><div class="res" id="r-other"></div></div></section>
 
 <section id="p-admin" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Administration</h2>
-<div id="a-lock"><p class="sub" id="a-msg"></p><form id="f-lock" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="a-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input type="password" id="a-pw" required></div></div><div class="act"><button class="btn" type="submit" id="a-go">Se connecter</button></div></form></div>
+<div id="a-lock"><p class="sub" id="a-msg"></p><form id="f-lock" autocomplete="off" onsubmit="loginAdmin(event); return false;"><div class="grid"><div><label>Identifiant</label><input id="a-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input type="password" id="a-pw" required></div></div><div class="act"><button class="btn" type="button" id="a-go" onclick="loginAdmin(event)">Se connecter</button></div></form></div>
 <div id="a-main" class="hidden"><p class="sub">Connecté : <b id="a-who"></b> · <button class="btn sec" id="a-out">Se déconnecter</button></p><div class="note warn" id="a-mem"></div>
 <form id="f-add" autocomplete="off"><div class="grid"><div><label><em>1</em>Pays <span class="req">*</span></label><div class="cb" id="a-pays-acte"></div></div><div><label><em>2</em>Région / département <span class="req">*</span></label><div class="cb" id="a-dept"></div></div><div><label><em>3</em>Commune / ville <span class="req">*</span></label><div class="cb" id="a-com"></div></div>
 
@@ -568,8 +568,8 @@ async function loginAdmin(e){if(e){e.preventDefault();e.stopPropagation()}const 
   else{const result=await userCloud('user_login',{login:l,password:pw});if(result.user)ok={login:result.user.login,role:'user'}}}
  catch(err){alert('Connexion impossible : '+(err.message||err));return}
  if(!ok){alert('Identifiant ou mot de passe incorrect.');return}session=ok;adminSecret=ok.role==='owner'?pw:'';contributorPassword=ok.role==='owner'?'':pw;$('a-pw').value='';adminInit()}
-$('f-lock').onsubmit=loginAdmin;
-$('a-go').type='submit';
+$('f-lock').onsubmit=e=>{loginAdmin(e);return false};
+$('a-go').type='button';$('a-go').onclick=loginAdmin;
 $('a-out').onclick=()=>{session=null;adminSecret='';contributorPassword='';$('a-log').value='';adminInit()};
 $('f-user').onsubmit=async e=>{e.preventDefault();if(session?.role!=='owner')return;const l=$('u-log').value.trim().toLowerCase();
  if(!l||l===OWNER.login){alert('Identifiant indisponible.');return}

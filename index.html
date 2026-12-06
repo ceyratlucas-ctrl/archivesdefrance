@@ -590,8 +590,8 @@ const REGION_FR={
 };
 function frenchRegionName(name){const key=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/\s+/g,' ').trim();return REGION_FR[key]||name}
 async function chooseActCountry(i){actCountry=i?.value||'';ad.set([]);ac.set([]);ac.disable(true);if(!i){ad.disable(true);return}ad.disable(false);
- if(actCountry==='FR'){ad.set(DEPTS);$('a-dept').previousElementSibling.textContent='Région / département *';return}
- $('a-dept').previousElementSibling.textContent='Région / subdivision *';
+ if(actCountry==='FR'){ad.set(DEPTS);$('a-dept').previousElementSibling.innerHTML='<em>2</em>Région / département <span class="req">*</span>';return}
+ $('a-dept').previousElementSibling.innerHTML='<em>2</em>Région / subdivision <span class="req">*</span>';
  if(actCountry==='IT'){try{ad.set(italyRegionOptions(await getItalyComuni()))}catch(e){ad.set([])}return}
  try{const countryName=countryApiNames[actCountry]||i.name;const r=await fetch('https://countriesnow.space/api/v0.1/countries/states',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:countryName})});const j=await r.json();const rows=(j.data?.states||[]).map(x=>({value:x.state_code||x.name,name:x.name,label:frenchRegionName(x.name)}));ad.set(rows);if(!rows.length){ad.set([{value:'__ALL__',name:countryName,label:'Villes / municipalités du pays'}]);}}
  catch(e){ad.set([{value:'__ALL__',name:countryApiNames[actCountry]||i.name,label:'Villes / municipalités du pays'}]);}

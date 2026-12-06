@@ -558,14 +558,14 @@ $('f-other').onsubmit=async e=>{e.preventDefault();const f={};$('o-rows').queryS
 /* Administration : seul le propriétaire (Lucas) crée des comptes ; identifiant + mot de passe demandés à chaque accès */
 
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');
-const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const mk=async(login,pw)=>{const salt=rnd();return{login:login.trim().toLowerCase(),salt,hash:await sha(salt+pw),role:'user'}};
+const adfPasswordDigest=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const mk=async(login,pw)=>{const salt=rnd();return{login:login.trim().toLowerCase(),salt,hash:await adfPasswordDigest(salt+pw),role:'user'}};
 async function adminInit(){
  $('a-lock').classList.toggle('hidden',!!session);$('a-main').classList.toggle('hidden',!session);$('a-msg').textContent='Accès réservé aux personnes autorisées.';
  if(session){const o=session.role==='owner';$('a-who').textContent=session.login+(o?' (propriétaire)':'');$('a-users').classList.toggle('hidden',!o);$('a-del').classList.toggle('hidden',!session);
   $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o)userList()}}
 async function loginAdmin(e){if(e){e.preventDefault();e.stopPropagation()}const l=$('a-log').value.trim().toLowerCase(),pw=$('a-pw').value;let ok=null;
- try{if(l===window.ADMIN_OWNER.login){if(await sha(window.ADMIN_OWNER.salt+pw)===window.ADMIN_OWNER.hash)ok={login:l,role:'owner'}}
+ try{if(l===window.ADMIN_OWNER.login){if(await adfPasswordDigest(window.ADMIN_OWNER.salt+pw)===window.ADMIN_OWNER.hash)ok={login:l,role:'owner'}}
   else{const result=await userCloud('user_login',{login:l,password:pw});if(result.user)ok={login:result.user.login,role:'user'}}}
  catch(err){alert('Connexion impossible : '+(err.message||err));return}
  if(!ok){alert('Identifiant ou mot de passe incorrect.');return}session=ok;adminSecret=ok.role==='owner'?pw:'';contributorPassword=ok.role==='owner'?'':pw;$('a-pw').value='';adminInit()}

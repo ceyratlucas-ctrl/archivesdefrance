@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <section id="p-other" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Autre recherche</h2><p class="sub">Ajoutez plusieurs critères pour affiner les résultats.</p><form id="f-other" autocomplete="off"><div id="o-rows"></div><div class="act"><button class="btn sec" type="button" id="o-add">+ Ajouter un critère</button><button class="btn">Rechercher</button></div></form><div class="res" id="r-other"></div></div></section>
 
 <section id="p-admin" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Administration</h2>
-<div id="a-lock"><p class="sub" id="a-msg"></p><form id="f-lock" autocomplete="off" onsubmit="loginAdmin(event); return false;"><div class="grid"><div><label>Identifiant</label><input id="a-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input type="password" id="a-pw" required></div></div><div class="act"><button class="btn" type="button" id="a-go" onclick="loginAdmin(event)">Se connecter</button></div></form></div>
+<div id="a-lock"><p class="sub" id="a-msg"></p><form id="f-lock" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="a-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input type="password" id="a-pw" required></div></div><div class="act"><button class="btn" type="button" id="a-go">Se connecter</button></div></form></div>
 <div id="a-main" class="hidden"><p class="sub">Connecté : <b id="a-who"></b> · <button class="btn sec" id="a-out">Se déconnecter</button></p><div class="note warn" id="a-mem"></div>
 <form id="f-add" autocomplete="off"><div class="grid"><div><label><em>1</em>Pays <span class="req">*</span></label><div class="cb" id="a-pays-acte"></div></div><div><label><em>2</em>Région / département <span class="req">*</span></label><div class="cb" id="a-dept"></div></div><div><label><em>3</em>Commune / ville <span class="req">*</span></label><div class="cb" id="a-com"></div></div>
 
@@ -555,7 +555,7 @@ function resetSearch(){['f-geo','f-id','f-other'].forEach(i=>$(i).reset());gd.se
 $('f-other').onsubmit=async e=>{e.preventDefault();const f={};$('o-rows').querySelectorAll('.o-row').forEach(r=>{const k=r.querySelector('.o-key').value,v=r.querySelector('.o-value').value.trim();if(v)f[k]=v});if(!Object.keys(f).length){alert('Renseignez au moins un critère.');return}renderRes($('r-other'),(await all('actes')).filter(a=>hit(a,f)))};
 
 /* Administration : seul le propriétaire (Lucas) crée des comptes ; identifiant + mot de passe demandés à chaque accès */
-const OWNER={login:'lucas',salt:'0ac6d03602b69689dd7b90ca',hash:'781e03daf5b348c1d155cef79547c879370071a6aa642ca178b1a3222d5c8ca8'};
+window.ADMIN_OWNER={login:'lucas',salt:'0ac6d03602b69689dd7b90ca',hash:'781e03daf5b348c1d155cef79547c879370071a6aa642ca178b1a3222d5c8ca8'};
 const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const mk=async(login,pw)=>{const salt=rnd();return{login:login.trim().toLowerCase(),salt,hash:await sha(salt+pw),role:'user'}};
@@ -564,7 +564,7 @@ async function adminInit(){
  if(session){const o=session.role==='owner';$('a-who').textContent=session.login+(o?' (propriétaire)':'');$('a-users').classList.toggle('hidden',!o);$('a-del').classList.toggle('hidden',!session);
   $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o)userList()}}
 async function loginAdmin(e){if(e){e.preventDefault();e.stopPropagation()}const l=$('a-log').value.trim().toLowerCase(),pw=$('a-pw').value;let ok=null;
- try{if(l===OWNER.login){if(await sha(OWNER.salt+pw)===OWNER.hash)ok={login:l,role:'owner'}}
+ try{if(l===window.ADMIN_OWNER.login){if(await sha(window.ADMIN_OWNER.salt+pw)===window.ADMIN_OWNER.hash)ok={login:l,role:'owner'}}
   else{const result=await userCloud('user_login',{login:l,password:pw});if(result.user)ok={login:result.user.login,role:'user'}}}
  catch(err){alert('Connexion impossible : '+(err.message||err));return}
  if(!ok){alert('Identifiant ou mot de passe incorrect.');return}session=ok;adminSecret=ok.role==='owner'?pw:'';contributorPassword=ok.role==='owner'?'':pw;$('a-pw').value='';adminInit()}
@@ -572,7 +572,7 @@ $('f-lock').onsubmit=e=>{loginAdmin(e);return false};
 $('a-go').type='button';$('a-go').onclick=loginAdmin;
 $('a-out').onclick=()=>{session=null;adminSecret='';contributorPassword='';$('a-log').value='';adminInit()};
 $('f-user').onsubmit=async e=>{e.preventDefault();if(session?.role!=='owner')return;const l=$('u-log').value.trim().toLowerCase();
- if(!l||l===OWNER.login){alert('Identifiant indisponible.');return}
+ if(!l||l===window.ADMIN_OWNER.login){alert('Identifiant indisponible.');return}
  try{await userCloud('user_add',{user:await mk(l,$('u-pw').value)},true);$('u-log').value=$('u-pw').value='';$('u-ok').textContent='Personne ajoutée sur tous les appareils.';userList()}
  catch(err){alert('Ajout impossible : '+(err.message||err))}};
 async function userList(){try{const us=(await userCloud('user_list',{},true)).users||[];$('u-list').innerHTML=us.length?us.map(u=>`<div class="row"><span>${esc(u.login)}<small>Contributeur</small></span><button class="btn sec" data-u="${esc(u.login)}">Retirer</button></div>`).join(''):'<div class="empty">Aucune autre personne autorisée.</div>'}catch(err){$('u-list').textContent=err.message||'Impossible de charger les comptes.'}}

@@ -393,7 +393,7 @@ function relatives(a){
  const out=[];
  const clean=x=>String(x??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
  const words=x=>clean(x).split(' ').filter(Boolean);
- const similar=(x,y)=>{const A=clean(x),B=clean(y);if(!A||!B)return false;if(A===B)return true;const aa=words(A),bb=words(B);return aa.some(v=>bb.some(w=>v.length>=4&&w.length>=4&&(v.includes(w)||w.includes(v)||(Math.abs(v.length-w.length)<=1&&[...v].filter((c,i)=>c!==w[i]).length<=1))))};
+ const similar=(x,y)=>{const A=clean(x),B=clean(y);return !!A&&!!B&&A===B};
  const surname=clean(a.nom);
  IDX.forEach(b=>{
   if(String(b.id)===String(a.id))return;
@@ -651,7 +651,7 @@ $('f-add').onsubmit=async e=>{e.preventDefault();$('a-ok').textContent='';if(!se
  };
  let matches=[];
  if(acte.nom||acte.prenom||acte.naiss||acte.deces||acte.commune||acte.lieu||acte.lieu_pays||acte.ep_lieu_pays||acte.epoux){
-  matches=(await all('actes')).map(a=>({a,...compareIdentite(a,acte),sameSurname:closeText(a.nom,acte.nom)})).filter(x=>x.score>=5||x.sameSurname).sort((x,y)=>Number(y.sameSurname)-Number(x.sameSurname)||y.score-x.score).slice(0,50).map(x=>({...x.a,_matchPercent:x.percent,_sameSurname:x.sameSurname}))
+  matches=(await all('actes')).map(a=>({a,...compareIdentite(a,acte),sameSurname:!!n(a.nom)&&!!n(acte.nom)&&n(a.nom)===n(acte.nom),surnameCompatible:!n(a.nom)||!n(acte.nom)||n(a.nom)===n(acte.nom)})).filter(x=>x.surnameCompatible&&(x.score>=5||x.sameSurname)).sort((x,y)=>Number(y.sameSurname)-Number(x.sameSurname)||y.score-x.score).slice(0,50).map(x=>({...x.a,_matchPercent:x.percent,_sameSurname:x.sameSurname}))
  }
  if(matches.length&&!duplicateChoice){pendingDuplicate={acte,im};duplicateModal(matches);return}
  pendingDuplicate={acte,im};await savePendingAct();

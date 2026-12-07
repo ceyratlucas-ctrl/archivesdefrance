@@ -419,18 +419,29 @@ function relatives(a){
  return out.sort((x,y)=>(Number(y.sameSurname)-Number(x.sameSurname))||(y.sc-x.sc));
 }
 function otherActs(a){
- const clean=x=>String(x??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
- const surname=clean(a.nom),spouse=clean(a.epoux);if(!surname)return [];
- return IDX.filter(b=>String(b.id)!==String(a.id)&&(clean(b.nom)===surname||(spouse&&clean(b.nom)===spouse)||clean(b.epoux)===surname)).map(b=>{
-  let score=0,why=[];if(clean(b.nom)===surname){score+=10;why.push('Même nom de famille')}
-  if(spouse&&clean(b.nom)===spouse){score+=8;why.push('Nom correspondant au conjoint / à la conjointe')}
-  if(clean(b.epoux)===surname){score+=8;why.push('Nom retrouvé chez le conjoint / la conjointe')}
-  if(clean(a.prenom)&&clean(a.prenom)===clean(b.prenom)){score+=5;why.push('Même prénom')}
-  if(clean(a.naiss)&&clean(a.naiss)===clean(b.naiss)){score+=8;why.push('Même date de naissance')}
-  if(clean(a.commune)&&clean(a.commune)===clean(b.commune)){score+=2;why.push('Même commune')}
-  return {id:b.id,nom:b.nom,pre:b.prenom||'',type:b.type,year:b.year,com:b.commune,dep:b.dept,score,why};
- }).sort((x,y)=>y.score-x.score);
-}
+  const clean=x=>String(x??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+  const surname=clean(a.nom),first=clean(a.prenom),spouse=clean(a.epoux),spouseFirst=clean(a.epPre);
+  if(!surname)return [];
+  return IDX.filter(b=>{
+   if(String(b.id)===String(a.id)||clean(b.nom)!==surname)return false;
+   const bFirst=clean(b.prenom),bSpouse=clean(b.epoux),bSpouseFirst=clean(b.epPre);
+   const sameFirst=!!first&&!!bFirst&&first===bFirst;
+   const sameBirth=!!clean(a.naiss)&&!!clean(b.naiss)&&clean(a.naiss)===clean(b.naiss);
+   const sameDeath=!!clean(a.deces)&&!!clean(b.deces)&&clean(a.deces)===clean(b.deces);
+   const sameSpouse=!!spouse&&!!bSpouse&&spouse===bSpouse&&(!spouseFirst||!bSpouseFirst||spouseFirst===bSpouseFirst);
+   const reciprocalSpouse=!!first&&!!bSpouse&&first===bSpouse&&!!bSpouseFirst&&!!surname&&bSpouse===surname;
+   return sameFirst||sameBirth||sameDeath||sameSpouse||reciprocalSpouse;
+  }).map(b=>{
+   let score=0,why=[];
+   if(clean(b.nom)===surname){score+=10;why.push('Même nom de famille')}
+   if(first&&clean(b.prenom)===first){score+=15;why.push('Même prénom')}
+   if(clean(a.naiss)&&clean(a.naiss)===clean(b.naiss)){score+=20;why.push('Même date de naissance')}
+   if(clean(a.deces)&&clean(a.deces)===clean(b.deces)){score+=15;why.push('Même date de décès')}
+   if(spouse&&clean(b.epoux)===spouse){score+=10;why.push('Même conjoint / conjointe')}
+   if(clean(a.commune)&&clean(a.commune)===clean(b.commune)){score+=2;why.push('Même commune')}
+   return {id:b.id,nom:b.nom,pre:b.prenom||'',type:b.type,year:b.year,com:b.commune,dep:b.dept,score,why};
+  }).sort((x,y)=>y.score-x.score);
+ }
 function viewerEnq(){
  var b=document.getElementById('enq'),ob=document.getElementById('other-acts');if(!b||!ob)return;
  var rel=[],others=[];try{rel=JSON.parse(document.body.dataset.rel||'[]');others=JSON.parse(document.body.dataset.other||'[]')}catch(e){}

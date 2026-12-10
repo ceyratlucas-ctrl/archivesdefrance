@@ -26,12 +26,31 @@ footer{text-align:center;padding:24px;color:#8b7659;font:12px Arial,sans-serif}
 <header><div class="brand">Archives de France · Mémoire des territoires</div><h1 id="place-title">Histoire de la commune</h1><p id="place-subtitle">Recherche historique et iconographique</p></header>
 <main>
 <section class="panel"><h2>Repères sur la commune</h2><div id="facts"><div class="notice">Chargement des informations…</div></div></section>
+<section class="panel"><h2>Histoire de la région</h2><div id="region-history"><div class="notice">Recherche de la région et de son histoire…</div></div></section>
 <section class="panel"><h2>Histoire de la commune</h2><div id="history"><div class="notice">Recherche des sources historiques…</div></div></section>
 <section class="panel"><h2>Anciennes appellations</h2><div id="names"><div class="notice">Recherche des variantes de nom…</div></div></section>
 <section class="panel"><h2>Cartes postales et photographies anciennes</h2><div id="gallery"><div class="notice">Recherche des images et de leurs légendes…</div></div></section>
 </main><footer>Archives de France · Les notices et images renvoient à leurs sources lorsqu’elles sont disponibles.</footer>
 <script>
 (()=>{const q=new URLSearchParams(location.search);const place={name:q.get('name')||'',dept:q.get('dept')||'',deptCode:q.get('deptCode')||'',region:q.get('region')||'',regionCode:q.get('regionCode')||''};window.ARCHIVE_PLACE=place;window.ARCHIVE_SUPABASE_URL='https://mnxiffbjylqmieidtci.supabase.co';window.ARCHIVE_SUPABASE_KEY='sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN';document.title='Histoire de '+place.name+' — Archives de France';document.getElementById('place-title').textContent=place.name?'Histoire de '+place.name:'Histoire de la commune';document.getElementById('place-subtitle').textContent=[place.dept,place.deptCode?'('+place.deptCode+')':'',place.region].filter(Boolean).join(' · ');})();
+</script>
+<script>
+(async()=>{
+ const box=document.getElementById('region-history'),q=new URLSearchParams(location.search);
+ try{
+  let region=q.get('region')||'';
+  const code=q.get('deptCode')||'';
+  if(!region&&code){
+   const d=await fetch('https://geo.api.gouv.fr/departements/'+encodeURIComponent(code)+'?fields=nom,code,codeRegion&format=json').then(r=>r.ok?r.json():null);
+   if(d&&d.codeRegion){const reg=await fetch('https://geo.api.gouv.fr/regions/'+encodeURIComponent(d.codeRegion)+'?fields=nom,code&format=json').then(r=>r.ok?r.json():null);if(reg)region=reg.nom;}
+  }
+  if(!region){box.innerHTML='<div class="notice">La région n’a pas pu être déterminée automatiquement à partir du département.</div>';return;}
+  const slug=region.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9 ]/g,'').trim().replace(/ +/g,'_');
+  const w=await fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(slug)).then(r=>r.ok?r.json():null);
+  const title=w?.title||region,extract=w?.extract||'Aucun résumé encyclopédique disponible pour cette région.';
+  box.innerHTML='<article class="history-card"><div class="date">Présentation historique régionale</div><h3>'+title.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h3><p>'+extract.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>'+(w?.thumbnail?.source?'<img src="'+w.thumbnail.source+'" alt="Illustration de '+title+'" style="max-width:100%;max-height:240px;object-fit:cover;border-radius:10px">':'')+'<p class="source"><a href="'+(w?.content_urls?.desktop?.page||'https://fr.wikipedia.org/wiki/'+encodeURIComponent(slug))+'" target="_blank" rel="noopener">Source : Wikipédia · '+title+'</a></p></article>';
+ }catch(e){box.innerHTML='<div class="notice">La recherche historique régionale est momentanément indisponible. Réessaie plus tard.</div>';}
+})();
 </script>
 <script src="https://archivesdefrance.vercel.app/commune-history.js?v=20261210a"></script>
 </body></html>

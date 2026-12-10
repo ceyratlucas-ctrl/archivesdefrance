@@ -258,22 +258,32 @@ if(contactForm) contactForm.addEventListener('submit',async e=>{
 /* Histoire des communes : listes officielles et notice historique */
 let historyReady=false,historyRegions=[],historyDepartments=[],historyCommunes=[];
 const historyEl=id=>document.getElementById(id);
+const HISTORY_REGIONS=[["01","Guadeloupe"],["02","Martinique"],["03","Guyane"],["04","La Réunion"],["06","Mayotte"],["11","Île-de-France"],["24","Centre-Val de Loire"],["27","Bourgogne-Franche-Comté"],["28","Normandie"],["32","Hauts-de-France"],["44","Grand Est"],["52","Pays de la Loire"],["53","Bretagne"],["75","Nouvelle-Aquitaine"],["76","Occitanie"],["84","Auvergne-Rhône-Alpes"],["93","Provence-Alpes-Côte d'Azur"],["94","Corse"]].map(([code,nom])=>({code,nom}));
 function historyOptions(el,rows,placeholder){el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.nom)+'</option>').join('');}
+async function historyFetch(url){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+ try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
+ finally{clearTimeout(timer);}
+}
 async function historyInit(){
  const region=historyEl('h-region');if(historyReady)return;
  historyEl('h-status').textContent='Chargement des régions françaises…';
  try{
-  const r=await fetch('https://geo.api.gouv.fr/regions?fields=nom,code&format=json');if(!r.ok)throw new Error('Régions indisponibles');historyRegions=await r.json();historyOptions(region,historyRegions,'Choisissez une région');historyReady=true;historyEl('h-status').textContent='';
- }catch(e){region.innerHTML='<option value="">Chargement impossible</option>';historyEl('h-status').textContent='Impossible de charger les régions. Réessayez dans quelques instants.';}
+  historyRegions=await historyFetch('https://geo.api.gouv.fr/regions?fields=nom,code&format=json');
+  if(!Array.isArray(historyRegions)||!historyRegions.length)throw new Error('Liste vide');
+ }catch(e){historyRegions=HISTORY_REGIONS;}
+ historyRegions.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+ historyOptions(region,historyRegions,'Choisissez une région');
+ historyReady=true;historyEl('h-status').textContent='';
 }
 historyEl('h-region').addEventListener('change',async()=>{
  const code=historyEl('h-region').value,d=historyEl('h-dept'),c=historyEl('h-commune');
  d.disabled=true;c.disabled=true;historyEl('h-search').disabled=true;historyOptions(d,[],'Chargement des départements…');historyOptions(c,[],'Choisissez d’abord un département');historyEl('h-result').innerHTML='';if(!code){historyOptions(d,[],'Choisissez une région');return;}
- try{const r=await fetch('https://geo.api.gouv.fr/regions/'+encodeURIComponent(code)+'/departements?fields=nom,code,codeRegion&format=json');if(!r.ok)throw new Error();historyDepartments=await r.json();historyOptions(d,historyDepartments,'Choisissez un département');d.disabled=false;}catch(e){historyOptions(d,[],'Départements indisponibles');historyEl('h-status').textContent='Impossible de charger les départements.';}
+ try{historyDepartments=await historyFetch('https://geo.api.gouv.fr/regions/'+encodeURIComponent(code)+'/departements?fields=nom,code,codeRegion&format=json');historyOptions(d,historyDepartments,'Choisissez un département');d.disabled=false;}catch(e){historyOptions(d,[],'Départements indisponibles');historyEl('h-status').textContent='Impossible de charger les départements.';}
 });
 historyEl('h-dept').addEventListener('change',async()=>{
  const code=historyEl('h-dept').value,c=historyEl('h-commune');c.disabled=true;historyEl('h-search').disabled=true;historyOptions(c,[],'Chargement des communes…');historyEl('h-result').innerHTML='';if(!code){historyOptions(c,[],'Choisissez d’abord un département');return;}
- try{const r=await fetch('https://geo.api.gouv.fr/departements/'+encodeURIComponent(code)+'/communes?fields=nom,code&format=json');if(!r.ok)throw new Error();historyCommunes=await r.json();historyCommunes.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));historyOptions(c,historyCommunes,'Choisissez une commune');c.disabled=false;}catch(e){historyOptions(c,[],'Communes indisponibles');historyEl('h-status').textContent='Impossible de charger les communes.';}
+ try{historyCommunes=await historyFetch('https://geo.api.gouv.fr/departements/'+encodeURIComponent(code)+'/communes?fields=nom,code&format=json');historyCommunes.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));historyOptions(c,historyCommunes,'Choisissez une commune');c.disabled=false;}catch(e){historyOptions(c,[],'Communes indisponibles');historyEl('h-status').textContent='Impossible de charger les communes.';}
 });
 historyEl('h-commune').addEventListener('change',()=>{historyEl('h-search').disabled=!historyEl('h-commune').value;historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';});
 historyEl('h-search').addEventListener('click',async()=>{

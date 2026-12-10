@@ -317,8 +317,9 @@ async function names(){
 async function images(){
  const geneanetCards = {
   "aixe sur vienne": [
-   ["Avenue de la Gare (vers 1909)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/9d/15118/large.jpg","genesy"],
-   ["Vue générale de la Ville Haute (carte postale ancienne)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","cartespostales"]
+   ["Avenue de la Gare (1909)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/9d/15118/large.jpg","genesy · carte postale ancienne"],
+   ["Vue générale de la Ville Haute (vers 1921)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/18/6099685/large.jpg","cartespostales · CC BY-NC-SA 2.0"],
+   ["Le pont sur la Vienne","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/fb/7749944/large.jpg","ericf91 · CC BY-NC-SA 2.0"]
   ],
   "oradour sur glane": [
    ["Vue prise du pont, ancien village","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/d5/5963126/large.jpg","cartespostales"],
@@ -399,7 +400,7 @@ async function images(){
     return;
    }
   }catch(e){console.warn('Gallica indisponible',e);}
-  $('gallery').innerHTML='<div class="notice">Aucune image ancienne locale vérifiée n’a pu être intégrée automatiquement pour cette commune. <p><a href="'+esc(geneanetUrl)+'" target="_blank" rel="noopener">Consulter les cartes postales anciennes de '+esc(place.name)+' sur Geneanet</a></p><p>Les résultats Geneanet restent consultables directement pour contrôler le lieu représenté.</p></div>';
+  $('gallery').innerHTML='<div class="notice">Aucune image ancienne locale vérifiée n’a pu être intégrée automatiquement pour cette commune pour le moment.</div>';
  } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}
 }
 Promise.allSettled([facts(),history(),names(),images()]);

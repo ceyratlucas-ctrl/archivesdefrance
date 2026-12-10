@@ -716,7 +716,7 @@ if($('f-photo')) $('f-photo').onsubmit=async e=>{
  btn.disabled=true;status.textContent='Envoi de la photo en cours…';
  try{
   const im=await loadImg(file),known=DEPTS.find(d=>String(d.value)===deptRaw||norm(d.name)===norm(deptRaw));
-  const deptKey=(deptRaw.match(/\\b(2A|2B|\\d{2,3})\\b/i)||[])[1],known=DEPTS.find(d=>String(d[0])===String(deptKey||deptRaw).toUpperCase()||norm(d[1])===norm(deptRaw));const dept=known?String(known[0]):deptRaw,deptName=known?known[1]:deptRaw,yr=$('p-year').value.trim(),type=$('p-type').value;
+  const deptKey=(deptRaw.match(/(2A|2B|[0-9]{2,3})/i)||[])[1],known=DEPTS.find(d=>String(d[0])===String(deptKey||deptRaw).toUpperCase()||norm(d[1])===norm(deptRaw));const dept=known?String(known[0]):deptRaw,deptName=known?known[1]:deptRaw,yr=$('p-year').value.trim(),type=$('p-type').value;
   await cloudInsert({pays_acte:'FR',pays_acte_nom:'France',dept,deptName,commune,type,cat:catOf(type),year:yr?Number(yr):null,nom:title,prenom:$('p-caption').value.trim(),sexe:'I',par:session.login,image:im.image,thumb:im.thumb});
   status.textContent='Photo ajoutée. Elle apparaîtra dans la galerie de '+commune+'.';$('f-photo').reset();$('p-image-info').textContent='L’image originale sera conservée.';await adminList();await cnt();
  }catch(err){status.textContent='Échec : '+(err&&err.message||err)}finally{btn.disabled=false}

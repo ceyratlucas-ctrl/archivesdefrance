@@ -44,7 +44,7 @@ async function history(){
   const url='https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/liste-des-immeubles-proteges-au-titre-des-monuments-historiques/records?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
   const data=await get(url), rows=data.results||[];
   if(!rows.length){
-   $('history').innerHTML='<article class="history-card"><h3>Repères historiques de '+esc(place.name)+'</h3><p>Les notices de monuments historiques indexées dans la base nationale consultée ne permettent pas, à elles seules, de reconstituer toute l’histoire de cette commune. Cette absence ne signifie pas qu’elle n’a pas de patrimoine ou d’histoire locale. Les archives communales, les délibérations municipales, les cadastres et les registres paroissiaux peuvent apporter des éléments complémentaires.</p></article>';
+   $('history').innerHTML='<article class="history-card"><div class="date">Patrimoine et mémoire locale</div><h3>'+esc(place.name)+' : repères historiques</h3><p>Les notices nationales de monuments protégés ne recensent pas, à elles seules, toute l’histoire d’une commune. Pour éviter d’inventer des dates ou des anecdotes, cette fiche distingue les faits documentés des pistes de recherche. Les fonds communaux, les anciens cadastres, les délibérations municipales et les archives paroissiales permettent de retrouver l’histoire des quartiers, des métiers, des écoles et des familles.</p><p>Le patrimoine local comprend aussi les bâtiments non protégés, les paysages, les anciens lieux-dits et les traces des activités agricoles ou artisanales.</p></article><article class="history-card"><h3>Les sources historiques à consulter</h3><p>Les archives départementales conservent notamment les fonds des communes (série O), les archives religieuses (séries G et H) et des dossiers liés aux bâtiments et à la vie locale.</p><p><a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Plateforme ouverte du patrimoine (POP)</a> · <a href="https://www.culture.gouv.fr/thematiques/monuments-sites/ressources/les-sources-pour-l-histoire-des-chantiers" target="_blank" rel="noopener">Guide officiel des sources historiques</a></p></article>';
    return;
   }
   const pick=(o,keys)=>{for(const k of keys){const v=o[k];if(v!==undefined&&v!==null&&String(v).trim())return Array.isArray(v)?v.join(', '):String(v);}return '';};
@@ -74,15 +74,15 @@ async function images(){
  }
  notice('gallery','Recherche de cartes postales et photographies anciennes…');
  try {
-  const qs=[place.name+' '+place.dept+' carte postale ancienne',place.name+' '+place.dept+' carte postale 1900',place.name+' '+place.dept+' photographie ancienne'];
+  const qs=['"'+place.name+'" "'+place.dept+'" carte postale ancienne','"'+place.name+'" "'+place.dept+'" carte postale 1900','"'+place.name+'" "'+place.dept+'" photographie ancienne'];
   const sets=await Promise.all(qs.map(q=>get('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=35&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*').catch(()=>({query:{pages:{}}}))));
   const seen=new Set(),all=sets.flatMap(a=>Object.values(a.query?.pages||{}));
   const rows=all.filter(p=>{
    if(!p.imageinfo?.[0]||seen.has(p.title))return false;seen.add(p.title);
    const i=p.imageinfo[0],m=i.extmetadata||{},h=(p.title+' '+clean(m.ImageDescription?.value)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-   return /carte.?postale|cpa|ancienne|ancien|postcard|190[0-9]|19[1-6][0-9]/.test(h)&&!/202[0-9]|201[0-9]|drone|street.?view|google.?maps/.test(h);
-  }).slice(0,12);
-  if(!rows.length){notice('gallery','Aucune image ancienne identifiable trouvée dans le catalogue consulté pour cette commune.');return;}
+   const exact=norm(h).includes(norm(place.name)); return exact&&/carte.?postale|cpa|ancienne|ancien|postcard|190[0-9]|19[1-6][0-9]/.test(h)&&!/202[0-9]|201[0-9]|drone|street.?view|google.?maps/.test(h);
+  }).slice(0,8);
+  if(!rows.length){notice('gallery','Aucune carte postale ancienne correctement identifiée pour cette commune dans ce catalogue. La fiche ne montrera pas de photo d’une autre ville à sa place.');return;}
   $('gallery').innerHTML=rows.map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},caption=clean(m.ImageDescription?.value)||'Légende non fournie',date=clean(m.DateTimeOriginal?.value||m.DateTime?.value);return '<figure><a href="'+esc(i.descriptionurl||i.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(i.thumburl||i.url)+'" alt="'+esc(p.title.replace(/^File:/,''))+'"></a><figcaption><b>'+esc(p.title.replace(/^File:/,''))+'</b><br>'+esc(caption)+(date?'<br><span class="small">'+esc(date)+'</span>':'')+'</figcaption></figure>';}).join('');
  } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}
 }

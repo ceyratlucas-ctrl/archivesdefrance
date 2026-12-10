@@ -64,7 +64,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
   gtag('config', 'G-KJ46D19MCH');
 </script>
 </head><body>
-<header><div class="wrap hd"><nav><button data-go="home">Accueil</button><button data-go="history">Histoire des communes</button><button data-go="map">Carte</button><button data-go="contact">Contact</button></nav></div></header>
+<header><div class="wrap hd"><nav><button data-go="home">Accueil</button><button data-go="map">Carte</button><button data-go="contact">Contact</button></nav></div></header>
 <section class="hero"><svg id="logo" class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b86c"/><stop offset="1" stop-color="#b9803f"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#2a1a10cc" stroke="url(#lg)" stroke-width="2.5"/><g transform="translate(0 5)"><path d="M14 41c7-3 12-3 18 1V24c-6-4-11-4-18-1z" fill="url(#lg)"/><path d="M50 41c-7-3-12-3-18 1V24c6-4 11-4 18-1z" fill="url(#lg)" opacity=".8"/></g><path d="M32 9l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#f4ead2"/></svg><a href="#" id="home"><h1>Archives de France</h1></a><div class="rule"></div><p>Retrouvez vos ancêtres dans les registres d’état civil de chaque commune de France, année par année.</p></section>
 <main class="wrap">
 <section id="p-home"><h2 class="t">Comment veux-tu chercher ?</h2>
@@ -72,8 +72,6 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <button class="choice" data-go="id"><i>02</i><b>Par identité</b><span>Nom, prénom, type de document, année</span></button>
 <button class="choice" data-go="other"><i>03</i><b>Autre</b><span>Choisissez vous-même le critère</span></button></div>
 <div class="stats"><div><b>101</b><span>Départements</span></div><div><b>35 922</b><span>Communes</span></div><div><b id="st-a">0</b><span>Documents indexés</span></div></div></section>
-
-<section id="p-history" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Histoire des communes</h2><p class="sub">Découvrez l’histoire d’une commune grâce à sa région, son département et son nom.</p><div class="grid"><div><label><em>1</em>Région</label><select id="h-region"><option value="">Chargement des régions…</option></select></div><div><label><em>2</em>Département</label><select id="h-dept" disabled><option value="">Choisissez d’abord une région</option></select></div><div><label><em>3</em>Commune</label><select id="h-commune" disabled><option value="">Choisissez d’abord un département</option></select></div></div><div class="act"><button class="btn" id="h-search" type="button" disabled>Découvrir son histoire</button><span class="note" id="h-status" role="status" aria-live="polite"></span></div><div id="h-result" style="margin-top:22px"></div></div></section>
 
 <section id="p-contact" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Nous contacter</h2><p class="sub">Une question ou une remarque ? Écrivez-nous grâce au formulaire ci-dessous.</p><form id="f-contact" class="contact-form" autocomplete="on"><div class="grid"><div class="full"><label for="c-email">Votre adresse e-mail</label><input id="c-email" name="email" type="email" autocomplete="email" placeholder="exemple@domaine.fr" required></div><div class="full"><label for="c-subject">Objet</label><input id="c-subject" name="subject" type="text" maxlength="160" placeholder="Objet de votre message" required></div><div class="full"><label for="c-message">Message</label><textarea id="c-message" name="message" rows="7" maxlength="5000" placeholder="Écrivez votre message ici..." required></textarea></div></div><input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none"><div class="act"><button class="btn" id="c-send" type="submit">Envoyer</button><span class="note" id="c-status" role="status" aria-live="polite"></span></div></form></div></section>
 
@@ -255,85 +253,11 @@ if(contactForm) contactForm.addEventListener('submit',async e=>{
  }finally{button.disabled=false}
 });
 
-/* Histoire des communes : listes officielles et notice historique */
-let historyReady=false,historyRegions=[],historyDepartments=[],historyCommunes=[];
-const historyEl=id=>document.getElementById(id);
-const HISTORY_REGIONS=[["01","Guadeloupe"],["02","Martinique"],["03","Guyane"],["04","La Réunion"],["06","Mayotte"],["11","Île-de-France"],["24","Centre-Val de Loire"],["27","Bourgogne-Franche-Comté"],["28","Normandie"],["32","Hauts-de-France"],["44","Grand Est"],["52","Pays de la Loire"],["53","Bretagne"],["75","Nouvelle-Aquitaine"],["76","Occitanie"],["84","Auvergne-Rhône-Alpes"],["93","Provence-Alpes-Côte d'Azur"],["94","Corse"]].map(([code,nom])=>({code,nom}));
-function historyOptions(el,rows,placeholder){el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.nom)+'</option>').join('');}
-async function historyFetch(url){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
- try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
- finally{clearTimeout(timer);}
-}
-async function historyInit(){
- const region=historyEl('h-region');if(historyReady)return;
- historyEl('h-status').textContent='Chargement des régions françaises…';
- try{
-  historyRegions=await historyFetch('https://geo.api.gouv.fr/regions?fields=nom,code&format=json');
-  if(!Array.isArray(historyRegions)||!historyRegions.length)throw new Error('Liste vide');
- }catch(e){historyRegions=HISTORY_REGIONS;}
- historyRegions.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
- historyOptions(region,historyRegions,'Choisissez une région');
- historyReady=true;historyEl('h-status').textContent='';
-}
-const HISTORY_REGION_DEPTS={
- "01":["971"],"02":["972"],"03":["973"],"04":["974"],"06":["976"],
- "11":["75","77","78","91","92","93","94","95"],
- "24":["18","28","36","37","41","45"],
- "27":["21","25","39","58","70","71","89","90"],
- "28":["14","27","50","61","76"],
- "32":["02","59","60","62","80"],
- "44":["08","10","51","52","54","55","57","67","68","88"],
- "52":["44","49","53","72","85"],
- "53":["22","29","35","56"],
- "75":["16","17","19","23","24","33","40","47","64","79","86","87"],
- "76":["09","11","12","30","31","32","34","46","48","65","66","81","82"],
- "84":["01","03","07","15","26","38","42","43","63","69","73","74"],
- "93":["04","05","06","13","83","84"],"94":["2A","2B"]
-};
-historyEl('h-region').addEventListener('change',()=>{
- const code=historyEl('h-region').value,d=historyEl('h-dept'),c=historyEl('h-commune');
- d.disabled=true;c.disabled=true;historyEl('h-search').disabled=true;historyOptions(d,[],'Choisissez un département');historyOptions(c,[],'Choisissez d’abord un département');historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
- if(!code)return;
- const allowed=HISTORY_REGION_DEPTS[code]||[];
- historyDepartments=DEPTS.filter(x=>allowed.includes(x.value)).map(x=>({code:x.value,nom:x.name})).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
- historyOptions(d,historyDepartments,'Choisissez un département');d.disabled=false;
-});
-historyEl('h-dept').addEventListener('change',()=>{
- const code=historyEl('h-dept').value,c=historyEl('h-commune');c.disabled=true;historyEl('h-search').disabled=true;historyOptions(c,[],'Choisissez une commune');historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
- if(!code)return;
- const names=(COM[code]||'').split('|').filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr'));
- historyCommunes=names.map((nom,index)=>({code:code+'-'+index,nom}));
- historyOptions(c,historyCommunes,'Choisissez une commune');c.disabled=false;
-});
-historyEl('h-commune').addEventListener('change',()=>{historyEl('h-search').disabled=!historyEl('h-commune').value;historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';});
-historyEl('h-search').addEventListener('click',()=>{
- const commune=historyCommunes.find(x=>x.code===historyEl('h-commune').value),dept=historyDepartments.find(x=>x.code===historyEl('h-dept').value),region=historyRegions.find(x=>x.code===historyEl('h-region').value);
- if(!commune||!dept||!region)return;
- const page=window.open('about:blank','_blank');
- if(!page){historyEl('h-status').textContent='Autorise les fenêtres pop-up pour ouvrir la fiche historique.';return;}
- const data=JSON.stringify({name:commune.nom,dept:dept.nom,deptCode:dept.code,region:region.nom}).replace(/</g,'\\u003c');
- const html=[
- "<!doctype html><html lang='fr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Histoire de "+esc(commune.nom)+" — Archives de France</title>",
- "<style>:root{--ink:#302319;--gold:#a77b3f;--paper:#eee3cf;--panel:#fffaf0;--line:#d8c6a8;--muted:#786b5d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 Georgia,serif}header{position:relative;overflow:hidden;background:linear-gradient(120deg,#2c2018,#62472f);color:#fff7e8;padding:52px 24px 46px;border-bottom:6px solid var(--gold)}header:after{content:'';position:absolute;right:-60px;top:-120px;width:420px;height:420px;border:1px solid #d5b77b44;border-radius:50%;box-shadow:0 0 0 28px #d5b77b0d,0 0 0 58px #d5b77b0d}.wrap{max-width:1120px;margin:auto;padding:0 22px;position:relative;z-index:1}.eyebrow,.small{font:11px/1.6 Arial,sans-serif;letter-spacing:1.3px;color:var(--muted)}.eyebrow{color:#dfc493;text-transform:uppercase}.hero-title{font-size:clamp(38px,6vw,64px);font-weight:normal;line-height:1.04;margin:12px 0}.meta{color:#e8d9c0;font:14px Arial,sans-serif}.hero-note{max-width:720px;color:#e6d9c6;font-size:17px;margin:20px 0 0}.hero-rule{width:74px;height:3px;background:var(--gold);margin:22px 0}.main-wrap{max-width:1120px;margin:auto;padding:30px 22px 70px}.section{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:28px 30px;margin:0 0 22px;box-shadow:0 8px 26px #3928170b;position:relative}.section:before{content:'';position:absolute;left:0;top:20px;bottom:20px;width:3px;background:var(--gold)}h2{font-weight:normal;font-size:clamp(23px,3vw,30px);margin:0 0 18px;color:#51351f;padding:0 0 13px;border-bottom:1px solid var(--line)}h2 .num{font:11px Arial,sans-serif;letter-spacing:1.5px;color:var(--gold);display:block;margin-bottom:6px}.intro{font-size:17px;line-height:1.85}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.fact{background:#f7efdf;border:1px solid #e4d5ba;padding:16px 17px;min-height:88px}.fact b{display:block;font:10px Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.fact strong{font-size:19px;font-weight:normal}.history-card{padding:18px 20px;margin:0 0 13px;background:#f8f0e2;border:1px solid #e4d5ba;border-left:3px solid var(--gold)}.history-card h3{font-size:19px;font-weight:normal;margin:0 0 6px;color:#523922}.history-card p{margin:7px 0}.history-card .date{font:11px Arial,sans-serif;letter-spacing:1px;color:#8a6537;text-transform:uppercase}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:100%;align-items:start}.gallery figure{min-width:0;margin:0;background:#f7efdf;border:1px solid var(--line);overflow:hidden}.gallery figure img{width:100%;height:190px;max-height:190px;object-fit:contain;display:block;background:#e4d8c5;filter:sepia(.08) contrast(1.02)}.gallery figcaption{min-height:76px;padding:12px 14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.gallery figcaption b{font-weight:normal;color:#4f3826}.notice{padding:16px 18px;background:#f6efdf;border:1px solid #e4d5ba;border-left:3px solid var(--gold)}.source-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.source-link{display:block;padding:13px 15px;background:#f7efdf;border:1px solid #e4d5ba;color:#67492d;text-decoration:none}.source-link b{display:block;font-weight:normal;margin-bottom:4px}.source-link span{font:11px Arial,sans-serif;color:var(--muted)}a{color:#79512d}footer{text-align:center;color:var(--muted);font:11px Arial,sans-serif;padding:0 20px 35px}@media(max-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.gallery{grid-template-columns:1fr}header{padding:38px 0 34px}.section{padding:22px 18px}.main-wrap{padding:18px 12px 48px}.wrap{padding:0 16px}.gallery{grid-template-columns:1fr}}</style></head><body>",
- "<header><div class='wrap'><div class='eyebrow'>Archives de France · Dossier patrimonial</div><div class='hero-rule'></div><h1 class='hero-title'>"+esc(commune.nom)+"</h1><div class='meta'>"+esc(dept.nom)+" ("+esc(dept.code)+") · "+esc(region.nom)+"</div><p class='hero-note'>Repères géographiques, mémoire locale et patrimoine historique — une fiche construite à partir de sources documentaires.</p></div></header><main class='main-wrap'>",
- "<section class='section'><h2><span class='num'>01 · IDENTITÉ DU TERRITOIRE</span>Repères sur la commune</h2><div id='facts' class='grid'>Recherche des informations administratives…</div></section>",
- "<section class='section'><h2><span class='num'>02 · MÉMOIRE LOCALE</span>Histoire & patrimoine documentés</h2><div id='history' class='intro'>Recherche des notices historiques…</div><p id='wiki' class='small'></p></section>",
- "<section class='section'><h2><span class='num'>03 · TOPONYMIE</span>Formes anciennes et variantes du nom</h2><div id='names'>Recherche des formes anciennes et des dates documentées…</div></section>",
- "<section class='section'><h2><span class='num'>04 · MÉMOIRE EN IMAGES</span>Photographies et cartes postales anciennes</h2><div id='gallery' class='gallery'>Recherche d’images historiques…</div><p id='commons' class='small'></p></section>",
- "<div id='sources' hidden></div></main><footer>Archives de France · Histoire et patrimoine des communes françaises.</footer>Archives de France · Données issues de sources ouvertes · Légendes, dates, auteurs et licences affichés lorsqu’ils sont fournis.</footer>",
- "<script>window.ARCHIVE_PLACE="+data+";window.ARCHIVE_SUPABASE_URL=\"https://mnxiffbjylqmieidtci.supabase.co\";window.ARCHIVE_SUPABASE_KEY=\"sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN\";</scr"+"ipt><script src=\"https://archivesdefrance.vercel.app/commune-history.js?v=be3badd\"></scr"+"ipt></body></html>"
- ].join('');
- page.document.open();page.document.write(html);page.document.close();
- historyEl('h-status').textContent='Fiche historique ouverte dans un nouvel onglet.';
-});
-function historyNorm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();}
-
 /* Navigation */
-const pages=['home','geo','id','other','history','contact','map','admin','del'];let session=null,adminSecret='',contributorPassword='';
+const pages=['home','geo','id','other','contact','map','admin','del'];let session=null,adminSecret='',contributorPassword='';
 const cnt=async()=>{try{$('st-a').textContent=(await all('actes')).length}catch{}};
 let curPage='home',lastRes=null,restoring=false;
-const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0)}
+const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();show(b.dataset.go)}});
 $('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show('admin');cnt();
 

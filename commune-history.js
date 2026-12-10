@@ -110,6 +110,7 @@ async function history(){
     const date=claims.P571?.[0]?.mainsnak?.datavalue?.value?.time||'';
     const year=date.match(/[+-](\d{4})-/)?.[1]||'';
     const official=claims.P1448?.map(z=>z.mainsnak?.datavalue?.value?.text).filter(Boolean).slice(0,3)||[];
+    const officialSite=claims.P856?.[0]?.mainsnak?.datavalue?.value||'';
     const ids=['P138','P793'].flatMap(p=>(claims[p]||[]).map(z=>z.mainsnak?.datavalue?.value?.id).filter(Boolean)).slice(0,8);
     let linked={};
     if(ids.length){const l=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&languages=fr&props=labels&format=json&origin=*');linked=l.entities||{};}
@@ -121,6 +122,7 @@ async function history(){
      if(official.length)wdHtml+='<p><b>Formes officielles du nom :</b> '+esc(official.join(' · '))+'</p>';
      if(named.length)wdHtml+='<p><b>Nom associé à :</b> '+esc(named.join(' · '))+'</p>';
      if(events.length)wdHtml+='<p><b>Événements répertoriés :</b> '+esc(events.join(' · '))+'</p>';
+     if(/^https?:\/\//i.test(officialSite))wdHtml+='<p><a href="'+esc(officialSite)+'" target="_blank" rel="noopener">Site officiel de la commune</a></p>';
      wdHtml+='</article>';
     }
     try{

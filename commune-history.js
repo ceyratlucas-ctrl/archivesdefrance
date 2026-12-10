@@ -56,6 +56,7 @@ async function history(){
    code=(g||[]).find(x=>norm(x.nom)===norm(place.name))?.code;
   }
   if(!code) throw Error('Code INSEE introuvable');
+  place.insee=code;
   const root='https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/';
   const query='?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
   const dataset=async id=>{try{const d=await get(root+id+'/records'+query);return d.results||[];}catch(e){console.warn('Source patrimoniale indisponible',id,e);return [];}};
@@ -104,7 +105,14 @@ async function history(){
    const q=encodeURIComponent(place.name+' '+place.dept+' commune française');
    const search=await get('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+q+'&language=fr&uselang=fr&type=item&limit=10&format=json&origin=*');
    const hits=(search.search||[]).filter(x=>norm(x.label)===norm(place.name)&&/commune|municipalit|ville|village|France/i.test(x.description||''));
-   const hit=hits.find(x=>norm(x.description).includes(norm(place.dept)))||hits[0];
+   let hit=hits.find(x=>norm(x.description).includes(norm(place.dept)))||hits[0];
+   if(hits.length>1&&code){
+    try{
+     const all=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hits.map(x=>x.id).join('|')+'&props=claims&format=json&origin=*');
+     const exact=hits.find(x=>(all.entities?.[x.id]?.claims?.P374||[]).some(z=>String(z.mainsnak?.datavalue?.value||'')===String(code)));
+     if(exact)hit=exact;
+    }catch(e){console.warn('Désambiguïsation Wikidata par code INSEE impossible',e);}
+   }
    if(hit){
     const data=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|claims&format=json&origin=*');
     const entity=data.entities?.[hit.id],claims=entity?.claims||{};

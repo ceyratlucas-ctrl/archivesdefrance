@@ -45,7 +45,7 @@ footer{text-align:center;padding:24px;color:#8b7659;font:12px Arial,sans-serif}
    if(d&&d.codeRegion){const reg=await fetch('https://geo.api.gouv.fr/regions/'+encodeURIComponent(d.codeRegion)+'?fields=nom,code&format=json').then(r=>r.ok?r.json():null);if(reg)region=reg.nom;}
   }
   if(!region){box.innerHTML='<div class="notice">La région n’a pas pu être déterminée automatiquement à partir du département.</div>';return;}
-  const slug=region.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9 ]/g,'').trim().replace(/ +/g,'_');
+  const slug=region.trim().replace(/ +/g,'_');
   const w=await fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(slug)).then(r=>r.ok?r.json():null);
   const title=w?.title||region,extract=w?.extract||'Aucun résumé encyclopédique disponible pour cette région.';
   box.innerHTML='<article class="history-card"><div class="date">Présentation historique régionale</div><h3>'+title.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h3><p>'+extract.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>'+(w?.thumbnail?.source?'<img src="'+w.thumbnail.source+'" alt="Illustration de '+title+'" style="max-width:100%;max-height:240px;object-fit:cover;border-radius:10px">':'')+'<p class="source"><a href="'+(w?.content_urls?.desktop?.page||'https://fr.wikipedia.org/wiki/'+encodeURIComponent(slug))+'" target="_blank" rel="noopener">Source : Wikipédia · '+title+'</a></p></article>';

@@ -168,7 +168,7 @@ const SUPABASE_KEY='sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN';
 const RAPID_URL=SUPABASE_URL+'/functions/v1/rapid-responder';
 async function localAll(s){await ready;if(!db)return[...mem[s]];return new Promise((ok,ko)=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
 async function cloudActes(){
- const base=SUPABASE_URL+'/rest/v1/actes?select=*&public_visible=eq.true&order=created.desc,id.asc';
+ const base=SUPABASE_URL+'/rest/v1/actes?select=*&public_visible=eq.true&order=id.desc';
  const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
  const rows=[];let start=0,batch=1000;
  while(true){
@@ -708,7 +708,7 @@ function loadImg(file){return new Promise((ok,ko)=>{const r=new FileReader();r.o
  im.onerror=()=>file.size<8e6?ok({image:raw,thumb:null}):ko(new Error('image illisible'));
  im.onload=()=>{const draw=m=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',m>400?.88:.7)};ok({image:raw,thumb:draw(160)})};im.src=raw};r.readAsDataURL(file)})}
 
-$('f-photo').onsubmit=async e=>{
+if($('f-photo')) $('f-photo').onsubmit=async e=>{
  e.preventDefault();const status=$('p-status'),btn=$('p-save');
  if(!session){status.textContent='Connecte-toi à l’administration avant d’ajouter une photo.';return}
  const file=$('p-image').files&&$('p-image').files[0],deptRaw=$('p-dept').value.trim(),commune=$('p-commune').value.trim(),title=$('p-title').value.trim();
@@ -721,7 +721,7 @@ $('f-photo').onsubmit=async e=>{
   status.textContent='Photo ajoutée. Elle apparaîtra dans la galerie de '+commune+'.';$('f-photo').reset();$('p-image-info').textContent='L’image originale sera conservée.';await adminList();await cnt();
  }catch(err){status.textContent='Échec : '+(err&&err.message||err)}finally{btn.disabled=false}
 };
-$('p-image').addEventListener('change',()=>{const f=$('p-image').files&&$('p-image').files[0];if(!f){$('p-image-info').textContent='L’image originale sera conservée.';return}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{$('p-image-info').textContent='Image sélectionnée · '+im.naturalWidth+' × '+im.naturalHeight+' pixels.';URL.revokeObjectURL(url)};im.onerror=()=>{ $('p-image-info').textContent='Image sélectionnée.';URL.revokeObjectURL(url)};im.src=url});
+if($('p-image')) $('p-image').addEventListener('change',()=>{const f=$('p-image').files&&$('p-image').files[0];if(!f){$('p-image-info').textContent='L’image originale sera conservée.';return}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{$('p-image-info').textContent='Image sélectionnée · '+im.naturalWidth+' × '+im.naturalHeight+' pixels.';URL.revokeObjectURL(url)};im.onerror=()=>{ $('p-image-info').textContent='Image sélectionnée.';URL.revokeObjectURL(url)};im.src=url});
 
 // Vérification des homonymes avant tout nouvel enregistrement
 let pendingDuplicate=null;

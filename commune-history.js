@@ -127,7 +127,7 @@ async function history(){
      const sparql='SELECT DISTINCT ?item ?itemLabel ?itemDescription ?date WHERE { { ?item wdt:P131 wd:'+hit.id+' . } UNION { ?item wdt:P276 wd:'+hit.id+' . } OPTIONAL { ?item wdt:P571 ?date } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } FILTER(?item != wd:'+hit.id+') } LIMIT 50';
      const endpoint='https://query.wikidata.org/sparql?query='+encodeURIComponent(sparql)+'&format=json';
      const local=await get(endpoint,18000);
-     const items=(local.results?.bindings||[]).filter(z=>z.itemLabel?.value&&z.itemDescription?.value).slice(0,14);
+     const items=(local.results?.bindings||[]).filter(z=>z.itemLabel?.value&&z.itemDescription?.value).sort((a,b)=>(a.date?.value||'9999').localeCompare(b.date?.value||'9999')).slice(0,14);
      if(items.length){
       wdHtml+='<article class="history-card"><div class="date">Éléments localisés · Wikidata</div><h3>Monuments, lieux et éléments liés à '+esc(place.name)+'</h3>';
       wdHtml+=items.map(z=>{

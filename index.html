@@ -264,19 +264,28 @@ $('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show
 /* Ouverture d’un document : nouvel onglet (sinon plein écran dans la page), fiche à gauche, zoom libre, téléchargement PNG */
 const PF=[];
 function formatActId(id){return id===null||id===undefined||id===''?'Non attribué':String(id).padStart(5,'0')}
+function formatFicheDate(value){
+ if(value===null||value===undefined||value==='')return value;
+ const s=String(value).trim(),months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ if(m){const d=Number(m[1]),mo=Number(m[2]);if(mo>=1&&mo<=12&&d>=1&&d<=31)return d+' '+months[mo-1]+' '+m[3];}
+ m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(m){const mo=Number(m[2]),d=Number(m[3]);if(mo>=1&&mo<=12&&d>=1&&d<=31)return d+' '+months[mo-1]+' '+m[1];}
+ return s;
+}
 function ficheRows(a){
  const idRow=['ID de l’acte',formatActId(a.id)];
  const dep=code=>code?((DEPTS.find(x=>x[0]===code)||[])[1]||code):'';
- if(a.type==='Recensement')return [idRow,['Nom',a.nom],['Prénom',a.prenom],['Type de document','Recensement'],['Année du recensement',a.year],['Commune du recensement',a.commune],['Département du recensement',a.deptName+' ('+a.dept+')'],['Année de naissance',a.naiss],['Département de naissance',dep(a.lieu_dept)||a.lieu_dept],['Commune de naissance',a.lieu],['Notes',a.epoux],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR'):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
+ if(a.type==='Recensement')return [idRow,['Nom',a.nom],['Prénom',a.prenom],['Type de document','Recensement'],['Année du recensement',a.year],['Commune du recensement',a.commune],['Département du recensement',a.deptName+' ('+a.dept+')'],['Année de naissance',formatFicheDate(a.naiss)],['Département de naissance',dep(a.lieu_dept)||a.lieu_dept],['Commune de naissance',a.lieu],['Notes',a.epoux],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
  if(/^(Mariage|Divorce)/i.test(a.type)){
   return [idRow,
    ['Mari', [a.nom,a.prenom].filter(Boolean).join(' ')],
-   ['Date de naissance',a.naiss],
+   ['Date de naissance',formatFicheDate(a.naiss)],
    ['Département de naissance',dep(a.lieu_dept)],
    ['Pays de naissance',a.lieu_pays],
    ['Commune de naissance',a.lieu],
    ['Femme', [a.epoux,a.epPre].filter(Boolean).join(' ')],
-   ['Date de naissance',a.epNaiss],
+   ['Date de naissance',formatFicheDate(a.epNaiss)],
    ['Département de naissance',dep(a.ep_lieu_dept)],
    ['Pays de naissance',a.ep_lieu_pays],
    ['Commune de naissance',a.ep_lieu],
@@ -284,7 +293,7 @@ function ficheRows(a){
    [ /^Divorce/i.test(a.type)?'Date du divorce':'Date du mariage',a.dmar ]
   ].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
  }
- return [idRow,['Nom',a.nom.toUpperCase()],['Prénom',a.prenom],['Document',a.type+(a.cat?' · '+a.cat:'')],['Année',a.year],['Département de naissance',dep(a.lieu_dept)],['Pays de naissance',a.lieu_pays],['Commune de naissance',a.lieu],['Lieu',a.lieu],['Commune',a.commune],['Département',a.deptName+' ('+a.dept+')'],['Date de naissance',a.naiss],['Date de décès',a.deces],['Époux(se)',[a.epoux,a.epPre].filter(Boolean).join(' ')],['Date de naissance de l’époux(se)',a.epNaiss],['Date du mariage',a.dmar],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR'):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
+ return [idRow,['Nom',a.nom.toUpperCase()],['Prénom',a.prenom],['Document',a.type+(a.cat?' · '+a.cat:'')],['Année',a.year],['Département de naissance',dep(a.lieu_dept)],['Pays de naissance',a.lieu_pays],['Commune de naissance',a.lieu],['Lieu',a.lieu],['Commune',a.commune],['Département',a.deptName+' ('+a.dept+')'],['Date de naissance',formatFicheDate(a.naiss)],['Date de décès',formatFicheDate(a.deces)],['Époux(se)',[a.epoux,a.epPre].filter(Boolean).join(' ')],['Date de naissance de l’époux(se)',formatFicheDate(a.epNaiss)],['Date du mariage',formatFicheDate(a.dmar)],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR'):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
 }
 function viewerMain(){
  var d=document.body.dataset,st=document.getElementById('stage'),im=document.getElementById('im'),S={k:1,x:0,y:0,fit:1},P={};

@@ -122,7 +122,7 @@ async function history(){
      wdHtml+='</article>';
     }
     try{
-     const sparql='SELECT ?item ?itemLabel ?itemDescription ?date WHERE { ?item wdt:P131 wd:'+hit.id+' . OPTIONAL { ?item wdt:P571 ?date } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } FILTER(?item != wd:'+hit.id+') } LIMIT 35';
+     const sparql='SELECT DISTINCT ?item ?itemLabel ?itemDescription ?date WHERE { { ?item wdt:P131 wd:'+hit.id+' . } UNION { ?item wdt:P276 wd:'+hit.id+' . } OPTIONAL { ?item wdt:P571 ?date } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } FILTER(?item != wd:'+hit.id+') } LIMIT 50';
      const endpoint='https://query.wikidata.org/sparql?query='+encodeURIComponent(sparql)+'&format=json';
      const local=await get(endpoint,18000);
      const items=(local.results?.bindings||[]).filter(z=>z.itemLabel?.value&&z.itemDescription?.value).slice(0,14);

@@ -197,7 +197,7 @@ async function images(){
    }
   }catch(e){console.warn('Openverse indisponible',e);}
   try{
-   const cql='(dc.type any "image" or dc.type any "carte") and gallica all "'+place.name+'" and access adj "fayes"';
+   const cql='dc.type any "image" and gallica all "'+place.name+'" and access adj "fayes"';
    const gallicaUrl='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=30&startRecord=1&query='+encodeURIComponent(cql);
    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),14000);
    let xmlText='';

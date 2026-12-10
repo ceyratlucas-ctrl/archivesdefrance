@@ -194,7 +194,7 @@ async function cloudInsert(o){
 async function cloudUpdate(id,acte,image=null,thumb=null){
  if(!session)throw new Error('Connecte-toi avec un compte autorisé pour modifier une archive.');
  const headers={'Content-Type':'application/json'};if(session.role==='owner')headers['x-admin-password']=adminSecret;else{if(!contributorPassword)throw new Error('Reconnecte-toi pour modifier avec ce compte.');headers['x-contributor-login']=session.login;headers['x-contributor-password']=contributorPassword;}
- const r=await fetch(RAPID_URL,{method:'POST',headers,body:JSON.stringify({action:'update',id,acte,image,thumb})});let data={};try{data=await r.json()}catch{}
+ const payload={action:'update',id,acte};if(image)payload.image=image;if(thumb)payload.thumb=thumb;const r=await fetch(RAPID_URL,{method:'POST',headers,body:JSON.stringify(payload)});let data={};try{data=await r.json()}catch{}
  if(!r.ok||!data.success)throw new Error(data.error||('Modification impossible (HTTP '+r.status+').'));return data.acte;
 }
 async function cloudDelete(id){

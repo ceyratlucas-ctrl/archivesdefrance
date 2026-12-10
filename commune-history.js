@@ -39,32 +39,89 @@ async function history(){
   $('names').innerHTML='<div class="notice">Comodoliac est la forme ancienne traditionnellement associée aux origines de Saint-Junien. Les documents consultés ne permettent pas d’établir ici une liste exhaustive des anciennes dénominations officielles.</div>';
   return;
  }
- notice('history','Recherche des notices historiques et patrimoniales…');
+
+ notice('history','Recherche des notices patrimoniales et des repères historiques…');
  try {
   let code=place.insee;
-  if(!code){const g=await get('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(place.name)+'&codeDepartement='+encodeURIComponent(place.deptCode)+'&fields=nom,code&format=json');code=(g||[]).find(x=>norm(x.nom)===norm(place.name))?.code;}
+  if(!code){
+   const g=await get('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(place.name)+'&codeDepartement='+encodeURIComponent(place.deptCode)+'&fields=nom,code&format=json');
+   code=(g||[]).find(x=>norm(x.nom)===norm(place.name))?.code;
+  }
   if(!code) throw Error('Code INSEE introuvable');
   const root='https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/';
-  const url=root+'liste-des-immeubles-proteges-au-titre-des-monuments-historiques/records?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
-  let data=await get(url), rows=data.results||[];
-  if(!rows.length){
-   try{
-    const cat=await get(root+'?search=merimee&limit=50');
-    const ids=(cat.datasets||[]).map(x=>x.dataset?.dataset_id||x.dataset_id).filter(x=>x&&/merimee/i.test(x)&&!/liste-des-immeubles-proteges/i.test(x)).slice(0,8);
-    const extras=await Promise.all(ids.map(id=>get(root+encodeURIComponent(id)+'/records?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=40').catch(()=>({results:[]}))));
-    rows=extras.flatMap(x=>x.results||[]);
-   }catch(e){console.warn('Inventaire Mérimée complémentaire',e);}
-  }
-  if(!rows.length){
-   $('history').innerHTML='<article class="history-card"><div class="date">Patrimoine et mémoire locale</div><h3>'+esc(place.name)+' : repères historiques</h3><p>Les notices nationales de monuments protégés ne recensent pas, à elles seules, toute l’histoire d’une commune. Pour éviter d’inventer des dates ou des anecdotes, cette fiche distingue les faits documentés des pistes de recherche. Les fonds communaux, les anciens cadastres, les délibérations municipales et les archives paroissiales permettent de retrouver l’histoire des quartiers, des métiers, des écoles et des familles.</p><p>Le patrimoine local comprend aussi les bâtiments non protégés, les paysages, les anciens lieux-dits et les traces des activités agricoles ou artisanales.</p></article><article class="history-card"><h3>Les sources historiques à consulter</h3><p>Les archives départementales conservent notamment les fonds des communes (série O), les archives religieuses (séries G et H) et des dossiers liés aux bâtiments et à la vie locale.</p><p><a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Plateforme ouverte du patrimoine (POP)</a> · <a href="https://www.culture.gouv.fr/thematiques/monuments-sites/ressources/les-sources-pour-l-histoire-des-chantiers" target="_blank" rel="noopener">Guide officiel des sources historiques</a></p></article>';
-   return;
-  }
+  const query='?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
+  const dataset=async id=>{try{const d=await get(root+id+'/records'+query);return d.results||[];}catch(e){console.warn('Source patrimoniale indisponible',id,e);return [];}};
+  const [monuments,spr,lieux]=await Promise.all([
+   dataset('liste-des-immeubles-proteges-au-titre-des-monuments-historiques'),
+   dataset('liste-des-sites-patrimoniaux-remarquables-spr'),
+   dataset('base-des-lieux-et-des-equipements-culturels')
+  ]);
   const pick=(o,keys)=>{for(const k of keys){const v=o[k];if(v!==undefined&&v!==null&&String(v).trim())return Array.isArray(v)?v.join(', '):String(v);}return '';};
-  $('history').innerHTML='<article class="history-card"><h3>Le patrimoine historique de '+esc(place.name)+'</h3><p>Les notices nationales recensent les édifices protégés de la commune. Elles donnent des repères concrets sur son architecture, ses périodes de construction et les éléments patrimoniaux conservés.</p></article>'+rows.map(x=>{
-   const title=pick(x,['titre_editorial_de_la_notice','denomination_de_l_edifice'])||'Édifice patrimonial',period=pick(x,['datation_de_l_edifice','format_abrege_du_siecle_de_construction','siecle_de_la_campagne_principale_de_construction']),desc=pick(x,['description_de_l_edifice']),story=pick(x,['historique']),domain=pick(x,['domaine']),prot=pick(x,['date_et_typologie_de_la_protection','typologie_de_la_protection','nature_de_la_protection']);
-   return '<article class="history-card">'+(period?'<div class="date">'+esc(period)+'</div>':'')+'<h3>'+esc(title)+'</h3>'+(domain?'<p><b>Type :</b> '+esc(domain)+'</p>':'')+(desc?'<p>'+esc(desc)+'</p>':'')+(story?'<p>'+esc(story)+'</p>':'')+(prot?'<p><b>Protection :</b> '+esc(prot)+'</p>':'')+'</article>';
-  }).join('');
- } catch(e){console.error('Histoire commune',e);notice('history','Les notices patrimoniales ne sont pas accessibles actuellement. Réessaie dans quelques instants.');}
+  const any=(o,re)=>{for(const [k,v] of Object.entries(o||{})){if(v!==null&&v!==undefined&&String(v).trim()&&re.test(k))return String(Array.isArray(v)?v.join(', '):v);}return '';};
+  let html='';
+  if(monuments.length){
+   html+='<article class="history-card"><div class="date">Base Mérimée · Ministère de la Culture</div><h3>Monuments historiques et architecture ancienne</h3><p>'+monuments.length+' notice(s) officielle(s) sont rattachées à cette commune. Les fiches ci-dessous donnent les dénominations, périodes de construction et éléments historiques lorsqu’ils sont renseignés.</p></article>';
+   html+=monuments.map(x=>{
+    const title=pick(x,['titre_editorial_de_la_notice','denomination_de_l_edifice','commune_forme_editoriale'])||'Édifice patrimonial';
+    const period=pick(x,['datation_de_l_edifice','format_abrege_du_siecle_de_construction','siecle_de_la_campagne_principale_de_construction']);
+    const desc=pick(x,['description_de_l_edifice','precision_sur_la_denomination']);
+    const story=pick(x,['historique','observations']);
+    const domain=pick(x,['domaine','destination_actuelle_de_l_edifice']);
+    const prot=pick(x,['date_et_typologie_de_la_protection','typologie_de_la_protection','nature_de_la_protection']);
+    const address=pick(x,['adresse_forme_editoriale','lieudit','precision_de_la_localisation']);
+    return '<article class="history-card">'+(period?'<div class="date">'+esc(period)+'</div>':'')+'<h3>'+esc(title)+'</h3>'+(address?'<p><b>Localisation :</b> '+esc(address)+'</p>':'')+(domain?'<p><b>Type :</b> '+esc(domain)+'</p>':'')+(desc?'<p>'+esc(desc)+'</p>':'')+(story?'<p>'+esc(story)+'</p>':'')+(prot?'<p><b>Protection :</b> '+esc(prot)+'</p>':'')+'</article>';
+   }).join('');
+  } else {
+   html+='<article class="history-card"><div class="date">Inventaire national · Mérimée</div><h3>Aucun monument protégé recensé dans cette liste pour '+esc(place.name)+'</h3><p>Cela ne signifie pas que la commune est dépourvue d’histoire ou de patrimoine : cette base recense les immeubles protégés au titre des monuments historiques, et non toutes les maisons anciennes, fermes, ateliers, moulins, écoles, paysages ou bâtiments remarquables.</p></article>';
+  }
+  if(spr.length){
+   html+='<article class="history-card"><div class="date">Ministère de la Culture</div><h3>Site(s) patrimonial(aux) remarquable(s)</h3>';
+   html+=spr.slice(0,20).map(x=>{
+    const label=any(x,/nom|libelle|denomination|intitule|titre/i)||'Périmètre patrimonial';
+    const detail=any(x,/description|type|date|surface|commune|protection|statut/i);
+    return '<p><b>'+esc(label)+'</b>'+(detail?'<br>'+esc(detail):'')+'</p>';
+   }).join('')+'</article>';
+  }
+  if(lieux.length){
+   html+='<article class="history-card"><div class="date">Base des lieux culturels · Ministère de la Culture</div><h3>Lieux culturels recensés dans la commune</h3>';
+   html+=lieux.slice(0,18).map(x=>{
+    const label=pick(x,['nom_du_lieu','nom','libelle','denomination','nom_de_l_equipement','appellation'])||any(x,/nom|libelle|denomination/i)||'Lieu culturel';
+    const kind=any(x,/type|categorie|label|appellation|discipline/i);
+    const address=any(x,/adresse|voie|localisation/i);
+    return '<p><b>'+esc(label)+'</b>'+(kind?'<br>'+esc(kind):'')+(address?'<br>'+esc(address):'')+'</p>';
+   }).join('')+'</article>';
+  }
+  let wdHtml='';
+  try{
+   const q=encodeURIComponent(place.name+' '+place.dept+' commune française');
+   const search=await get('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+q+'&language=fr&uselang=fr&type=item&limit=10&format=json&origin=*');
+   const hit=(search.search||[]).find(x=>norm(x.label)===norm(place.name)&&/commune|municipalit|ville|village|France/i.test(x.description||''));
+   if(hit){
+    const data=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|claims&format=json&origin=*');
+    const entity=data.entities?.[hit.id],claims=entity?.claims||{};
+    const date=claims.P571?.[0]?.mainsnak?.datavalue?.value?.time||'';
+    const year=date.match(/[+-](\\d{4})-/)?.[1]||'';
+    const official=claims.P1448?.map(z=>z.mainsnak?.datavalue?.value?.text).filter(Boolean).slice(0,3)||[];
+    const ids=['P138','P793'].flatMap(p=>(claims[p]||[]).map(z=>z.mainsnak?.datavalue?.value?.id).filter(Boolean)).slice(0,8);
+    let linked={};
+    if(ids.length){const l=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&languages=fr&props=labels&format=json&origin=*');linked=l.entities||{};}
+    const named=(claims.P138||[]).map(z=>linked[z.mainsnak?.datavalue?.value?.id]?.labels?.fr?.value).filter(Boolean);
+    const events=(claims.P793||[]).map(z=>linked[z.mainsnak?.datavalue?.value?.id]?.labels?.fr?.value).filter(Boolean);
+    if(year||official.length||named.length||events.length){
+     wdHtml+='<article class="history-card"><div class="date">Repères complémentaires · Wikidata</div><h3>Éléments historiques répertoriés</h3>';
+     if(year)wdHtml+='<p><b>Date de création indiquée :</b> '+esc(year)+' (date de la fiche de la commune, à distinguer de l’ancienneté du lieu habité).</p>';
+     if(official.length)wdHtml+='<p><b>Formes officielles du nom :</b> '+esc(official.join(' · '))+'</p>';
+     if(named.length)wdHtml+='<p><b>Nom associé à :</b> '+esc(named.join(' · '))+'</p>';
+     if(events.length)wdHtml+='<p><b>Événements répertoriés :</b> '+esc(events.join(' · '))+'</p>';
+     wdHtml+='</article>';
+    }
+   }
+  }catch(e){console.warn('Repères Wikidata indisponibles',e);}
+  html+=wdHtml;
+  const archiveUrl='https://francearchives.gouv.fr/fr/search?es_search_query='+encodeURIComponent(place.name+' '+place.dept);
+  html+='<article class="history-card"><div class="date">Pour aller plus loin dans les archives</div><h3>Retrouver les documents qui racontent '+esc(place.name)+'</h3><p>Les inventaires communaux, les anciens cadastres, les délibérations municipales, les archives paroissiales et les dossiers des bâtiments permettent de reconstituer l’histoire locale, même lorsque le patrimoine n’est pas protégé.</p><p><a href="'+esc(archiveUrl)+'" target="_blank" rel="noopener">Rechercher '+esc(place.name)+' dans FranceArchives</a> · <a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Consulter les notices du patrimoine sur POP</a></p></article>';
+  $('history').innerHTML=html;
+ } catch(e){console.error('Histoire commune',e);notice('history','Les bases historiques sont momentanément inaccessibles. Les informations administratives restent affichées dans la fiche.');}
 }
 async function names(){
  if(saint)return;

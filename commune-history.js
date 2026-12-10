@@ -246,7 +246,7 @@ async function images(){
     const identifiers=read(record,'identifier');
     const ark=(identifiers.join(' ').match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
     const text=norm([title,description,subjects,coverage].join(' '));
-    const year=(date.match(/\d{4}/)||[])[0];
+        const year=(date.match(/\d{4}/)||[])[0];
     const old=/carte postale|postcard|ancienne|ancien|photographie ancienne|19[0-6][0-9]|18[0-9][0-9]/.test(text)||(year&&Number(year)<1970);
     return {title,description,date,rights,ark,text,old};
    }).filter(x=>x.ark&&x.old&&x.text.includes(norm(place.name))).slice(0,8);

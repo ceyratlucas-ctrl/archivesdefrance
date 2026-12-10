@@ -283,6 +283,10 @@ async function gallicaDocs(){
  return html;
 }
 async function names(){
+ if(rochechouart){
+  $('names').innerHTML='<ul class="timeline"><li><b>RocaCavardi</b><br>Forme ancienne rattachée au nom de Cavardus, selon la présentation historique de la mairie.</li><li><b>Rochechavard / Rochecave</b><br>Formes intermédiaires évoquées par certains historiens ; elles ne sont pas présentées comme des dénominations officielles certaines.</li><li><b>Rochechouart</b><br>Nom actuel associé à la famille vicomtale de Rochechouart.</li></ul>';
+  return;
+ }
  if(saintYrieix){
   $('names').innerHTML='<ul class="timeline"><li><b>Arédius</b><br>Nom du fondateur religieux de la communauté au VIe siècle.</li><li><b>Yrieix / Saint-Yrieix</b><br>Le nom de la ville évolue à partir du nom populaire du saint fondateur, Aredius.</li></ul>';
   return;

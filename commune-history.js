@@ -278,7 +278,7 @@ async function images(){
   const rows=all.filter(p=>{
    if(!p.imageinfo?.[0]||seen.has(p.title))return false;seen.add(p.title);
    const i=p.imageinfo[0],m=i.extmetadata||{},h=(p.title+' '+clean(m.ImageDescription?.value)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-   const exact=norm(h).includes(norm(place.name)); return exact&&/carte.?postale|cpa|ancienne|ancien|postcard|190[0-9]|19[1-6][0-9]/.test(h)&&!/202[0-9]|201[0-9]|drone|street.?view|google.?maps/.test(h);
+   const exact=norm(h).includes(norm(place.name)); return exact&&/carte.?postale|cpa|photo ancienne|photographie ancienne|vue ancienne|photo d'archive|postcard|190[0-9]|19[1-6][0-9]/.test(h)&&!/202[0-9]|201[0-9]|drone|street.?view|google.?maps/.test(h);
   }).slice(0,8);
   if(rows.length){
    $('gallery').innerHTML=rows.map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},caption=clean(m.ImageDescription?.value)||'Légende non fournie',date=clean(m.DateTimeOriginal?.value||m.DateTime?.value),credit=clean(m.Artist?.value||m.Credit?.value),license=clean(m.LicenseShortName?.value||m.License?.value);return '<figure><a href="'+esc(i.descriptionurl||i.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(i.thumburl||i.url)+'" alt="'+esc(p.title.replace(/^File:/,''))+'"></a><figcaption><b>'+esc(p.title.replace(/^File:/,''))+'</b><br>'+esc(caption)+(date?'<br><span class="small">'+esc(date)+'</span>':'')+(credit||license?'<br><small>'+esc([credit,license].filter(Boolean).join(' · '))+'</small>':'')+'</figcaption></figure>';}).join('');
@@ -289,7 +289,7 @@ async function images(){
    const ov=await get('https://api.openverse.org/v1/images/?q='+q+'&page_size=40');
    const oldRows=(ov.results||[]).filter(x=>{
     const t=norm([x.title,x.description,x.tags?.map(z=>z.name).join(' ')].join(' '));
-    return t.includes(norm(place.name))&&(/carte postale|postcard|ancienne|ancien|190[0-9]|19[1-6][0-9]/.test(t));
+    return t.includes(norm(place.name))&&(/carte postale|postcard|photo ancienne|photographie ancienne|vue ancienne|photo d'archive|190[0-9]|19[1-6][0-9]/.test(t));
    }).slice(0,8);
    if(oldRows.length){
     $('gallery').innerHTML=oldRows.map(x=>'<figure><a href="'+esc(x.foreign_landing_url||x.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.thumbnail||x.url)+'" alt="'+esc(x.title||('Image ancienne de '+place.name))+'"></a><figcaption><b>'+esc(x.title||'Photographie ancienne')+'</b><br>'+esc(clean(x.description)||'Document photographique ancien')+((x.creator||x.license)?'<br><small>'+esc([x.creator,x.license?String(x.license).toUpperCase()+' '+(x.license_version||''):'' ].filter(Boolean).join(' · '))+'</small>':'')+'</figcaption></figure>').join('');

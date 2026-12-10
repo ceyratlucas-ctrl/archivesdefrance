@@ -193,9 +193,9 @@ async function gallicaDocs(){
     const hay=norm([title,description,subjects,coverage].join(' '));
     const year=(date.match(/\d{4}/)||[])[0];
     return {title,creator,date,description,type,ark,hay,year};
-   }).filter(x=>x.ark&&x.hay.includes(norm(place.name))&&(/monographie|fascicule|manuscrit|livre/i.test(x.type))&&((x.year&&Number(x.year)<1970)||/ancien|ancienne|historique|histoire/i.test(x.hay))).slice(0,8);
+   }).filter(x=>x.ark&&x.hay.includes(norm(place.name))&&(/monographie|fascicule|manuscrit|livre|periodique|périodique|journal|bulletin/i.test(x.type))&&((x.year&&Number(x.year)<1970)||/ancien|ancienne|historique|histoire/i.test(x.hay))).slice(0,8);
    if(docs.length){
-    html+='<article class="history-card"><div class="date">Bibliothèque nationale de France · Gallica</div><h3>Ouvrages et documents anciens qui mentionnent '+esc(place.name)+'</h3>';
+    html+='<article class="history-card"><div class="date">Bibliothèque nationale de France · Gallica</div><h3>Ouvrages, journaux et documents anciens qui mentionnent '+esc(place.name)+'</h3>';
     html+=docs.map(x=>'<p><b><a href="https://gallica.bnf.fr/'+esc(x.ark)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a></b>'+(x.creator?'<br>'+esc(x.creator):'')+(x.date?'<br>'+esc(x.date):'')+(x.description?'<br>'+esc(clean(x.description)):'')+'</p>').join('');
     html+='</article>';
    }

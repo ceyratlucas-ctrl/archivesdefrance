@@ -315,6 +315,7 @@ async function names(){
  } catch(e){$('names').textContent='Les informations sur les anciennes dénominations ne sont pas accessibles actuellement.';}
 }
 async function images(){
+ const geneanetUrl='https://www.geneanet.org/cartes-postales/search/?go=1&page=1&place='+encodeURIComponent(place.name)+'&zonegeo='+encodeURIComponent(place.dept+', France');
  if(saint){
   $('gallery').innerHTML=
   '<figure><a href="https://www.geneanet.org/cartes-postales/view/8191741" target="_blank" rel="noopener"><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/4a/8191741/large.jpg" alt="Rue Lucien-Dumas à Saint-Junien, carte postale ancienne"></a><figcaption><b>La rue Lucien-Dumas</b><br>Carte postale ancienne avec ses commerces et passants.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>'+
@@ -323,6 +324,7 @@ async function images(){
   '<figure><a href="https://www.geneanet.org/cartes-postales/view/8193368" target="_blank" rel="noopener"><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/73/8193368/large.jpg" alt="Montage de vues anciennes de Saint-Junien"></a><figcaption><b>Souvenir de Saint-Junien</b><br>Montage ancien avec plusieurs vues de rues et de la salle des fêtes.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>';
   return;
  }
+ $('gallery').innerHTML='<div class="notice"><b>Cartes postales anciennes sur Geneanet</b><p>Recherche dédiée à '+esc(place.name)+' ('+esc(place.dept)+'). Les cartes proposées par Geneanet sont des documents anciens, généralement antérieurs aux années 1960. Ouvre les résultats pour vérifier chaque vue et sa localisation.</p><p><a href="'+esc(geneanetUrl)+'" target="_blank" rel="noopener">Voir les cartes postales de '+esc(place.name)+' sur Geneanet</a></p><p class="small">Les images Geneanet ne sont intégrées ici que lorsqu’une carte précise a été identifiée pour cette commune et que ses conditions de réutilisation sont vérifiées.</p></div>';
  notice('gallery','Recherche de cartes postales et photographies anciennes…');
  try {
   const qs=['"'+place.name+'" "'+place.dept+'" carte postale ancienne','"'+place.name+'" "'+place.dept+'" carte postale 1900','"'+place.name+'" "'+place.dept+'" photographie ancienne'];
@@ -378,8 +380,7 @@ async function images(){
     return;
    }
   }catch(e){console.warn('Gallica indisponible',e);}
-  const searchUrl='https://www.geneanet.org/cartes-postales/search/?country=FRA&go=1&page=1&place='+encodeURIComponent(place.name)+'&zonegeo='+encodeURIComponent(place.dept+', France');
-  $('gallery').innerHTML='<div class="notice">Aucune carte postale ancienne vérifiée n’a été trouvée automatiquement pour cette commune. Je préfère ne pas afficher une photo d’un autre endroit.<p><a href="'+esc(searchUrl)+'" target="_blank" rel="noopener">Voir les cartes postales anciennes de '+esc(place.name)+'</a></p></div>';
+  $('gallery').innerHTML='<div class="notice">Aucune image ancienne locale vérifiée n’a pu être intégrée automatiquement pour cette commune. <p><a href="'+esc(geneanetUrl)+'" target="_blank" rel="noopener">Consulter les cartes postales anciennes de '+esc(place.name)+' sur Geneanet</a></p><p>Les résultats Geneanet restent consultables directement pour contrôler le lieu représenté.</p></div>';
  } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}
 }
 Promise.allSettled([facts(),history(),names(),images()]);

@@ -454,26 +454,19 @@ function relatives(a){
  const out=[];
  const clean=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const same=(x,y)=>!!clean(x)&&!!clean(y)&&clean(x)===clean(y);
- const fullPerson=(x,y)=>same(x.nom,y.nom)&&same(x.prenom,y.prenom);
- const couple=(x,y)=>{
-  const x1=clean(x.nom),x2=clean(x.epoux),y1=clean(y.nom),y2=clean(y.epoux);
-  const xp=clean(x.prenom),xe=clean(x.epPre),yp=clean(y.prenom),ye=clean(y.epPre);
-  if(!x1||!x2||!y1||!y2||!xp||!xe||!yp||!ye)return false;
-  return (x1===y1&&xp===yp&&x2===y2&&xe===ye)||(x1===y2&&xp===ye&&x2===y1&&xe===yp);
- };
+ const surname=clean(a.nom),commune=clean(a.commune),dept=clean(a.dept);
+ if(!surname||!commune)return out;
  IDX.forEach(b=>{
   if(String(b.id)===String(a.id))return;
-  const why=[];let sc=0;
-  const sameBirth=same(a.naiss,b.naiss),sameDeath=same(a.deces,b.deces);
-  const sameIdentity=fullPerson(a,b)&&(sameBirth||sameDeath);
-  const sameCouple=couple(a,b);
-  const reciprocal=fullPerson(a,{nom:b.epoux,prenom:b.epPre})&&fullPerson({nom:a.epoux,prenom:a.epPre},b);
-  if(sameIdentity){why.push('Même identité complète',sameBirth?'Même date de naissance':'Même date de décès');sc+=100;}
-  if(sameCouple||reciprocal){why.push('Même couple identifié avec les deux noms et prénoms');sc+=100;}
-  if(!why.length)return;
-  if(same(a.commune,b.commune)){why.push('Même commune');sc+=3;}
-  if(a.year&&b.year&&Math.abs(Number(a.year)-Number(b.year))<=30){why.push('Chronologie compatible');sc+=2;}
-  out.push({sc,id:b.id,nom:b.nom,pre:b.prenom||'',type:b.type,year:b.year,com:b.commune,dep:b.dept,why});
+  if(!same(a.nom,b.nom)||!same(a.commune,b.commune))return;
+  if(dept&&clean(b.dept)&&!same(a.dept,b.dept))return;
+  const why=['Même nom de famille','Même commune'];
+  if(a.prenom&&b.prenom&&same(a.prenom,b.prenom))why.push('Même prénom');
+  if(a.naiss&&b.naiss&&same(a.naiss,b.naiss))why.push('Même date de naissance');
+  if(a.deces&&b.deces&&same(a.deces,b.deces))why.push('Même date de décès');
+  if(a.epoux&&b.epoux&&same(a.epoux,b.epoux))why.push('Même nom de conjoint');
+  if(a.year&&b.year&&Math.abs(Number(a.year)-Number(b.year))<=30)why.push('Chronologie proche');
+  out.push({sc:100+why.length,id:b.id,nom:b.nom,pre:b.prenom||'',type:b.type,year:b.year,com:b.commune,dep:b.dept,why});
  });
  return out.sort((x,y)=>y.sc-x.sc);
 }

@@ -165,11 +165,13 @@ async function gallicaDocs(){
     const title=read(record,'title')[0]||'Document ancien';
     const creator=read(record,'creator')[0]||'';
     const date=read(record,'date')[0]||'';
-    const description=read(record,'description')[0]||read(record,'subject').join(' · ');
+    const subjects=read(record,'subject').join(' · ');
+    const coverage=read(record,'coverage').join(' · ');
+    const description=read(record,'description')[0]||subjects||coverage;
     const type=read(record,'type')[0]||'';
     const identifiers=read(record,'identifier').join(' ');
     const ark=(identifiers.match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
-    const hay=norm([title,description].join(' '));
+    const hay=norm([title,description,subjects,coverage].join(' '));
     const year=(date.match(/\d{4}/)||[])[0];
     return {title,creator,date,description,type,ark,hay,year};
    }).filter(x=>x.ark&&x.hay.includes(norm(place.name))&&(/monographie|fascicule|manuscrit|livre/i.test(x.type))&&((x.year&&Number(x.year)<1970)||/ancien|ancienne|historique|histoire/i.test(x.hay))).slice(0,8);

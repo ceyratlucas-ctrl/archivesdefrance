@@ -208,7 +208,9 @@ async function images(){
    const read=(record,tag)=>Array.from(record.getElementsByTagNameNS(dc,tag)).map(n=>n.textContent||'').filter(Boolean);
    const photos=records.map(record=>{
     const title=read(record,'title')[0]||'Photographie ancienne';
-    const description=read(record,'description')[0]||read(record,'subject').join(' · ');
+    const subjects=read(record,'subject').join(' · ');
+    const coverage=read(record,'coverage').join(' · ');
+    const description=read(record,'description')[0]||subjects||coverage;
     const date=read(record,'date')[0]||'';
     const rights=read(record,'rights')[0]||'Accès libre indiqué par Gallica';
     const identifiers=read(record,'identifier');

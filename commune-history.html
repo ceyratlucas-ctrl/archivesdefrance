@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Histoire de la commune — Archives de France</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1e6d1;color:#382619;font:16px/1.65 Georgia,serif}
+header{background:linear-gradient(135deg,#3b281b,#24170f);color:#f4ead2;padding:26px max(20px,calc((100% - 1120px)/2));border-bottom:4px solid #c39a55}
+header .brand{font:12px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#d9b86c}
+header h1{font-size:clamp(25px,4vw,40px);font-weight:normal;margin:8px 0}
+header p{margin:0;color:#d9c6a8}
+main{max-width:1120px;margin:28px auto;padding:0 18px}
+.panel{background:#fffaf0;border:1px solid #d6c3a2;border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 5px 18px #3b281b12}
+h2{font-weight:normal;color:#80552d;border-bottom:1px solid #dfcfb4;padding-bottom:10px;margin:0 0 16px}
+#facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.fact{padding:10px 12px;background:#f5eddf;border-radius:9px}.fact b{display:block;color:#967044;font:11px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}.fact strong{font-weight:normal}
+.history-card{border-left:3px solid #c39a55;padding:4px 0 8px 18px;margin:18px 0}.history-card .date{font:12px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#a4773c}.history-card h3{font-size:21px;font-weight:normal;margin:4px 0 7px}.history-card p{margin:7px 0}.history-card a,.source a{color:#80552d}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+#gallery figure{margin:0;background:#f5eddf;border:1px solid #ddcdb2;border-radius:12px;overflow:hidden}
+#gallery img{display:block;width:100%;height:220px;object-fit:cover;background:#e6d8c0}
+#gallery figcaption{padding:11px 13px;font-size:14px}#gallery small{color:#79664e}
+.notice{padding:13px;background:#f5eddf;border-radius:9px;color:#6b563d}
+#names{display:flex;flex-wrap:wrap;gap:8px}#names span{padding:6px 10px;background:#f5eddf;border-radius:20px;font-size:13px}
+footer{text-align:center;padding:24px;color:#8b7659;font:12px Arial,sans-serif}
+@media(max-width:600px){main{margin:16px auto}.panel{padding:16px}#gallery img{height:190px}}
+</style></head>
+<body>
+<header><div class="brand">Archives de France · Mémoire des territoires</div><h1 id="place-title">Histoire de la commune</h1><p id="place-subtitle">Recherche historique et iconographique</p></header>
+<main>
+<section class="panel"><h2>Repères sur la commune</h2><div id="facts"><div class="notice">Chargement des informations…</div></div></section>
+<section class="panel"><h2>Histoire de la commune</h2><div id="history"><div class="notice">Recherche des sources historiques…</div></div></section>
+<section class="panel"><h2>Anciennes appellations</h2><div id="names"><div class="notice">Recherche des variantes de nom…</div></div></section>
+<section class="panel"><h2>Cartes postales et photographies anciennes</h2><div id="gallery"><div class="notice">Recherche des images et de leurs légendes…</div></div></section>
+</main><footer>Archives de France · Les notices et images renvoient à leurs sources lorsqu’elles sont disponibles.</footer>
+<script>
+(()=>{const q=new URLSearchParams(location.search);const place={name:q.get('name')||'',dept:q.get('dept')||'',deptCode:q.get('deptCode')||'',region:q.get('region')||'',regionCode:q.get('regionCode')||''};window.ARCHIVE_PLACE=place;window.ARCHIVE_SUPABASE_URL='https://mnxiffbjylqmieidtci.supabase.co';window.ARCHIVE_SUPABASE_KEY='sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN';document.title='Histoire de '+place.name+' — Archives de France';document.getElementById('place-title').textContent=place.name?'Histoire de '+place.name:'Histoire de la commune';document.getElementById('place-subtitle').textContent=[place.dept,place.deptCode?'('+place.deptCode+')':'',place.region].filter(Boolean).join(' · ');})();
+</script>
+<script src="https://archivesdefrance.vercel.app/commune-history.js?v=20261210a"></script>
+</body></html>

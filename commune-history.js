@@ -117,7 +117,7 @@ async function history(){
     if(ids.length){const l=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&languages=fr&props=labels&format=json&origin=*');linked=l.entities||{};}
     const named=(claims.P138||[]).map(z=>linked[z.mainsnak?.datavalue?.value?.id]?.labels?.fr?.value).filter(Boolean);
     const events=(claims.P793||[]).map(z=>linked[z.mainsnak?.datavalue?.value?.id]?.labels?.fr?.value).filter(Boolean);
-    if(year||official.length||named.length||events.length){
+    if(year||official.length||named.length||events.length||officialSite){
      wdHtml+='<article class="history-card"><div class="date">Repères complémentaires · Wikidata</div><h3>Éléments historiques répertoriés</h3>';
      if(year)wdHtml+='<p><b>Date de création indiquée :</b> '+esc(year)+' (date de la fiche de la commune, à distinguer de l’ancienneté du lieu habité).</p>';
      if(official.length)wdHtml+='<p><b>Formes officielles du nom :</b> '+esc(official.join(' · '))+'</p>';

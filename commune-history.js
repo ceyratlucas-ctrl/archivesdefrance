@@ -120,6 +120,20 @@ async function history(){
      if(events.length)wdHtml+='<p><b>Événements répertoriés :</b> '+esc(events.join(' · '))+'</p>';
      wdHtml+='</article>';
     }
+    try{
+     const sparql='SELECT ?item ?itemLabel ?itemDescription ?date WHERE { ?item wdt:P131 wd:'+hit.id+' . OPTIONAL { ?item wdt:P571 ?date } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } FILTER(?item != wd:'+hit.id+') } LIMIT 35';
+     const endpoint='https://query.wikidata.org/sparql?query='+encodeURIComponent(sparql)+'&format=json';
+     const local=await get(endpoint,18000);
+     const items=(local.results?.bindings||[]).filter(z=>z.itemLabel?.value&&z.itemDescription?.value).slice(0,14);
+     if(items.length){
+      wdHtml+='<article class="history-card"><div class="date">Éléments localisés · Wikidata</div><h3>Monuments, lieux et éléments liés à '+esc(place.name)+'</h3>';
+      wdHtml+=items.map(z=>{
+       const y=(z.date?.value||'').match(/[+-](\d{4})-/)?.[1]||'';
+       return '<p><b><a href="'+esc(z.item.value)+'" target="_blank" rel="noopener">'+esc(z.itemLabel.value)+'</a></b>'+(y?' · '+esc(y):'')+'<br>'+esc(z.itemDescription.value)+'</p>';
+      }).join('');
+      wdHtml+='</article>';
+     }
+    }catch(e){console.warn('Inventaire local Wikidata indisponible',e);}
    }
   }catch(e){console.warn('Repères Wikidata indisponibles',e);}
   html+=wdHtml;

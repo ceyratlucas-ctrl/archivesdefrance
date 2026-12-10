@@ -84,6 +84,18 @@ async function history(){
   const pick=(o,keys)=>{for(const k of keys){const v=o[k];if(v!==undefined&&v!==null&&String(v).trim())return Array.isArray(v)?v.join(', '):String(v);}return '';};
   const any=(o,re)=>{for(const [k,v] of Object.entries(o||{})){if(v!==null&&v!==undefined&&String(v).trim()&&re.test(k))return String(Array.isArray(v)?v.join(', '):v);}return '';};
   let html='';
+  const summary=[];
+  if(monuments.length){
+   const examples=monuments.slice(0,3).map(x=>pick(x,['titre_editorial_de_la_notice','denomination_de_l_edifice'])).filter(Boolean);
+   const periods=monuments.map(x=>pick(x,['datation_de_l_edifice','format_abrege_du_siecle_de_construction'])).filter(Boolean);
+   summary.push(monuments.length+' notice(s) d’édifices protégés'+(examples.length?' dont '+examples.join(', '):'')+(periods.length?' ; périodes indiquées : '+[...new Set(periods)].slice(0,4).join(', '):''));
+  }
+  if(spr.length)summary.push(spr.length+' notice(s) de site patrimonial remarquable');
+  if(lieux.length){
+   const examples=lieux.slice(0,3).map(x=>pick(x,['nom','nom_du_lieu','libelle'])).filter(Boolean);
+   summary.push(lieux.length+' lieu(x) culturel(s) recensé(s)'+(examples.length?' dont '+examples.join(', '):''));
+  }
+  if(summary.length)html+='<article class="history-card"><div class="date">Synthèse des inventaires locaux</div><h3>Ce que les sources documentent à '+esc(place.name)+'</h3><p>'+summary.map(esc).join(' · ')+'.</p></article>';
   if(monuments.length){
    html+='<article class="history-card"><div class="date">Base Mérimée · Ministère de la Culture</div><h3>Monuments historiques et architecture ancienne</h3><p>'+monuments.length+' notice(s) officielle(s) sont rattachées à cette commune. Les fiches ci-dessous donnent les dénominations, périodes de construction et éléments historiques lorsqu’ils sont renseignés.</p></article>';
    html+=monuments.map(x=>{

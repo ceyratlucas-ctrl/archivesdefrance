@@ -78,7 +78,9 @@ async function history(){
     const domain=pick(x,['domaine','destination_actuelle_de_l_edifice']);
     const prot=pick(x,['date_et_typologie_de_la_protection','typologie_de_la_protection','nature_de_la_protection']);
     const address=pick(x,['adresse_forme_editoriale','lieudit','precision_de_la_localisation']);
-    return '<article class="history-card">'+(period?'<div class="date">'+esc(period)+'</div>':'')+'<h3>'+esc(title)+'</h3>'+(address?'<p><b>Localisation :</b> '+esc(address)+'</p>':'')+(domain?'<p><b>Type :</b> '+esc(domain)+'</p>':'')+(desc?'<p>'+esc(desc)+'</p>':'')+(story?'<p>'+esc(story)+'</p>':'')+(prot?'<p><b>Protection :</b> '+esc(prot)+'</p>':'')+'</article>';
+    const reference=pick(x,['reference']);
+    const notice=reference?'https://pop.culture.gouv.fr/notice/merimee/'+encodeURIComponent(reference):'';
+    return '<article class="history-card">'+(period?'<div class="date">'+esc(period)+'</div>':'')+'<h3>'+esc(title)+'</h3>'+(address?'<p><b>Localisation :</b> '+esc(address)+'</p>':'')+(domain?'<p><b>Type :</b> '+esc(domain)+'</p>':'')+(desc?'<p>'+esc(desc)+'</p>':'')+(story?'<p>'+esc(story)+'</p>':'')+(prot?'<p><b>Protection :</b> '+esc(prot)+'</p>':'')+(notice?'<p><a href="'+esc(notice)+'" target="_blank" rel="noopener">Ouvrir la notice complète du ministère</a></p>':'')+'</article>';
    }).join('');
   } else {
    html+='<article class="history-card"><div class="date">Inventaire national · Mérimée</div><h3>Aucun monument protégé recensé dans cette liste pour '+esc(place.name)+'</h3><p>Cela ne signifie pas que la commune est dépourvue d’histoire ou de patrimoine : cette base recense les immeubles protégés au titre des monuments historiques, et non toutes les maisons anciennes, fermes, ateliers, moulins, écoles, paysages ou bâtiments remarquables.</p></article>';

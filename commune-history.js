@@ -315,7 +315,26 @@ async function names(){
  } catch(e){$('names').textContent='Les informations sur les anciennes dénominations ne sont pas accessibles actuellement.';}
 }
 async function images(){
- const geneanetUrl='https://www.geneanet.org/cartes-postales/search/?go=1&page=1&place='+encodeURIComponent(place.name)+'&zonegeo='+encodeURIComponent(place.dept+', France');
+ const geneanetCards = {
+  "aixe sur vienne": [
+   ["Avenue de la Gare (vers 1909)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/9d/15118/large.jpg","genesy"],
+   ["Vue générale de la Ville Haute (carte postale ancienne)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","cartespostales"]
+  ],
+  "oradour sur glane": [
+   ["Vue prise du pont, ancien village","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/d5/5963126/large.jpg","cartespostales"],
+   ["Grande rue de l'ancien village","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","oradour1944"],
+   ["Vue aérienne des ruines après 1944","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","oradour1944"]
+  ],
+  "rochechouart": [
+   ["Ancien hôpital de Rochechouart","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/35/8191618/large.jpg","archives87"],
+   ["Vue panoramique et château","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","cartespostales"]
+  ]
+ };
+ const cards=geneanetCards[norm(place.name)];
+ if(cards && cards[0] && cards[0][1].endsWith("/large.jpg")){
+  $('gallery').innerHTML=cards.filter(x=>x[1].endsWith("/large.jpg")).map(x=>'<figure><img loading="lazy" src="'+esc(x[1])+'" alt="'+esc(x[0])+'"><figcaption><b>'+esc(x[0])+'</b><br><small>Carte postale ancienne · '+esc(x[2])+' · Geneanet</small></figcaption></figure>').join('');
+  return;
+ }
  if(saint){
   $('gallery').innerHTML=
   '<figure><a href="https://www.geneanet.org/cartes-postales/view/8191741" target="_blank" rel="noopener"><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/4a/8191741/large.jpg" alt="Rue Lucien-Dumas à Saint-Junien, carte postale ancienne"></a><figcaption><b>La rue Lucien-Dumas</b><br>Carte postale ancienne avec ses commerces et passants.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>'+
@@ -324,7 +343,7 @@ async function images(){
   '<figure><a href="https://www.geneanet.org/cartes-postales/view/8193368" target="_blank" rel="noopener"><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/73/8193368/large.jpg" alt="Montage de vues anciennes de Saint-Junien"></a><figcaption><b>Souvenir de Saint-Junien</b><br>Montage ancien avec plusieurs vues de rues et de la salle des fêtes.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>';
   return;
  }
- $('gallery').innerHTML='<div class="notice"><b>Cartes postales anciennes sur Geneanet</b><p>Recherche dédiée à '+esc(place.name)+' ('+esc(place.dept)+'). Les cartes proposées par Geneanet sont des documents anciens, généralement antérieurs aux années 1960. Ouvre les résultats pour vérifier chaque vue et sa localisation.</p><p><a href="'+esc(geneanetUrl)+'" target="_blank" rel="noopener">Voir les cartes postales de '+esc(place.name)+' sur Geneanet</a></p><p class="small">Les images Geneanet ne sont intégrées ici que lorsqu’une carte précise a été identifiée pour cette commune et que ses conditions de réutilisation sont vérifiées.</p></div>';
+ $('gallery').innerHTML='<div class="notice">Aucune carte postale Geneanet précise et réutilisable n’a encore été identifiée pour cette commune. Les images historiques d’autres catalogues seront affichées lorsqu’elles correspondent réellement au lieu.</div>';
  notice('gallery','Recherche de cartes postales et photographies anciennes…');
  try {
   const qs=['"'+place.name+'" "'+place.dept+'" carte postale ancienne','"'+place.name+'" "'+place.dept+'" carte postale 1900','"'+place.name+'" "'+place.dept+'" photographie ancienne'];

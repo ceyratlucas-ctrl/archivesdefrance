@@ -84,11 +84,15 @@ async function history(){
    html+='<article class="history-card"><div class="date">Inventaire national · Mérimée</div><h3>Aucun monument protégé recensé dans cette liste pour '+esc(place.name)+'</h3><p>Cela ne signifie pas que la commune est dépourvue d’histoire ou de patrimoine : cette base recense les immeubles protégés au titre des monuments historiques, et non toutes les maisons anciennes, fermes, ateliers, moulins, écoles, paysages ou bâtiments remarquables.</p></article>';
   }
   if(spr.length){
-   html+='<article class="history-card"><div class="date">Ministère de la Culture</div><h3>Site(s) patrimonial(aux) remarquable(s)</h3>';
+   html+='<article class="history-card"><div class="date">Ministère de la Culture · Sites patrimoniaux remarquables</div><h3>Un périmètre patrimonial protégé concerne la commune</h3>';
    html+=spr.slice(0,20).map(x=>{
-    const label=any(x,/nom|libelle|denomination|intitule|titre/i)||'Périmètre patrimonial';
-    const detail=any(x,/description|type|date|surface|commune|protection|statut/i);
-    return '<p><b>'+esc(label)+'</b>'+(detail?'<br>'+esc(detail):'')+'</p>';
+    const label=pick(x,['numero_du_spr'])||'Site patrimonial remarquable';
+    const created=pick(x,['spr_initial_date_de_creation']);
+    const regime=pick(x,['spr_initial_regime_de_creation']);
+    const plan=pick(x,['type_de_plan_en_vigueur']);
+    const planDate=pick(x,['date_du_plan_en_vigueur']);
+    const others=pick(x,['autres_communes_dans_le_spr']);
+    return '<p><b>'+esc(label)+'</b>'+(created?'<br>Création ou classement initial : '+esc(created):'')+(regime?'<br>Dispositif initial : '+esc(regime):'')+(plan?'<br>Plan de protection en vigueur : '+esc(plan):'')+(planDate?'<br>Date du plan : '+esc(planDate):'')+(others?'<br>Autres communes concernées : '+esc(others):'')+'</p>';
    }).join('')+'</article>';
   }
   if(lieux.length){

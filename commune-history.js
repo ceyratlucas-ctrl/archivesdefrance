@@ -196,6 +196,31 @@ async function images(){
     return;
    }
   }catch(e){console.warn('Openverse indisponible',e);}
+  try{
+   const cql='dc.type any "image" and gallica all "'+place.name+'" and access adj "fayes"';
+   const gallicaUrl='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=30&startRecord=1&query='+encodeURIComponent(cql);
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),14000);
+   let xmlText='';
+   try{const response=await fetch(gallicaUrl,{signal:ctl.signal});if(!response.ok)throw Error('Gallica HTTP '+response.status);xmlText=await response.text();}finally{clearTimeout(timer);}
+   const xml=new DOMParser().parseFromString(xmlText,'application/xml');
+   const records=Array.from(xml.getElementsByTagNameNS('http://www.loc.gov/zing/srw/','record'));
+   const dc='http://purl.org/dc/elements/1.1/';
+   const read=(record,tag)=>Array.from(record.getElementsByTagNameNS(dc,tag)).map(n=>n.textContent||'').filter(Boolean);
+   const photos=records.map(record=>{
+    const title=read(record,'title')[0]||'Photographie ancienne';
+    const description=read(record,'description')[0]||read(record,'subject').join(' · ');
+    const date=read(record,'date')[0]||'';
+    const rights=read(record,'rights')[0]||'Accès libre indiqué par Gallica';
+    const identifiers=read(record,'identifier');
+    const ark=(identifiers.join(' ').match(/ark:\/\/12148\/[a-zA-Z0-9]+/)||[])[0]||(identifiers.join(' ').match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
+    const text=norm([title,description].join(' '));
+    return {title,description,date,rights,ark,text};
+   }).filter(x=>x.ark&&x.text.includes(norm(place.name))).slice(0,8);
+   if(photos.length){
+    $('gallery').innerHTML=photos.map(x=>'<figure><a href="https://gallica.bnf.fr/'+esc(x.ark)+'" target="_blank" rel="noopener"><img loading="lazy" src="https://gallica.bnf.fr/'+esc(x.ark)+'/thumbnail" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b><br>'+esc(clean(x.description)||'Document iconographique de Gallica')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>BnF · Gallica · '+esc(clean(x.rights))+'</small></figcaption></figure>').join('');
+    return;
+   }
+  }catch(e){console.warn('Gallica indisponible',e);}
   const searchUrl='https://www.geneanet.org/cartes-postales/search/?country=FRA&go=1&page=1&place='+encodeURIComponent(place.name)+'&zonegeo='+encodeURIComponent(place.dept+', France');
   $('gallery').innerHTML='<div class="notice">Aucune carte postale ancienne vérifiée n’a été trouvée automatiquement pour cette commune. Je préfère ne pas afficher une photo d’un autre endroit.<p><a href="'+esc(searchUrl)+'" target="_blank" rel="noopener">Voir les cartes postales anciennes de '+esc(place.name)+'</a></p></div>';
  } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}

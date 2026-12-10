@@ -49,6 +49,7 @@ async function history(){
 
  notice('history','Recherche des notices patrimoniales et des repères historiques…');
  try {
+  const gallicaPromise=gallicaDocs();
   let code=place.insee;
   if(!code){
    const g=await get('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(place.name)+'&codeDepartement='+encodeURIComponent(place.deptCode)+'&fields=nom,code&format=json');
@@ -142,10 +143,18 @@ async function history(){
    }
   }catch(e){console.warn('Repères Wikidata indisponibles',e);}
   html+=wdHtml;
+  html+=await gallicaPromise;
+  const archiveUrl='https://francearchives.gouv.fr/fr/search?es_search_query='+encodeURIComponent(place.name+' '+place.dept)+'&es_cw_etype=FindingAid';
+  html+='<article class="history-card"><div class="date">Pour aller plus loin dans les archives</div><h3>Retrouver les documents qui racontent '+esc(place.name)+'</h3><p>Les inventaires communaux, les anciens cadastres, les délibérations municipales, les archives paroissiales et les dossiers des bâtiments permettent de reconstituer l’histoire locale, même lorsque le patrimoine n’est pas protégé.</p><p><a href="'+esc(archiveUrl)+'" target="_blank" rel="noopener">Rechercher '+esc(place.name)+' dans FranceArchives</a> · <a href="https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives" target="_blank" rel="noopener">Inventaires des archives communales en open data</a> · <a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Consulter les notices du patrimoine sur POP</a></p></article>';
+  $('history').innerHTML=html;
+ } catch(e){console.error('Histoire commune',e);notice('history','Les bases historiques sont momentanément inaccessibles. Les informations administratives restent affichées dans la fiche.');}
+}
+async function gallicaDocs(){
+ let html='';
   try{
    const cql='gallica all "'+place.name+'" and access adj "fayes"';
    const url='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=25&startRecord=1&query='+encodeURIComponent(cql);
-   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),11000);
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
    let body='';
    try{const response=await fetch(url,{signal:ctl.signal});if(!response.ok)throw Error('Gallica HTTP '+response.status);body=await response.text();}finally{clearTimeout(timer);}
    const xml=new DOMParser().parseFromString(body,'application/xml');
@@ -161,7 +170,7 @@ async function history(){
     const identifiers=read(record,'identifier').join(' ');
     const ark=(identifiers.match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
     const hay=norm([title,description].join(' '));
-    const year=(date.match(/\\d{4}/)||[])[0];
+    const year=(date.match(/\d{4}/)||[])[0];
     return {title,creator,date,description,type,ark,hay,year};
    }).filter(x=>x.ark&&x.hay.includes(norm(place.name))&&(/monographie|fascicule|manuscrit|livre/i.test(x.type))&&((x.year&&Number(x.year)<1970)||/ancien|ancienne|historique|histoire/i.test(x.hay))).slice(0,8);
    if(docs.length){
@@ -170,10 +179,7 @@ async function history(){
     html+='</article>';
    }
   }catch(e){console.warn('Recherche documentaire Gallica indisponible',e);}
-  const archiveUrl='https://francearchives.gouv.fr/fr/search?es_search_query='+encodeURIComponent(place.name+' '+place.dept)+'&es_cw_etype=FindingAid';
-  html+='<article class="history-card"><div class="date">Pour aller plus loin dans les archives</div><h3>Retrouver les documents qui racontent '+esc(place.name)+'</h3><p>Les inventaires communaux, les anciens cadastres, les délibérations municipales, les archives paroissiales et les dossiers des bâtiments permettent de reconstituer l’histoire locale, même lorsque le patrimoine n’est pas protégé.</p><p><a href="'+esc(archiveUrl)+'" target="_blank" rel="noopener">Rechercher '+esc(place.name)+' dans FranceArchives</a> · <a href="https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives" target="_blank" rel="noopener">Inventaires des archives communales en open data</a> · <a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Consulter les notices du patrimoine sur POP</a></p></article>';
-  $('history').innerHTML=html;
- } catch(e){console.error('Histoire commune',e);notice('history','Les bases historiques sont momentanément inaccessibles. Les informations administratives restent affichées dans la fiche.');}
+ return html;
 }
 async function names(){
  if(saint)return;

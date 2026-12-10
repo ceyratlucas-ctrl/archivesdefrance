@@ -152,7 +152,9 @@ async function names(){
   const b=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|aliases|claims&format=json&origin=*');
   const x=b.entities?.[hit.id];if(!x)throw Error('Fiche absente');
   const aliases=(x.aliases?.fr||[]).map(z=>z.value).filter(Boolean);
-  $('names').innerHTML=aliases.length?'<ul class="timeline">'+aliases.map(v=>'<li><b>'+esc(v)+'</b><br>Forme alternative répertoriée — période non précisée.</li>').join('')+'</ul>':'Aucune forme ancienne suffisamment documentée dans la fiche consultée.';
+  const official=(x.claims?.P1448||[]).map(z=>z.mainsnak?.datavalue?.value?.text).filter(Boolean);
+  const forms=[...new Set([...official,...aliases])].filter(v=>norm(v)!==norm(place.name));
+  $('names').innerHTML=forms.length?'<p>Formes du nom et variantes relevées dans les données documentaires. Leur présence ne signifie pas nécessairement qu’il s’agit d’un ancien nom officiel.</p><ul class="timeline">'+forms.map(v=>'<li><b>'+esc(v)+'</b><br>Forme répertoriée — période non précisée.</li>').join('')+'</ul>':'Aucune autre forme du nom suffisamment documentée dans la fiche consultée.';
  } catch(e){$('names').textContent='Les informations sur les anciennes dénominations ne sont pas accessibles actuellement.';}
 }
 async function images(){

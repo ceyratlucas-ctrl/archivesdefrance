@@ -256,6 +256,10 @@ async function gallicaDocs(){
  return html;
 }
 async function names(){
+ if(limoges){
+  $('names').innerHTML='<ul class="timeline"><li><b>Augustoritum</b><br>Nom antique de la ville romaine fondée vers 10 av. J.-C. sous Auguste.</li><li><b>Limoges</b><br>Le nom apparaît au début du VIe siècle, au moment où le centre urbain se réorganise autour de la Cité et du Château.</li></ul>';
+  return;
+ }
  if(aixe){
   $('names').innerHTML='<ul class="timeline"><li><b>Axia</b><br>Forme ancienne du nom mentionnée au Xe siècle dans l’inventaire patrimonial communal.</li><li><b>Tarn</b><br>Ancien centre paroissial, antérieur au développement du bourg d’Aixe.</li></ul><p>Ces formes renvoient à des lieux et étapes distincts de l’histoire du territoire ; Tarn n’est pas simplement une ancienne orthographe d’Aixe.</p>';
   return;

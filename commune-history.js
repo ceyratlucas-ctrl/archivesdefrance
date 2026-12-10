@@ -14,6 +14,7 @@ function notice(id,msg){ if($(id)) $(id).innerHTML='<div class="notice">'+esc(ms
 function factRows(rows){ $('facts').innerHTML=rows.map(([k,v])=>'<div class="fact"><b>'+esc(k)+'</b><strong>'+esc(v)+'</strong></div>').join(''); }
 const saint = norm(place.name)==='saint junien' && String(place.deptCode)==='87';
 const aixe = norm(place.name)==='aixe sur vienne' && String(place.deptCode)==='87';
+const oradour = norm(place.name)==='oradour sur glane' && String(place.deptCode)==='87';
 async function facts(){
  const base=[['Commune',place.name],['Département',place.dept+' ('+place.deptCode+')'],['Région',place.region]];
  factRows([...base,['Code INSEE','Chargement…'],['Population municipale','Chargement…'],['Superficie','Chargement…']]);
@@ -30,6 +31,16 @@ async function facts(){
  } catch(e){factRows([...base,['Code INSEE','Donnée indisponible'],['Population municipale','Donnée indisponible'],['Superficie','Donnée indisponible']]);}
 }
 async function history(){
+ if(oradour){
+  $('history').innerHTML=
+  '<article class="history-card"><div class="date">Avant 1944</div><h3>L’ancien bourg d’Oradour-sur-Glane</h3><p>Avant la Seconde Guerre mondiale, Oradour-sur-Glane est un bourg rural du Limousin, organisé autour de ses rues, de ses commerces, de son église, de son école et des activités de la vallée de la Glane. Les vestiges conservés permettent aujourd’hui de lire la forme de ce village ancien et de comprendre son organisation quotidienne.</p></article>'+
+  '<article class="history-card"><div class="date">10 juin 1944</div><h3>La destruction de l’ancien village et la mémoire des victimes</h3><p>Le 10 juin 1944, pendant l’Occupation, un massacre de civils est commis à Oradour-sur-Glane et l’ancien bourg est détruit. Les ruines ont été conservées afin de témoigner de ce crime et de transmettre la mémoire des habitants. Cette fiche rappelle le contexte historique sans transformer le lieu en simple récit de faits violents.</p></article>'+
+  '<article class="history-card"><div class="date">À partir de 1944 – après-guerre</div><h3>La décision de préserver les ruines</h3><p>Dès la Libération, la conservation de l’ancien village est décidée. Les ruines sont protégées au titre des monuments historiques et deviennent un lieu national de mémoire. Elles sont maintenues dans leur état de destruction, comme témoignage matériel de l’histoire du village et de ses habitants.</p></article>'+
+  '<article class="history-card"><div class="date">1947 – années 1950</div><h3>La reconstruction du nouveau village</h3><p>La reconstruction d’un nouveau bourg est décidée après la guerre afin de reloger les habitants. La première pierre est posée en 1947 par le président Vincent Auriol. Le nouveau centre est construit dans les années 1950, avec une architecture cohérente de l’après-guerre : maisons aux volumes homogènes, école moderne, mairie et nouvelle église.</p><p>Le nouveau bourg reçoit en 2007 le label « Patrimoine du XXe siècle ».</p></article>'+
+  '<article class="history-card"><div class="date">Depuis juillet 1999</div><h3>Le Centre de la mémoire d’Oradour</h3><p>Le Centre de la mémoire ouvre en juillet 1999. Il accueille les visiteurs et propose une exposition documentée qui replace l’histoire d’Oradour dans le contexte de la Seconde Guerre mondiale. Les collections et parcours s’appuient sur des archives, des photographies, des films et des témoignages.</p><p><a href="https://www.oradour.org/" target="_blank" rel="noopener">Centre de la mémoire d’Oradour</a> · <a href="https://www.oradour.org/sites/default/files/2020-09/DP%20CENTRE%20DE%20LA%20MEMOIRE%202020.pdf" target="_blank" rel="noopener">Dossier historique et documentaire du Centre de la mémoire</a></p></article>'+
+  '<article class="history-card"><h3>Deux lieux, deux histoires liées</h3><p>La visite permet de distinguer l’ancien village conservé comme lieu de mémoire et le nouveau bourg où la commune a poursuivi sa vie après-guerre. Les deux espaces racontent ensemble l’histoire d’Oradour-sur-Glane, la continuité de la vie communale et le travail de transmission.</p></article>';
+  return;
+ }
  if(aixe){
   $('history').innerHTML=
   '<article class="history-card"><div class="date">Avant l’époque médiévale · Lémovices</div><h3>Un carrefour de routes et de passages sur la Vienne</h3><p>Le territoire se trouve à la rencontre de la Vienne, de l’Aixette et de l’Aurence. L’inventaire patrimonial communal de 2022 rappelle que les anciens itinéraires nord-sud et est-ouest se rejoignaient près du hameau de Vienne, où un gué permettait de franchir la Vienne. Le secteur est associé aux Lémovices et à des croyances anciennes liées aux arbres, à l’eau et à la terre. Les traditions locales évoquent notamment la « pierre de la fée » et plusieurs sources de dévotion appelées bonnes fontaines.</p></article>'+

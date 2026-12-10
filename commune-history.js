@@ -214,10 +214,12 @@ async function images(){
     const date=read(record,'date')[0]||'';
     const rights=read(record,'rights')[0]||'Accès libre indiqué par Gallica';
     const identifiers=read(record,'identifier');
-    const ark=(identifiers.join(' ').match(/ark:\/\/12148\/[a-zA-Z0-9]+/)||[])[0]||(identifiers.join(' ').match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
-    const text=norm([title,description].join(' '));
-    return {title,description,date,rights,ark,text};
-   }).filter(x=>x.ark&&x.text.includes(norm(place.name))).slice(0,8);
+    const ark=(identifiers.join(' ').match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
+    const text=norm([title,description,subjects,coverage].join(' '));
+    const year=(date.match(/\d{4}/)||[])[0];
+    const old=/carte postale|postcard|ancienne|ancien|photographie ancienne|19[0-6][0-9]|18[0-9][0-9]/.test(text)||(year&&Number(year)<1970);
+    return {title,description,date,rights,ark,text,old};
+   }).filter(x=>x.ark&&x.old&&x.text.includes(norm(place.name))).slice(0,8);
    if(photos.length){
     $('gallery').innerHTML=photos.map(x=>'<figure><a href="https://gallica.bnf.fr/'+esc(x.ark)+'" target="_blank" rel="noopener"><img loading="lazy" src="https://gallica.bnf.fr/'+esc(x.ark)+'/thumbnail" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b><br>'+esc(clean(x.description)||'Document iconographique de Gallica')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>BnF · Gallica · '+esc(clean(x.rights))+'</small></figcaption></figure>').join('');
     return;

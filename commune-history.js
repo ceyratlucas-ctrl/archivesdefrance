@@ -140,7 +140,7 @@ async function history(){
    }
   }catch(e){console.warn('Repères Wikidata indisponibles',e);}
   html+=wdHtml;
-  const archiveUrl='https://francearchives.gouv.fr/fr/search?es_search_query='+encodeURIComponent(place.name+' '+place.dept);
+  const archiveUrl='https://francearchives.gouv.fr/fr/search?es_search_query='+encodeURIComponent(place.name+' '+place.dept)+'&es_cw_etype=FindingAid';
   html+='<article class="history-card"><div class="date">Pour aller plus loin dans les archives</div><h3>Retrouver les documents qui racontent '+esc(place.name)+'</h3><p>Les inventaires communaux, les anciens cadastres, les délibérations municipales, les archives paroissiales et les dossiers des bâtiments permettent de reconstituer l’histoire locale, même lorsque le patrimoine n’est pas protégé.</p><p><a href="'+esc(archiveUrl)+'" target="_blank" rel="noopener">Rechercher '+esc(place.name)+' dans FranceArchives</a> · <a href="https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives" target="_blank" rel="noopener">Inventaires des archives communales en open data</a> · <a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Consulter les notices du patrimoine sur POP</a></p></article>';
   $('history').innerHTML=html;
  } catch(e){console.error('Histoire commune',e);notice('history','Les bases historiques sont momentanément inaccessibles. Les informations administratives restent affichées dans la fiche.');}

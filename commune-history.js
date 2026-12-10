@@ -17,9 +17,14 @@ async function facts(){
  const base=[['Commune',place.name],['Département',place.dept+' ('+place.deptCode+')'],['Région',place.region]];
  factRows([...base,['Code INSEE','Chargement…'],['Population municipale','Chargement…'],['Superficie','Chargement…']]);
  try {
-  const rows=await get('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(place.name)+'&codeDepartement='+encodeURIComponent(place.deptCode)+'&fields=nom,code,population,surface,chefLieu&format=json');
+  const rows=await get('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(place.name)+'&codeDepartement='+encodeURIComponent(place.deptCode)+'&fields=nom,code,population,surface,chefLieu,anciensCodes,associees,deleguees,zone&format=json');
   const x=(rows||[]).find(z=>norm(z.nom)===norm(place.name))||(rows||[])[0];
-  factRows([...base,['Code INSEE',x?.code||'Non renseigné'],['Population municipale',x?.population?Number(x.population).toLocaleString('fr-FR')+' habitants':'Non publiée'],['Superficie',x?.surface?(Number(x.surface)/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' km²':'Non publiée']]);
+  const facts=[...base,['Code INSEE',x?.code||'Non renseigné'],['Population municipale',x?.population?Number(x.population).toLocaleString('fr-FR')+' habitants':'Non publiée'],['Superficie',x?.surface?(Number(x.surface)/100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' km²':'Non publiée']];
+  if(x?.zone)facts.push(['Zone géographique',x.zone]);
+  if(x?.anciensCodes?.length)facts.push(['Anciens codes INSEE',x.anciensCodes.join(', ')]);
+  const assoc=[...(x?.associees||[]),...(x?.deleguees||[])].map(z=>z.nom+(z.type?' ('+z.type+')':'')).filter(Boolean);
+  if(assoc.length)facts.push(['Communes associées ou déléguées',assoc.join(' · ')]);
+  factRows(facts);
   if(x?.code) place.insee=x.code;
  } catch(e){factRows([...base,['Code INSEE','Donnée indisponible'],['Population municipale','Donnée indisponible'],['Superficie','Donnée indisponible']]);}
 }

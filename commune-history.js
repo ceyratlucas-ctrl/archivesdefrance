@@ -102,7 +102,8 @@ async function history(){
   try{
    const q=encodeURIComponent(place.name+' '+place.dept+' commune française');
    const search=await get('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+q+'&language=fr&uselang=fr&type=item&limit=10&format=json&origin=*');
-   const hit=(search.search||[]).find(x=>norm(x.label)===norm(place.name)&&/commune|municipalit|ville|village|France/i.test(x.description||''));
+   const hits=(search.search||[]).filter(x=>norm(x.label)===norm(place.name)&&/commune|municipalit|ville|village|France/i.test(x.description||''));
+   const hit=hits.find(x=>norm(x.description).includes(norm(place.dept)))||hits[0];
    if(hit){
     const data=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|claims&format=json&origin=*');
     const entity=data.entities?.[hit.id],claims=entity?.claims||{};
@@ -149,7 +150,8 @@ async function names(){
  try {
   const q=encodeURIComponent(place.name+' '+place.dept+' commune');
   const a=await get('https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+q+'&language=fr&uselang=fr&type=item&limit=8&format=json&origin=*');
-  const hit=(a.search||[]).find(x=>norm(x.label)===norm(place.name));
+  const hits=(a.search||[]).filter(x=>norm(x.label)===norm(place.name));
+  const hit=hits.find(x=>norm(x.description).includes(norm(place.dept)))||hits[0];
   if(!hit){$('names').textContent='Aucune forme ancienne suffisamment documentée dans la fiche consultée.';return;}
   const b=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|aliases|claims&format=json&origin=*');
   const x=b.entities?.[hit.id];if(!x)throw Error('Fiche absente');

@@ -100,7 +100,7 @@ async function history(){
     const data=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|claims&format=json&origin=*');
     const entity=data.entities?.[hit.id],claims=entity?.claims||{};
     const date=claims.P571?.[0]?.mainsnak?.datavalue?.value?.time||'';
-    const year=date.match(/[+-](\\d{4})-/)?.[1]||'';
+    const year=date.match(/[+-](\d{4})-/)?.[1]||'';
     const official=claims.P1448?.map(z=>z.mainsnak?.datavalue?.value?.text).filter(Boolean).slice(0,3)||[];
     const ids=['P138','P793'].flatMap(p=>(claims[p]||[]).map(z=>z.mainsnak?.datavalue?.value?.id).filter(Boolean)).slice(0,8);
     let linked={};

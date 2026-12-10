@@ -155,8 +155,24 @@ async function images(){
    const i=p.imageinfo[0],m=i.extmetadata||{},h=(p.title+' '+clean(m.ImageDescription?.value)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
    const exact=norm(h).includes(norm(place.name)); return exact&&/carte.?postale|cpa|ancienne|ancien|postcard|190[0-9]|19[1-6][0-9]/.test(h)&&!/202[0-9]|201[0-9]|drone|street.?view|google.?maps/.test(h);
   }).slice(0,8);
-  if(!rows.length){notice('gallery','Aucune carte postale ancienne correctement identifiée pour cette commune dans ce catalogue. La fiche ne montrera pas de photo d’une autre ville à sa place.');return;}
-  $('gallery').innerHTML=rows.map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},caption=clean(m.ImageDescription?.value)||'Légende non fournie',date=clean(m.DateTimeOriginal?.value||m.DateTime?.value);return '<figure><a href="'+esc(i.descriptionurl||i.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(i.thumburl||i.url)+'" alt="'+esc(p.title.replace(/^File:/,''))+'"></a><figcaption><b>'+esc(p.title.replace(/^File:/,''))+'</b><br>'+esc(caption)+(date?'<br><span class="small">'+esc(date)+'</span>':'')+'</figcaption></figure>';}).join('');
+  if(rows.length){
+   $('gallery').innerHTML=rows.map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},caption=clean(m.ImageDescription?.value)||'Légende non fournie',date=clean(m.DateTimeOriginal?.value||m.DateTime?.value);return '<figure><a href="'+esc(i.descriptionurl||i.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(i.thumburl||i.url)+'" alt="'+esc(p.title.replace(/^File:/,''))+'"></a><figcaption><b>'+esc(p.title.replace(/^File:/,''))+'</b><br>'+esc(caption)+(date?'<br><span class="small">'+esc(date)+'</span>':'')+'</figcaption></figure>';}).join('');
+   return;
+  }
+  try{
+   const q=encodeURIComponent(place.name+' '+place.dept+' carte postale ancienne');
+   const ov=await get('https://api.openverse.org/v1/images/?q='+q+'&page_size=40');
+   const oldRows=(ov.results||[]).filter(x=>{
+    const t=norm([x.title,x.description,x.tags?.map(z=>z.name).join(' ')].join(' '));
+    return t.includes(norm(place.name))&&(/carte postale|postcard|ancienne|ancien|190[0-9]|19[1-6][0-9]/.test(t));
+   }).slice(0,8);
+   if(oldRows.length){
+    $('gallery').innerHTML=oldRows.map(x=>'<figure><a href="'+esc(x.foreign_landing_url||x.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.thumbnail||x.url)+'" alt="'+esc(x.title||('Image ancienne de '+place.name))+'"></a><figcaption><b>'+esc(x.title||'Photographie ancienne')+'</b><br>'+esc(clean(x.description)||'Document photographique ancien')+(x.creator?'<br><span class="small">'+esc(x.creator)+'</span>':'')+'</figcaption></figure>').join('');
+    return;
+   }
+  }catch(e){console.warn('Openverse indisponible',e);}
+  const searchUrl='https://www.geneanet.org/cartes-postales/search/?country=FRA&go=1&page=1&place='+encodeURIComponent(place.name)+'&zonegeo='+encodeURIComponent(place.dept+', France');
+  $('gallery').innerHTML='<div class="notice">Aucune carte postale ancienne vérifiée n’a été trouvée automatiquement pour cette commune. Je préfère ne pas afficher une photo d’un autre endroit.<p><a href="'+esc(searchUrl)+'" target="_blank" rel="noopener">Voir les cartes postales anciennes de '+esc(place.name)+'</a></p></div>';
  } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}
 }
 Promise.allSettled([facts(),history(),names(),images()]);

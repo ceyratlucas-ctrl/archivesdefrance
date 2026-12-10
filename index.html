@@ -322,7 +322,7 @@ historyEl('h-search').addEventListener('click',()=>{
  "<section class='section'><h2><span class='num'>03 · TOPONYMIE</span>Formes anciennes et variantes du nom</h2><div id='names'>Recherche des formes anciennes et des dates documentées…</div></section>",
  "<section class='section'><h2><span class='num'>04 · MÉMOIRE EN IMAGES</span>Photographies et cartes postales anciennes</h2><div id='gallery' class='gallery'>Recherche d’images historiques…</div><p id='commons' class='small'></p></section>",
  "<div id='sources' hidden></div></main><footer>Archives de France · Histoire et patrimoine des communes françaises.</footer>Archives de France · Données issues de sources ouvertes · Légendes, dates, auteurs et licences affichés lorsqu’ils sont fournis.</footer>",
- "<script>window.ARCHIVE_PLACE="+data+";window.ARCHIVE_SUPABASE_URL=\"https://mnxiffbjylqmieidtci.supabase.co\";window.ARCHIVE_SUPABASE_KEY=\"sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN\";</scr"+"ipt><script src=\"https://archivesdefrance.vercel.app/commune-history.js?v=5c04bce\"></scr"+"ipt></body></html>"
+ "<script>window.ARCHIVE_PLACE="+data+";window.ARCHIVE_SUPABASE_URL=\"https://mnxiffbjylqmieidtci.supabase.co\";window.ARCHIVE_SUPABASE_KEY=\"sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN\";</scr"+"ipt><script src=\"https://archivesdefrance.vercel.app/commune-history.js?v=be3badd\"></scr"+"ipt></body></html>"
  ].join('');
  page.document.open();page.document.write(html);page.document.close();
  historyEl('h-status').textContent='Fiche historique ouverte dans un nouvel onglet.';
@@ -716,7 +716,7 @@ if($('f-photo')) $('f-photo').onsubmit=async e=>{
  btn.disabled=true;status.textContent='Envoi de la photo en cours…';
  try{
   const im=await loadImg(file),known=DEPTS.find(d=>String(d.value)===deptRaw||norm(d.name)===norm(deptRaw));
-  const dept=known?String(known.value):deptRaw,deptName=known?known.name:deptRaw,yr=$('p-year').value.trim(),type=$('p-type').value;
+  const deptKey=(deptRaw.match(/\\b(2A|2B|\\d{2,3})\\b/i)||[])[1],known=DEPTS.find(d=>String(d[0])===String(deptKey||deptRaw).toUpperCase()||norm(d[1])===norm(deptRaw));const dept=known?String(known[0]):deptRaw,deptName=known?known[1]:deptRaw,yr=$('p-year').value.trim(),type=$('p-type').value;
   await cloudInsert({pays_acte:'FR',pays_acte_nom:'France',dept,deptName,commune,type,cat:catOf(type),year:yr?Number(yr):null,nom:title,prenom:$('p-caption').value.trim(),sexe:'I',par:session.login,image:im.image,thumb:im.thumb});
   status.textContent='Photo ajoutée. Elle apparaîtra dans la galerie de '+commune+'.';$('f-photo').reset();$('p-image-info').textContent='L’image originale sera conservée.';await adminList();await cnt();
  }catch(err){status.textContent='Échec : '+(err&&err.message||err)}finally{btn.disabled=false}

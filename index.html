@@ -275,8 +275,8 @@ function formatFicheDate(value){
 }
 function ficheRows(a){
  const idRow=['ID de l’acte',formatActId(a.id)];
- const dep=code=>code?((DEPTS.find(x=>x[0]===code)||[])[1]||code):'';
- if(a.type==='Recensement')return [idRow,['Nom',a.nom],['Prénom',a.prenom],['Type de document','Recensement'],['Année du recensement',a.year],['Commune du recensement',a.commune],['Département du recensement',a.deptName+' ('+a.dept+')'],['Année de naissance',formatFicheDate(a.naiss)],['Département de naissance',dep(a.lieu_dept)||a.lieu_dept],['Commune de naissance',a.lieu],['Notes',a.epoux],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
+ const dep=(code,name='')=>{if(!code&&!name)return '';const c=String(code||'').trim(),n=String(name||((DEPTS.find(x=>String(x[0])===c)||[])[1]||'')).trim();if(n&&c)return n+' ('+c+')';return n||c;};
+ if(a.type==='Recensement')return [idRow,['Nom',a.nom],['Prénom',a.prenom],['Type de document','Recensement'],['Année du recensement',a.year],['Commune du recensement',a.commune],['Département du recensement',dep(a.dept,a.deptName)],['Année de naissance',formatFicheDate(a.naiss)],['Département de naissance',dep(a.lieu_dept,a.lieu_deptName)],['Commune de naissance',a.lieu],['Notes',a.epoux],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
  if(/^(Mariage|Divorce)/i.test(a.type)){
   return [idRow,
    ['Mari', [a.nom,a.prenom].filter(Boolean).join(' ')],
@@ -286,14 +286,14 @@ function ficheRows(a){
    ['Commune de naissance',a.lieu],
    ['Femme', [a.epoux,a.epPre].filter(Boolean).join(' ')],
    ['Date de naissance',formatFicheDate(a.epNaiss)],
-   ['Département de naissance',dep(a.ep_lieu_dept)],
+   ['Département de naissance',dep(a.ep_lieu_dept,a.ep_lieu_deptName)],
    ['Pays de naissance',a.ep_lieu_pays],
    ['Commune de naissance',a.ep_lieu],
-   ['Lieu du mariage',[a.commune,a.deptName].filter(Boolean).join(' · ')],
+   ['Lieu du mariage',[a.commune,dep(a.dept,a.deptName)].filter(Boolean).join(' · ')],
    [ /^Divorce/i.test(a.type)?'Date du divorce':'Date du mariage',formatFicheDate(a.dmar) ]
   ].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
  }
- return [idRow,['Nom',a.nom.toUpperCase()],['Prénom',a.prenom],['Document',a.type+(a.cat?' · '+a.cat:'')],['Année',a.year],['Département de naissance',dep(a.lieu_dept)],['Pays de naissance',a.lieu_pays],['Commune de naissance',a.lieu],['Lieu',a.lieu],['Commune',a.commune],['Département',a.deptName+' ('+a.dept+')'],['Date de naissance',formatFicheDate(a.naiss)],['Date de décès',formatFicheDate(a.deces)],['Époux(se)',[a.epoux,a.epPre].filter(Boolean).join(' ')],['Date de naissance de l’époux(se)',formatFicheDate(a.epNaiss)],['Date du mariage',formatFicheDate(a.dmar)],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
+ return [idRow,['Nom',a.nom.toUpperCase()],['Prénom',a.prenom],['Document',a.type+(a.cat?' · '+a.cat:'')],['Année',a.year],['Département de naissance',dep(a.lieu_dept)],['Pays de naissance',a.lieu_pays],['Commune de naissance',a.lieu],['Lieu',a.lieu],['Commune',a.commune],['Département',dep(a.dept,a.deptName)],['Date de naissance',formatFicheDate(a.naiss)],['Date de décès',formatFicheDate(a.deces)],['Époux(se)',[a.epoux,a.epPre].filter(Boolean).join(' ')],['Date de naissance de l’époux(se)',formatFicheDate(a.epNaiss)],['Date du mariage',formatFicheDate(a.dmar)],['Indexé le',a.created?new Date(a.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'']].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==undefined);
 }
 function viewerMain(){
  var d=document.body.dataset,st=document.getElementById('stage'),im=document.getElementById('im'),S={k:1,x:0,y:0,fit:1},P={};

@@ -291,7 +291,7 @@ historyEl('h-search').addEventListener('click',async()=>{
  }catch(e){historyEl('h-status').textContent='La recherche historique est momentanément indisponible. Réessayez.';}
  finally{btn.disabled=false;}
 });
-function historyNorm(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();}
+function historyNorm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();}
 
 /* Navigation */
 const pages=['home','geo','id','other','history','contact','map','admin','del'];let session=null,adminSecret='',contributorPassword='';

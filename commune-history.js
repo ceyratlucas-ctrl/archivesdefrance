@@ -97,11 +97,15 @@ async function history(){
   }
   if(lieux.length){
    html+='<article class="history-card"><div class="date">Base des lieux culturels · Ministère de la Culture</div><h3>Lieux culturels recensés dans la commune</h3>';
-   html+=lieux.slice(0,18).map(x=>{
-    const label=pick(x,['nom_du_lieu','nom','libelle','denomination','nom_de_l_equipement','appellation'])||any(x,/nom|libelle|denomination/i)||'Lieu culturel';
-    const kind=any(x,/type|categorie|label|appellation|discipline/i);
-    const address=any(x,/adresse|voie|localisation/i);
-    return '<p><b>'+esc(label)+'</b>'+(kind?'<br>'+esc(kind):'')+(address?'<br>'+esc(address):'')+'</p>';
+   html+=lieux.slice(0,24).map(x=>{
+    const label=pick(x,['nom','nom_du_lieu','libelle','denomination','nom_de_l_equipement','appellation'])||any(x,/nom|libelle|denomination/i)||'Lieu culturel';
+    const kind=pick(x,['type_equipement_ou_lieu']);
+    const domain=pick(x,['domaine','sous_domaine']);
+    const badge=pick(x,['label_et_appellation']);
+    const protection=pick(x,['precision_protection_sites_et_monuments']);
+    const year=pick(x,['annee_label_appellation']);
+    const address=pick(x,['adresse_postale','adresse']);
+    return '<p><b>'+esc(label)+'</b>'+(kind?'<br>'+esc(kind):'')+(domain?'<br>Domaine : '+esc(domain):'')+(badge?'<br>Label : '+esc(badge):'')+(protection?'<br>Protection : '+esc(protection):'')+(year?'<br>Année du label : '+esc(year):'')+(address?'<br>'+esc(address):'')+'</p>';
    }).join('')+'</article>';
   }
   let wdHtml='';

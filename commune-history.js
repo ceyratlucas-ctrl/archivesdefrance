@@ -142,6 +142,34 @@ async function history(){
    }
   }catch(e){console.warn('Repères Wikidata indisponibles',e);}
   html+=wdHtml;
+  try{
+   const cql='gallica all "'+place.name+'" and access adj "fayes"';
+   const url='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=25&startRecord=1&query='+encodeURIComponent(cql);
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),11000);
+   let body='';
+   try{const response=await fetch(url,{signal:ctl.signal});if(!response.ok)throw Error('Gallica HTTP '+response.status);body=await response.text();}finally{clearTimeout(timer);}
+   const xml=new DOMParser().parseFromString(body,'application/xml');
+   const records=Array.from(xml.getElementsByTagNameNS('http://www.loc.gov/zing/srw/','record'));
+   const dc='http://purl.org/dc/elements/1.1/';
+   const read=(record,tag)=>Array.from(record.getElementsByTagNameNS(dc,tag)).map(n=>n.textContent||'').filter(Boolean);
+   const docs=records.map(record=>{
+    const title=read(record,'title')[0]||'Document ancien';
+    const creator=read(record,'creator')[0]||'';
+    const date=read(record,'date')[0]||'';
+    const description=read(record,'description')[0]||read(record,'subject').join(' · ');
+    const type=read(record,'type')[0]||'';
+    const identifiers=read(record,'identifier').join(' ');
+    const ark=(identifiers.match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
+    const hay=norm([title,description].join(' '));
+    const year=(date.match(/\\d{4}/)||[])[0];
+    return {title,creator,date,description,type,ark,hay,year};
+   }).filter(x=>x.ark&&x.hay.includes(norm(place.name))&&(/monographie|fascicule|manuscrit|livre/i.test(x.type))&&((x.year&&Number(x.year)<1970)||/ancien|ancienne|historique|histoire/i.test(x.hay))).slice(0,8);
+   if(docs.length){
+    html+='<article class="history-card"><div class="date">Bibliothèque nationale de France · Gallica</div><h3>Ouvrages et documents anciens qui mentionnent '+esc(place.name)+'</h3>';
+    html+=docs.map(x=>'<p><b><a href="https://gallica.bnf.fr/'+esc(x.ark)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a></b>'+(x.creator?'<br>'+esc(x.creator):'')+(x.date?'<br>'+esc(x.date):'')+(x.description?'<br>'+esc(clean(x.description)):'')+'</p>').join('');
+    html+='</article>';
+   }
+  }catch(e){console.warn('Recherche documentaire Gallica indisponible',e);}
   const archiveUrl='https://francearchives.gouv.fr/fr/search?es_search_query='+encodeURIComponent(place.name+' '+place.dept)+'&es_cw_etype=FindingAid';
   html+='<article class="history-card"><div class="date">Pour aller plus loin dans les archives</div><h3>Retrouver les documents qui racontent '+esc(place.name)+'</h3><p>Les inventaires communaux, les anciens cadastres, les délibérations municipales, les archives paroissiales et les dossiers des bâtiments permettent de reconstituer l’histoire locale, même lorsque le patrimoine n’est pas protégé.</p><p><a href="'+esc(archiveUrl)+'" target="_blank" rel="noopener">Rechercher '+esc(place.name)+' dans FranceArchives</a> · <a href="https://www.data.gouv.fr/datasets/liste-des-inventaires-darchives-communales-sur-francearchives" target="_blank" rel="noopener">Inventaires des archives communales en open data</a> · <a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Consulter les notices du patrimoine sur POP</a></p></article>';
   $('history').innerHTML=html;

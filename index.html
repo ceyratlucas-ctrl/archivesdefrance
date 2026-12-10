@@ -858,5 +858,4 @@ function adfMapInitActFilters(){const types=[...new Set(adfMapActs.map(a=>a.type
 function adfMapSelectCommune(dept,commune){adfMapSelectedCommune={dept,commune};$('adf-map-act-panel').classList.remove('hidden');$('adf-map-act-title').textContent='Actes indexés à '+commune;$('map-act-nom').value='';$('map-act-prenom').value='';$('map-act-year').value='';$('map-act-type').value='';$('map-act-sexe').value='';adfMapRenderActs();$('adf-map-act-panel').scrollIntoView({behavior:'smooth',block:'start'});}
 function adfMapRenderActs(){if(!adfMapSelectedCommune)return;const f={nom:$('map-act-nom').value,prenom:$('map-act-prenom').value,year:$('map-act-year').value,type:$('map-act-type').value,sexe:$('map-act-sexe').value};const list=adfMapActs.filter(a=>String(a.dept||'')===String(adfMapSelectedCommune.dept)&&adfMapNorm(a.commune)===adfMapNorm(adfMapSelectedCommune.commune)&&hit(a,f));renderRes($('adf-map-act-results'),list);}
 </script></body></html>
-
-<!-- rebuild stable 2026-12-10 -->
+<!-- restore working version after cancelled map change -->

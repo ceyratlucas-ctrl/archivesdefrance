@@ -403,5 +403,23 @@ async function images(){
   $('gallery').innerHTML='<div class="notice">Aucune image ancienne locale vérifiée n’a pu être intégrée automatiquement pour cette commune pour le moment.</div>';
  } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}
 }
-Promise.allSettled([facts(),history(),names(),images()]);
+
+async function addUploadedPhotos(){
+ try{
+  const base=window.ARCHIVE_SUPABASE_URL,key=window.ARCHIVE_SUPABASE_KEY;
+  if(!base||!key||!$('gallery'))return;
+  const types='("Photo de monument","Photo de personne","Photo de famille","Photo de tombe")';
+  const url=base+'/rest/v1/actes?select=id,nom,prenom,year,commune,dept,image_url,thumb_url,type&public_visible=eq.true&commune=eq.'+encodeURIComponent(place.name)+'&dept=eq.'+encodeURIComponent(String(place.deptCode))+'&type=in.'+encodeURIComponent(types)+'&order=created.desc';
+  const rows=await get(url);
+  const photos=(rows||[]).filter(x=>x.image_url||x.thumb_url);
+  if(!photos.length)return;
+  const html=photos.map(x=>{
+   const src=x.thumb_url||x.image_url,title=x.nom||'Photographie ancienne',caption=x.prenom||'',year=x.year?String(x.year):'';
+   return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small></figcaption></figure>';
+  }).join('');
+  $('gallery').insertAdjacentHTML('beforeend',html);
+ }catch(e){console.warn('Photos ajoutées par les contributeurs indisponibles',e);}
+}
+
+Promise.allSettled([facts(),history(),names(),images().then(addUploadedPhotos)]);
 })();

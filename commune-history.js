@@ -44,8 +44,17 @@ async function history(){
   let code=place.insee;
   if(!code){const g=await get('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(place.name)+'&codeDepartement='+encodeURIComponent(place.deptCode)+'&fields=nom,code&format=json');code=(g||[]).find(x=>norm(x.nom)===norm(place.name))?.code;}
   if(!code) throw Error('Code INSEE introuvable');
-  const url='https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/liste-des-immeubles-proteges-au-titre-des-monuments-historiques/records?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
-  const data=await get(url), rows=data.results||[];
+  const root='https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/';
+  const url=root+'liste-des-immeubles-proteges-au-titre-des-monuments-historiques/records?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
+  let data=await get(url), rows=data.results||[];
+  if(!rows.length){
+   try{
+    const cat=await get(root+'?search=merimee&limit=50');
+    const ids=(cat.datasets||[]).map(x=>x.dataset?.dataset_id||x.dataset_id).filter(x=>x&&/merimee/i.test(x)&&!/liste-des-immeubles-proteges/i.test(x)).slice(0,8);
+    const extras=await Promise.all(ids.map(id=>get(root+encodeURIComponent(id)+'/records?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=40').catch(()=>({results:[]}))));
+    rows=extras.flatMap(x=>x.results||[]);
+   }catch(e){console.warn('Inventaire Mérimée complémentaire',e);}
+  }
   if(!rows.length){
    $('history').innerHTML='<article class="history-card"><div class="date">Patrimoine et mémoire locale</div><h3>'+esc(place.name)+' : repères historiques</h3><p>Les notices nationales de monuments protégés ne recensent pas, à elles seules, toute l’histoire d’une commune. Pour éviter d’inventer des dates ou des anecdotes, cette fiche distingue les faits documentés des pistes de recherche. Les fonds communaux, les anciens cadastres, les délibérations municipales et les archives paroissiales permettent de retrouver l’histoire des quartiers, des métiers, des écoles et des familles.</p><p>Le patrimoine local comprend aussi les bâtiments non protégés, les paysages, les anciens lieux-dits et les traces des activités agricoles ou artisanales.</p></article><article class="history-card"><h3>Les sources historiques à consulter</h3><p>Les archives départementales conservent notamment les fonds des communes (série O), les archives religieuses (séries G et H) et des dossiers liés aux bâtiments et à la vie locale.</p><p><a href="https://pop.culture.gouv.fr/" target="_blank" rel="noopener">Plateforme ouverte du patrimoine (POP)</a> · <a href="https://www.culture.gouv.fr/thematiques/monuments-sites/ressources/les-sources-pour-l-histoire-des-chantiers" target="_blank" rel="noopener">Guide officiel des sources historiques</a></p></article>';
    return;

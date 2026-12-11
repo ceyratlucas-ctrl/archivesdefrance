@@ -349,7 +349,7 @@ async function addUploadedPhotos(){
   });
   if(dept)params.set('dept','eq.'+dept);
   const response=await fetch(base+'/rest/v1/actes?'+params.toString(),{
-   headers:{apikey:key,Authorization:'Bearer '+key}
+   headers:{apikey:key}
   });
   const rows=await response.json();
   if(!response.ok)throw Error(rows?.message||rows?.details||'Erreur HTTP '+response.status);

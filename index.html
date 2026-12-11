@@ -73,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <button class="choice" data-go="other"><i>03</i><b>Autre</b><span>Choisissez vous-même le critère</span></button></div>
 <div class="stats"><div><b>101</b><span>Départements</span></div><div><b>35 922</b><span>Communes</span></div><div><b id="st-a">0</b><span>Documents indexés</span></div></div></section>
 
-<section id="p-history" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Histoire des communes</h2><p class="sub">Découvrez l’histoire d’une commune grâce à sa région, son département et son nom.</p><div class="grid"><div><label><em>1</em>Région</label><select id="h-region"><option value="">Chargement des régions…</option></select></div><div><label><em>2</em>Département</label><select id="h-dept" disabled><option value="">Choisissez d’abord une région</option></select></div><div><label><em>3</em>Commune</label><select id="h-commune" disabled><option value="">Choisissez d’abord un département</option></select></div></div><div class="act"><button class="btn" id="h-search" type="button" disabled>Découvrir son histoire</button><span class="note" id="h-status" role="status" aria-live="polite"></span></div><div id="h-result" style="margin-top:22px"></div></div></section>
+<section id="p-history" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Histoire des communes</h2><p class="sub">Découvrez l’histoire d’une commune grâce à sa région, son département et son nom.</p><div class="grid"><div><label><em>1</em>Région</label><div class="cb" id="h-region"></div></div><div><label><em>2</em>Département</label><div class="cb" id="h-dept"></div></div><div><label><em>3</em>Commune</label><div class="cb" id="h-commune"></div></div></div><div class="act"><button class="btn" id="h-search" type="button" disabled>Découvrir son histoire</button><span class="note" id="h-status" role="status" aria-live="polite"></span></div><div id="h-result" style="margin-top:22px"></div></div></section>
 
 <section id="p-account" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel" style="max-width:620px;margin:0 auto"><div id="account-signed-out"><div id="account-login-view"><h2>Se connecter</h2><p class="sub">Accédez à votre compte Archives de France.</p><form id="account-login-form" autocomplete="on"><div class="grid"><div class="full"><label for="account-login-email">Adresse e-mail</label><input id="account-login-email" name="email" type="email" autocomplete="email" required placeholder="exemple@domaine.fr"></div><div class="full"><label for="account-login-password">Mot de passe</label><input id="account-login-password" name="password" type="password" autocomplete="current-password" required></div></div><div class="act"><button class="btn" id="account-login-submit">Se connecter</button></div><p class="sub" style="text-align:center;margin-top:18px">Pas de compte ? <button class="btn sec" type="button" id="account-show-signup">Créez-en un.</button></p></form></div><div id="account-signup-view" class="hidden"><h2>Créer un compte</h2><p class="sub">Rejoignez gratuitement Archives de France.</p><form id="account-signup-form" autocomplete="on"><div class="grid"><div class="full"><label for="account-signup-email">Adresse e-mail</label><input id="account-signup-email" name="email" type="email" autocomplete="email" required placeholder="exemple@domaine.fr"></div><div class="full"><label for="account-signup-password">Mot de passe</label><input id="account-signup-password" name="password" type="password" autocomplete="new-password" minlength="6" required></div></div><div class="act"><button class="btn" id="account-signup-submit">Créer mon compte</button></div><p class="sub" style="text-align:center;margin-top:18px">Déjà un compte ? <button class="btn sec" type="button" id="account-show-login">Se connecter.</button></p></form></div><p class="note" id="account-status" role="status" aria-live="polite"></p></div><div id="account-signed-in" class="hidden"><h2>Mon compte</h2><p class="sub">Vous êtes connecté avec <b id="account-user-email"></b>.</p><div class="act"><button class="btn sec" type="button" data-account-view="acts">Mes actes</button><button class="btn sec" type="button" data-account-view="photos">Mes photos</button><button class="btn sec" type="button" data-account-view="alerts">Mes alertes</button></div><section id="account-panel-acts"><h3>Mes actes favoris</h3><div id="account-fav-acts" class="res show"></div></section><section id="account-panel-photos" class="hidden"><h3>Mes photos favorites</h3><div id="account-fav-photos" class="gallery"></div></section><section id="account-panel-alerts" class="hidden"><h3>Mes alertes</h3><p class="sub">Suis un nom de famille ou une commune pour enregistrer une alerte.</p><form id="account-alert-form"><div class="grid"><div><label>Type d’alerte</label><select id="account-alert-type"><option value="family">Famille / nom</option><option value="commune">Commune</option></select></div><div><label>Nom ou commune à suivre</label><input id="account-alert-value" required placeholder="Ex. SAVARY ou Saint-Junien"></div></div><div class="act"><button class="btn" type="submit">Activer l’alerte</button></div></form><div id="account-alert-list"></div><p class="note">Les préférences sont enregistrées sur votre compte. L’envoi des e-mails nécessite une configuration du service de notifications côté serveur.</p></section><div class="act"><button class="btn sec" id="account-logout" type="button">Se déconnecter</button></div></div></div></section>
 
@@ -106,7 +106,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <div class="full"><label>Image de l’acte (facultatif)</label><input type="file" id="a-img" accept="image/*"><small class="note" id="a-img-info">Importez de préférence le scan original en pleine résolution. L’image est conservée sans réduction ni compression ; une source de 3 840 pixels ou plus sur le grand côté permet un rendu 4K.</small></div></div>
 <div class="act"><button class="btn" id="a-save">Enregistrer</button><button class="btn sec hidden" type="button" id="a-cancel-edit">Annuler la modification</button><span class="note" id="a-ok"></span></div></form>
 <div id="a-del" class="hidden"><div class="act"><button class="btn sec" type="button" data-go="del">Rechercher un acte</button></div></div>
-<h4>Ajouter des photos à la mémoire des communes</h4><p class="sub">Ajoute une ou plusieurs photographies ou cartes postales anciennes. Elles apparaîtront dans la galerie de la fiche de la commune.</p><form id="f-photo" autocomplete="off"><div class="grid"><div><label>Département</label><div class="cb" id="p-dept"></div><small class="note">Choisis un département dans la liste ou écris son nom ou son numéro.</small></div><div><label>Commune</label><input id="p-commune" required placeholder="Ex. Aixe-sur-Vienne"></div><div><label>Année (facultatif)</label><input id="p-year" type="number" min="1000" max="2100" placeholder="Ex. 1920"></div><div class="full"><label>Titre / légende courte</label><input id="p-title" required placeholder="Ex. Le pont sur la Vienne"></div><div class="full"><label>Description (facultatif)</label><input id="p-caption" placeholder="Ex. Vue ancienne du pont et des quais"></div><div class="full"><label>Fichier image</label><input id="p-image" type="file" accept="image/*" required><small class="note" id="p-image-info">L’image originale sera conservée.</small></div></div><div class="act"><button class="btn" id="p-save">Ajouter à la galerie</button><span class="note" id="p-status"></span></div></form>\n<h4>Dernier document ajouté</h4><div id="a-list"></div>
+<h4>Ajouter des photos à la mémoire des communes</h4><p class="sub">Ajoute une ou plusieurs photographies ou cartes postales anciennes. Elles apparaîtront dans la galerie de la fiche de la commune.</p><form id="f-photo" autocomplete="off"><div class="grid"><div><label>Département</label><div class="cb" id="p-dept"></div><small class="note">Choisis un département dans la liste ou écris son nom ou son numéro.</small></div><div><label>Commune</label><div class="cb" id="p-commune"></div></div><div><label>Année (facultatif)</label><input id="p-year" type="number" min="1000" max="2100" placeholder="Ex. 1920"></div><div class="full"><label>Titre / légende courte</label><input id="p-title" required placeholder="Ex. Le pont sur la Vienne"></div><div class="full"><label>Description (facultatif)</label><input id="p-caption" placeholder="Ex. Vue ancienne du pont et des quais"></div><div class="full"><label>Fichier image</label><input id="p-image" type="file" accept="image/*" required><small class="note" id="p-image-info">L’image originale sera conservée.</small></div></div><div class="act"><button class="btn" id="p-save">Ajouter à la galerie</button><span class="note" id="p-status"></span></div></form>\n<h4>Dernier document ajouté</h4><div id="a-list"></div>
 <div id="a-users" class="hidden"><h4>Personnes autorisées</h4><form id="f-user" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="u-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input id="u-pw" type="password" required></div></div><div class="act"><button class="btn">Ajouter cette personne</button><span class="note" id="u-ok"></span></div></form><div id="u-list" style="margin-top:14px"></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Score cumulé par personne : actes et photos, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div></div></div></section>
 
 <section id="p-del" class="hidden"><button class="back" data-go="admin">← Retour</button><div class="panel"><h2>Rechercher un acte</h2><p class="sub">Renseignez un ou plusieurs critères, consultez la fiche, puis choisissez de modifier ou supprimer l’acte.</p>
@@ -375,58 +375,56 @@ $('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show
 let historyReady=false,historyRegions=[],historyDepartments=[],historyCommunes=[];
 const historyEl=id=>document.getElementById(id);
 const HISTORY_REGIONS=[["01","Guadeloupe"],["02","Martinique"],["03","Guyane"],["04","La Réunion"],["06","Mayotte"],["11","Île-de-France"],["24","Centre-Val de Loire"],["27","Bourgogne-Franche-Comté"],["28","Normandie"],["32","Hauts-de-France"],["44","Grand Est"],["52","Pays de la Loire"],["53","Bretagne"],["75","Nouvelle-Aquitaine"],["76","Occitanie"],["84","Auvergne-Rhône-Alpes"],["93","Provence-Alpes-Côte d'Azur"],["94","Corse"]].map(([code,nom])=>({code,nom}));
-function historyOptions(el,rows,placeholder){el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.nom)+'</option>').join('');}
+const historyRegionCombo=combo(historyEl('h-region'),'Tapez ou choisissez une région',item=>historyRegionChanged(item));
+const historyDeptCombo=combo(historyEl('h-dept'),'Tapez ou choisissez un département',item=>historyDepartmentChanged(item));
+const historyCommuneCombo=combo(historyEl('h-commune'),'Tapez ou choisissez une commune',item=>{historyEl('h-search').disabled=!item;historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';});
+historyDeptCombo.disable(true);historyCommuneCombo.disable(true);historyEl('h-search').disabled=true;
 async function historyFetch(url){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
  try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
  finally{clearTimeout(timer);}
 }
 async function historyInit(){
- const region=historyEl('h-region');if(historyReady)return;
+ if(historyReady)return;
  historyEl('h-status').textContent='Chargement des régions françaises…';
  try{
   historyRegions=await historyFetch('https://geo.api.gouv.fr/regions?fields=nom,code&format=json');
   if(!Array.isArray(historyRegions)||!historyRegions.length)throw new Error('Liste vide');
  }catch(e){historyRegions=HISTORY_REGIONS;}
  historyRegions.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
- historyOptions(region,historyRegions,'Choisissez une région');
+ historyRegionCombo.set(historyRegions.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
  historyReady=true;historyEl('h-status').textContent='';
 }
+async function historyRegionChanged(item){
+ historyDepartments=[];historyCommunes=[];historyDeptCombo.set([]);historyCommuneCombo.set([]);
+ historyDeptCombo.disable(!item);historyCommuneCombo.disable(true);historyEl('h-search').disabled=true;
+ historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
+ if(item)await historyLoadDepartments(item.value);
+}
 async function historyLoadDepartments(regionCode){
- const d=historyEl('h-dept'),c=historyEl('h-commune');
- d.disabled=true;c.disabled=true;historyEl('h-search').disabled=true;
- historyOptions(d,[],'Chargement des départements…');historyOptions(c,[],'Choisissez d’abord un département');
- historyEl('h-status').textContent='Chargement de tous les départements de la région…';
+ historyDeptCombo.disable(true);historyCommuneCombo.disable(true);historyEl('h-search').disabled=true;
+ historyEl('h-status').textContent='Chargement des départements de la région…';
  try{
   historyDepartments=await historyFetch('https://geo.api.gouv.fr/departements?codeRegion='+encodeURIComponent(regionCode)+'&fields=nom,code&format=json');
   historyDepartments.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
-  historyOptions(d,historyDepartments.map(x=>({code:x.code,nom:x.nom+' ('+x.code+')'})),'Choisissez un département');
-  d.disabled=false;historyEl('h-status').textContent='';
+  historyDeptCombo.set(historyDepartments.map(x=>({value:x.code,label:x.nom+' ('+x.code+')',nom:x.nom,code:x.code})));
+  historyDeptCombo.disable(false);historyEl('h-status').textContent='';
  }catch(e){historyEl('h-status').textContent='Impossible de charger les départements. Réessaie dans un instant.';}
 }
-historyEl('h-region').addEventListener('change',()=>{
- const code=historyEl('h-region').value,d=historyEl('h-dept'),c=historyEl('h-commune');
- d.disabled=true;c.disabled=true;historyEl('h-search').disabled=true;
- historyOptions(d,[],'Choisissez un département');historyOptions(c,[],'Choisissez d’abord un département');
+async function historyDepartmentChanged(item){
+ historyCommunes=[];historyCommuneCombo.set([]);historyCommuneCombo.disable(!item);historyEl('h-search').disabled=true;
  historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
- if(code)historyLoadDepartments(code);
-});
-historyEl('h-dept').addEventListener('change',async()=>{
- const code=historyEl('h-dept').value,c=historyEl('h-commune');
- c.disabled=true;historyEl('h-search').disabled=true;historyOptions(c,[],'Chargement des communes…');
- historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
- if(!code)return;
- historyEl('h-status').textContent='Chargement de toutes les communes du département…';
+ if(!item)return;
+ historyEl('h-status').textContent='Chargement des communes du département…';
  try{
-  const rows=await historyFetch('https://geo.api.gouv.fr/communes?codeDepartement='+encodeURIComponent(code)+'&fields=nom,code&format=json');
+  const rows=await historyFetch('https://geo.api.gouv.fr/communes?codeDepartement='+encodeURIComponent(item.value)+'&fields=nom,code&format=json');
   historyCommunes=rows.sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(x=>({code:x.code,nom:x.nom}));
-  historyOptions(c,historyCommunes,'Choisissez une commune');c.disabled=false;
-  historyEl('h-status').textContent=historyCommunes.length+' communes disponibles.';
+  historyCommuneCombo.set(historyCommunes.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
+  historyCommuneCombo.disable(false);historyEl('h-status').textContent=historyCommunes.length+' communes disponibles. Tapez pour filtrer.';
  }catch(e){historyEl('h-status').textContent='Impossible de charger les communes. Réessaie dans un instant.';}
-});
-historyEl('h-commune').addEventListener('change',()=>{historyEl('h-search').disabled=!historyEl('h-commune').value;historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';});
+}
 historyEl('h-search').addEventListener('click',()=>{
- const commune=historyCommunes.find(x=>x.code===historyEl('h-commune').value),dept=historyDepartments.find(x=>x.code===historyEl('h-dept').value),region=historyRegions.find(x=>x.code===historyEl('h-region').value);
+ const commune=historyCommunes.find(x=>x.code===historyCommuneCombo.value),dept=historyDepartments.find(x=>x.code===historyDeptCombo.value),region=historyRegions.find(x=>x.code===historyRegionCombo.value);
  if(!commune||!dept||!region)return;
  const page=window.open('about:blank','_blank');
  if(!page){historyEl('h-status').textContent='Autorise les fenêtres pop-up pour ouvrir la fiche historique.';return;}
@@ -767,8 +765,8 @@ $('u-list').onclick=async e=>{const b=e.target.closest('[data-u]');if(b&&session
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 
 const ad=combo($('a-dept'),'Région / département',i=>linkActCountryDept(i)),ac=combo($('a-com'),'Commune / ville');ad.set(DEPTS);ac.disable(true);
-const pCommuneCombo=combo($('p-commune'),'Commune ou ville',null,true);pCommuneCombo.disable(true);
-const pDeptCombo=combo($('p-dept'),'Département ou numéro',i=>{pCommuneCombo.set(communes(i&&i.value));pCommuneCombo.disable(!i)},true);pDeptCombo.set(DEPTS);
+const pCommuneCombo=combo($('p-commune'),'Tapez ou choisissez une commune',null,true);pCommuneCombo.disable(true);
+const pDeptCombo=combo($('p-dept'),'Tapez ou choisissez un département',i=>{if(i){pCommuneCombo.set(communes(i.value));pCommuneCombo.disable(false)}else{pCommuneCombo.set([]);pCommuneCombo.disable(!pDeptCombo.value.trim())}},true);pDeptCombo.set(DEPTS);
 const ap=combo($('a-pays-acte'),'Rechercher un pays',i=>chooseActCountry(i));let actCountry='FR';
 const ACT_COUNTRIES=[
 ['Afghanistan','AF'],['Afrique du Sud','ZA'],['Albanie','AL'],['Algérie','DZ'],['Allemagne','DE'],['Andorre','AD'],['Angola','AO'],['Antigua-et-Barbuda','AG'],['Arabie Saoudite','SA'],['Argentine','AR'],['Arménie','AM'],['Australie','AU'],['Autriche','AT'],['Azerbaïdjan','AZ'],['Bahamas','BS'],['Bahreïn','BH'],['Bangladesh','BD'],['Barbade','BB'],['Belau / Palau / Palaos','PW'],['Belgique','BE'],['Belize','BZ'],['Bénin','BJ'],['Bhoutan','BT'],['Biélorussie','BY'],['Birmanie','MM'],['Bolivie','BO'],['Bosnie-Herzégovine','BA'],['Botswana','BW'],['Brésil','BR'],['Brunei','BN'],['Bulgarie','BG'],['Burkina Faso','BF'],['Burundi','BI'],['Cambodge','KH'],['Cameroun','CM'],['Canada','CA'],['Cap-Vert','CV'],['Centrafrique','CF'],['Chili','CL'],['Chine','CN'],['Chypre','CY'],['Colombie','CO'],['Comores','KM'],['Congo-Brazzaville','CG'],['Congo-Kinshasa ou RDC','CD'],['Corée du Nord','KP'],['Corée du Sud','KR'],['Costa Rica','CR'],['Côte d’Ivoire','CI'],['Croatie','HR'],['Cuba','CU'],['Danemark','DK'],['Djibouti','DJ'],['Dominique','DM'],['Égypte','EG'],['Émirats arabes unis','AE'],['Équateur','EC'],['Érythrée','ER'],['Espagne','ES'],['Estonie','EE'],['États-Unis','US'],['Éthiopie','ET'],['Fidji','FJ'],['Finlande','FI'],['France','FR'],['Gabon','GA'],['Gambie','GM'],['Géorgie','GE'],['Ghana','GH'],['Grèce','GR'],['Grenade','GD'],['Guatemala','GT'],['Guinée-Bissau','GW'],['Guinée-Conakry','GN'],['Guinée équatoriale','GQ'],['Guyana','GY'],['Haïti','HT'],['Honduras','HN'],['Hongrie','HU'],['Inde','IN'],['Indonésie','ID'],['Irak','IQ'],['Iran','IR'],['Irlande','IE'],['Islande','IS'],['Israël','IL'],['Italie','IT'],['Jamaïque','JM'],['Japon','JP'],['Jordanie','JO'],['Kazakhstan','KZ'],['Kenya','KE'],['Kirghizistan','KG'],['Kiribati','KI'],['Kosovo','XK'],['Koweït','KW'],['Laos','LA'],['Lesotho','LS'],['Lettonie','LV'],['Liban','LB'],['Liberia','LR'],['Libye','LY'],['Liechtenstein','LI'],['Lituanie','LT'],['Luxembourg','LU'],['Macédoine','MK'],['Madagascar','MG'],['Malaisie','MY'],['Malawi','MW'],['Maldives','MV'],['Mali','ML'],['Malte','MT'],['Maroc','MA'],['Marshall','MH'],['Maurice','MU'],['Mauritanie','MR'],['Mexique','MX'],['Micronésie, Fédération des États de','FM'],['Moldavie','MD'],['Monaco','MC'],['Mongolie','MN'],['Monténégro','ME'],['Mozambique','MZ'],['Namibie','NA'],['Nauru','NR'],['Népal','NP'],['Nicaragua','NI'],['Niger','NE'],['Nigeria','NG'],['Norvège','NO'],['Nouvelle-Zélande','NZ'],['Oman','OM'],['Ouganda','UG'],['Ouzbékistan','UZ'],['Pakistan','PK'],['Panama','PA'],['Papouasie-Nouvelle-Guinée','PG'],['Paraguay','PY'],['Pays-Bas','NL'],['Pérou','PE'],['Philippines','PH'],['Pologne','PL'],['Portugal','PT'],['Qatar','QA'],['République dominicaine','DO'],['République tchèque','CZ'],['Roumanie','RO'],['Royaume-Uni','GB'],['Russie','RU'],['Rwanda','RW'],['Saint-Christophe-et-Niévès','KN'],['Sainte-Lucie','LC'],['Saint-Marin','SM'],['Saint-Vincent-et-les-Grenadines','VC'],['Salomon','SB'],['São-Tomé-et-Príncipe','ST'],['Salvador','SV'],['Samoa occidentales','WS'],['Sénégal','SN'],['Serbie','RS'],['Seychelles','SC'],['Sierra Leone','SL'],['Singapour','SG'],['Slovaquie','SK'],['Slovénie','SI'],['Somalie','SO'],['Soudan','SD'],['Soudan du Sud','SS'],['Sri Lanka','LK'],['Suède','SE'],['Suisse','CH'],['Surinam','SR'],['Swaziland','SZ'],['Syrie','SY'],['Tadjikistan','TJ'],['Tanzanie','TZ'],['Tchad','TD'],['Timor oriental','TL'],['Thaïlande','TH'],['Togo','TG'],['Tonga','TO'],['Trinité-et-Tobago','TT'],['Tunisie','TN'],['Turkménistan','TM'],['Turquie','TR'],['Tuvalu','TV'],['Ukraine','UA'],['Uruguay','UY'],['Vanuatu','VU'],['Vatican','VA'],['Venezuela','VE'],['Vietnam','VN'],['Yémen','YE'],['Zambie','ZM'],['Zimbabwe','ZW']

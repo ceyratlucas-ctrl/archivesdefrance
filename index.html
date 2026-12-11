@@ -276,17 +276,28 @@ async function accountSaveMeta(patch){
  let current=await accountClient.auth.getSession();
  if(current.error)throw current.error;
  let activeSession=current.data.session;
- if(!activeSession){
+ if(!activeSession){const refreshed=await accountClient.auth.refreshSession();if(refreshed.error||!refreshed.data.session){accountUser=null;accountRender(null);throw new Error('Ta session n’est plus valide. Reconnecte-toi à ton compte puis réessaie.')}activeSession=refreshed.data.session}
+ let check=await accountClient.auth.getUser(activeSession.access_token);
+ if(check.error){
   const refreshed=await accountClient.auth.refreshSession();
-  if(refreshed.error||!refreshed.data.session){accountUser=null;accountRender(null);throw new Error('Ta session a expiré. Reconnecte-toi à ton compte puis réessaie.')}
+  if(refreshed.error||!refreshed.data.session){
+   try{await accountClient.auth.signOut({scope:'local'})}catch{}
+   accountUser=null;accountRender(null);
+   throw new Error('Ta session Supabase a été invalidée. Déconnecte-toi puis reconnecte-toi à ton compte.')
+  }
   activeSession=refreshed.data.session;
  }
  accountUser=activeSession.user;
- const metadata=Object.assign({},activeSession.user.user_metadata||{},patch);
- const response=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+activeSession.access_token,'Content-Type':'application/json'},body:JSON.stringify({data:metadata})});
- let updated={};try{updated=await response.json()}catch{}
- if(!response.ok)throw new Error('Impossible d’enregistrer le favori : '+(updated.msg||updated.message||updated.error_description||('HTTP '+response.status)));
- accountUser=updated;accountRender(accountUser);return accountUser
+ const {data,error}=await accountClient.auth.updateUser({data:Object.assign({},activeSession.user.user_metadata||{},patch)});
+ if(error){
+  if(error.status===403||/session_id|session_not_found|session.*does not exist/i.test(error.message||'')){
+   try{await accountClient.auth.signOut({scope:'local'})}catch{}
+   accountUser=null;accountRender(null);
+   throw new Error('La session enregistrée par Supabase n’existe plus. Reconnecte-toi à ton compte, puis réessaie.')
+  }
+  throw new Error('Impossible d’enregistrer le favori : '+error.message)
+ }
+ accountUser=data.user;accountRender(accountUser);return accountUser
 }
 window.adfIsFavorite=(type,item)=>accountIsFavorite(type,item);
 window.adfToggleFavorite=async function(type,item){
@@ -351,7 +362,7 @@ $('account-nav').onclick=()=>{if(!accountUser){show('account');accountView('logi
 $('account-menu-logout').onclick=()=> $('account-logout').click();
 document.addEventListener('click',e=>{if(!e.target.closest('#account-menu-wrap'))$('account-menu').classList.add('hidden')});
 $('account-logout').onclick=async()=>{
- const {error}=await accountClient.auth.signOut();
+ const {error}=await accountClient.auth.signOut({scope:'local'});
  if(error){accountMessage(error.message,true);return}
  accountRender(null);accountClearCredentials();accountView('login');accountMessage('Vous êtes déconnecté.');
 };

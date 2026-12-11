@@ -96,7 +96,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <section id="p-photo" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Rechercher une photo</h2><p class="sub">Choisissez le type de photographie à retrouver.</p>
 <div class="choices"><button type="button" class="choice" data-photo-kind="person"><i>01</i><b>Photos de personnes</b><span>Nom, prénom, dates et lieu</span></button><button type="button" class="choice" data-photo-kind="place"><i>02</i><b>Photos de lieux</b><span>Région, département et commune</span></button></div>
 <form id="f-photo-person" class="hidden" autocomplete="off"><h3>Photos de personnes</h3><div class="grid"><div><label>Nom</label><input id="ph-nom"></div><div><label>Prénom</label><input id="ph-prenom"></div><div><label>Date de naissance</label><input id="ph-naiss" placeholder="Date ou année"></div><div><label>Date de décès</label><input id="ph-deces" placeholder="Date ou année"></div><div class="full"><label>Lieu</label><input id="ph-lieu" placeholder="Commune, département ou région"></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
-<form id="f-photo-place" class="hidden" autocomplete="off"><h3>Photos de lieux</h3><div class="grid"><div><label>Région</label><input id="pl-region"></div><div><label>Département</label><input id="pl-dept"></div><div><label>Commune</label><input id="pl-commune"></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
+<form id="f-photo-place" class="hidden" autocomplete="off"><h3>Photos de lieux</h3><div class="grid"><div><label>Région</label><div class="cb" id="pl-region"></div></div><div><label>Département</label><div class="cb" id="pl-dept"></div></div><div><label>Commune</label><div class="cb" id="pl-commune"></div></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
 <div class="res" id="r-photo"></div></div></section>
 
 <section id="p-admin" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Administration</h2>
@@ -767,14 +767,55 @@ function renderPhotoResults(list){
 }
 const photoTypesPerson=['photo de personne','photo de famille'];
 const photoTypesPlace=['photo de lieu','photo de monument','photo de tombe'];
+let photoPlaceDepartments=[],photoPlaceCommunes=[];
+const photoPlaceRegionCombo=combo($('pl-region'),'Tapez ou choisissez une région',async item=>{
+ photoPlaceDepartments=[];photoPlaceCommunes=[];photoPlaceDeptCombo.set([]);photoPlaceCommuneCombo.set([]);
+ photoPlaceDeptCombo.disable(!item);photoPlaceCommuneCombo.disable(true);
+ if(!item)return;
+ try{
+  const rows=await historyFetch('https://geo.api.gouv.fr/departements?codeRegion='+encodeURIComponent(item.value)+'&fields=nom,code&format=json');
+  photoPlaceDepartments=rows.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  photoPlaceDeptCombo.set(photoPlaceDepartments.map(x=>({value:x.code,label:x.nom+' ('+x.code+')',nom:x.nom,code:x.code})));
+  photoPlaceDeptCombo.disable(false);
+ }catch(e){photoPlaceDeptCombo.disable(true);}
+});
+const photoPlaceCommuneCombo=combo($('pl-commune'),'Tapez ou choisissez une commune');
+const photoPlaceDeptCombo=combo($('pl-dept'),'Tapez ou choisissez un département',async item=>{
+ photoPlaceCommunes=[];photoPlaceCommuneCombo.set([]);photoPlaceCommuneCombo.disable(!item);
+ if(!item)return;
+ try{
+  const rows=await historyFetch('https://geo.api.gouv.fr/communes?codeDepartement='+encodeURIComponent(item.value)+'&fields=nom,code&format=json');
+  photoPlaceCommunes=rows.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  photoPlaceCommuneCombo.set(photoPlaceCommunes.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
+  photoPlaceCommuneCombo.disable(false);
+ }catch(e){photoPlaceCommuneCombo.disable(true);}
+});
+photoPlaceRegionCombo.set(HISTORY_REGIONS.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
+photoPlaceDeptCombo.disable(true);photoPlaceCommuneCombo.disable(true);
 $('f-photo-person').onsubmit=async e=>{
  e.preventDefault();const q={nom:$('ph-nom').value.trim(),prenom:$('ph-prenom').value.trim(),naiss:$('ph-naiss').value.trim(),deces:$('ph-deces').value.trim(),lieu:$('ph-lieu').value.trim()};
  const photos=(await all('actes')).filter(a=>photoTypesPerson.includes(norm(a.type))&&( !q.nom||adfNameMatch(a.nom,q.nom))&&(!q.prenom||adfNameMatch(a.prenom,q.prenom))&&(!q.naiss||norm(a.naiss).includes(norm(q.naiss))||String(a.naiss||'').includes(q.naiss))&&(!q.deces||norm(a.deces).includes(norm(q.deces))||String(a.deces||'').includes(q.deces))&&(!q.lieu||[a.lieu,a.lieu_dept,a.ep_lieu,a.ep_lieu_dept,a.commune,a.deptName,a.dept,a.region].some(v=>norm(v).includes(norm(q.lieu)))));
  renderPhotoResults(photos);
 };
 $('f-photo-place').onsubmit=async e=>{
- e.preventDefault();const q={region:$('pl-region').value.trim(),dept:$('pl-dept').value.trim(),commune:$('pl-commune').value.trim()};
- const photos=(await all('actes')).filter(a=>photoTypesPlace.includes(norm(a.type))&&(!q.region||[a.region,a.regionName].some(v=>norm(v).includes(norm(q.region))))&&(!q.dept||[a.dept,a.deptName].some(v=>norm(v).includes(norm(q.dept))))&&(!q.commune||norm(a.commune).includes(norm(q.commune))));
+ e.preventDefault();
+ const region=photoPlaceRegionCombo.item,dept=photoPlaceDeptCombo.item,commune=photoPlaceCommuneCombo.item;
+ const regionDeptCodes=new Set(photoPlaceDepartments.map(x=>String(x.code)));
+ const photos=(await all('actes')).filter(a=>{
+  if(!photoTypesPlace.includes(norm(a.type)))return false;
+  if(region){
+   const regionNameMatch=[a.region,a.regionName].some(v=>norm(v)===norm(region.label));
+   const deptCode=String(a.dept||'').trim(),deptName=norm(a.deptName||'');
+   const knownDept=DEPTS.find(x=>x[0]===deptCode||norm(x[1])===norm(a.deptName||a.dept||''));
+   if(!regionNameMatch&&!(knownDept&&regionDeptCodes.has(String(knownDept[0]))))return false;
+  }
+  if(dept){
+   const code=String(a.dept||'').trim(),name=norm(a.deptName||a.dept||'');
+   if(code!==String(dept.value)&&name!==norm(dept.nom)&&!name.includes(norm(dept.nom)))return false;
+  }
+  if(commune&&norm(a.commune)!==norm(commune.nom))return false;
+  return true;
+ });
  renderPhotoResults(photos);
 };
 

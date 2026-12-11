@@ -348,13 +348,47 @@ Deno.serve(async (req) => {
               String(acte.type || "Nouvelle archive") +
               " à " + String(acte.commune || "");
 
-            const html = "<h2>Nouvelle archive correspondant à votre alerte</h2>" +
-              "<p>Une nouvelle archive vient d'être publiée sur Archives de France.</p>" +
-              "<ul>" +
-              details.map(ligne => "<li>" + escapeHtml(ligne) + "</li>").join("") +
-              "</ul><p>Alertes correspondantes : " +
-              correspondances.map((alerte: any) => escapeHtml(alerte.value)).join(", ") +
-              "</p><p><a href='https://archivesdefrance.vercel.app/'>Consulter Archives de France</a></p>";
+            const siteUrl = "https://archivesdefrance.vercel.app/";
+            const personne = [acte.prenom, acte.nom].filter(Boolean).join(" ") || "Personne non renseignée";
+            const imagePreview = acte.image_url
+              ? '<img src="' + escapeHtml(acte.image_url) + '" alt="Aperçu du document d’archive" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:1px solid #d8c6a5;border-radius:8px;margin:0 auto 18px;">'
+              : "";
+            const identifiant = acte.id ? "N° " + String(acte.id).padStart(5, "0") : "";
+            const preheader = "Un nouvel acte correspondant à votre alerte est disponible sur Archives de France.";
+            const html = `
+              <div style="display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;overflow:hidden;">${escapeHtml(preheader)}</div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0;padding:24px 10px;background-color:#f3eee4;font-family:Georgia,'Times New Roman',serif;color:#382719;">
+                <tr><td align="center">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#fffdf8;border:1px solid #d8c6a5;border-radius:12px;overflow:hidden;">
+                    <tr><td style="padding:25px 28px 20px;text-align:center;background:#4b3324;color:#fff8e9;border-bottom:4px solid #b18a4a;">
+                      <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#e3c991;">Archives de France</div>
+                      <div style="font-size:25px;line-height:1.3;margin-top:8px;">Une nouvelle archive vous attend</div>
+                    </td></tr>
+                    <tr><td style="padding:28px 28px 12px;font-size:15px;line-height:1.7;">
+                      <p style="margin:0 0 12px;">Bonjour,</p>
+                      <p style="margin:0 0 20px;">Un nouvel acte vient d’être publié et correspond à l’une de vos alertes. Voici son aperçu :</p>
+                      <div style="padding:18px;background:#f6f0e5;border:1px solid #e3d5bd;border-left:4px solid #a77c3e;border-radius:8px;">
+                        <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#86663b;margin-bottom:8px;">${escapeHtml(acte.type || "Nouvelle archive")}${identifiant ? " · " + escapeHtml(identifiant) : ""}</div>
+                        <div style="font-size:21px;line-height:1.35;color:#3e2b1d;font-weight:bold;margin-bottom:12px;">${escapeHtml(personne)}</div>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,sans-serif;font-size:13px;line-height:1.7;color:#514234;">
+                          <tr><td style="padding:4px 0;color:#8a765e;width:105px;">Commune</td><td style="padding:4px 0;font-weight:bold;">${escapeHtml(acte.commune || "Non renseignée")}</td></tr>
+                          <tr><td style="padding:4px 0;color:#8a765e;">Département</td><td style="padding:4px 0;">${escapeHtml(acte.deptName || acte.dept || "Non renseigné")}</td></tr>
+                          <tr><td style="padding:4px 0;color:#8a765e;">Année</td><td style="padding:4px 0;">${escapeHtml(acte.year || "Non renseignée")}</td></tr>
+                        </table>
+                      </div>
+                      ${imagePreview ? '<div style="padding:20px 0 4px;">' + imagePreview + '</div>' : ""}
+                      <p style="margin:20px 0 22px;font-size:13px;color:#786956;">Cette notification a été envoyée car vous suivez : <strong>${correspondances.map((alerte: any) => escapeHtml(alerte.value)).join(", ")}</strong>.</p>
+                      <div style="text-align:center;padding:4px 0 12px;">
+                        <a href="${siteUrl}" style="display:inline-block;background:#5a3d29;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;padding:13px 25px;border-radius:6px;border:1px solid #b18a4a;">Consulter Archives de France</a>
+                      </div>
+                    </td></tr>
+                    <tr><td style="padding:18px 28px;background:#f3eee4;border-top:1px solid #e3d5bd;text-align:center;font-family:Arial,sans-serif;font-size:11px;line-height:1.6;color:#887966;">
+                      Archives de France · La mémoire des familles et des communes<br>
+                      <a href="${siteUrl}" style="color:#76532f;text-decoration:underline;">archivesdefrance.vercel.app</a>
+                    </td></tr>
+                  </table>
+                </td></tr>
+              </table>`;
 
             try {
               await transporter.sendMail({

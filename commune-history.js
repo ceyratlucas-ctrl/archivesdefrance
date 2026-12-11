@@ -319,6 +319,8 @@ async function images(){
  const gallery=$('gallery');
  if(!gallery)return;
  gallery.innerHTML='<div class="notice">Recherche de cartes postales, photographies anciennes et documents iconographiques pour '+esc(place.name)+'…</div>';
+ const geneanetUrl='https://www.geneanet.org/cartes-postales/search/?size=50&go=1&motcle='+encodeURIComponent(place.name+' '+(place.dept||''));
+ const geneanetPanel='<div class="notice" style="margin:12px 0;padding:12px 14px"><b>Cartes postales anciennes sur Geneanet</b><br>Recherche directe pour '+esc(place.name)+' ('+esc(place.dept||'')+'). Les résultats peuvent contenir des homonymes : vérifie le lieu représenté.<br><a href="'+esc(geneanetUrl)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:8px 12px;border-radius:8px;background:#765638;color:#fff;text-decoration:none;font-weight:600">Voir les cartes de cette commune sur Geneanet ↗</a></div>';
  const unique=new Map();
  const isOld=(title,description,date)=>{
   const t=norm([title,description].join(' '));
@@ -396,10 +398,10 @@ async function images(){
  }
  const rows=[...unique.values()].slice(0,12);
  if(rows.length){
-  gallery.innerHTML=rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
+  gallery.innerHTML=geneanetPanel+rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
   return;
  }
- gallery.innerHTML='<div class="notice">Aucune photographie ancienne suffisamment identifiée pour '+esc(place.name)+' n’a été trouvée dans les catalogues consultés pour le moment. La recherche inclut Wikimedia Commons, Openverse et Gallica. Cela ne signifie pas qu’aucune image ancienne n’existe : les fonds des archives départementales et municipales peuvent en conserver.</div>';
+ gallery.innerHTML=geneanetPanel+'<div class="notice">Aucune photographie ancienne suffisamment identifiée n’a été trouvée automatiquement dans Wikimedia Commons, Openverse et Gallica. Consulte aussi Geneanet ci-dessus : ses cartes postales sont consultables gratuitement, mais les droits de republication de chaque image doivent être vérifiés avant de l’intégrer directement au site.</div>';
 }
 async function addUploadedPhotos(){
  try{

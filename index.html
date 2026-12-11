@@ -119,7 +119,7 @@ const GROUPS=[['État civil',['Naissance','Mariage','Décès','Divorce','Reconna
 ['Registres paroissiaux',['Baptême','Mariage (paroissial)','Sépulture','Autre registre paroissial']],
 ['Militaire',['Registre matricule','Fiche matricule','Livret militaire','Conseil de révision','Tirage au sort','Mort pour la France','Dossier de pension','Journal des marches et opérations','Prisonnier de guerre','Légion d’honneur','Monument aux morts']],
 ['Autres actes et sources',['Recensement','Acte notarié','Testament','Liste électorale','Cadastre','Hypothèques','Naturalisation','Passeport','Registre d’écrou','Presse / avis','Dossier d’archives','Autre document']],
-['Photographies',['Photo de tombe','Photo de personne','Photo de famille','Photo de monument']]];
+['Photographies',['Photo de tombe','Photo de personne','Photo de famille']]];
 const catOf=t=>(GROUPS.find(g=>g[1].includes(t))||[''])[0];
 const $=id=>document.getElementById(id),norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-’']/g,' ').trim();
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

@@ -273,17 +273,31 @@ let accountUser=null;
 function accountMeta(){return accountUser&&accountUser.user_metadata||{}}
 function accountIsFavorite(type,item){const arr=accountMeta()[type==='act'?'adf_favorite_acts':'adf_favorite_photos']||[];return arr.some(x=>String(type==='act'?x.id:x.key)===String(type==='act'?item.id:item.key))}
 async function accountSaveMeta(patch){
- const current=await accountClient.auth.getSession();
+ let current=await accountClient.auth.getSession();
  if(current.error)throw current.error;
- if(!current.data.session){accountUser=null;accountRender(null);throw new Error('Session de connexion introuvable. Reconnecte-toi à ton compte puis réessaie.')}
- accountUser=current.data.session.user;
- const result=await accountClient.auth.updateUser({data:Object.assign({},accountMeta(),patch)});
- if(result.error)throw new Error('Échec de l’enregistrement du favori : '+result.error.message);
+ let activeSession=current.data.session;
+ if(!activeSession){
+  const refreshed=await accountClient.auth.refreshSession();
+  if(refreshed.error||!refreshed.data.session){accountUser=null;accountRender(null);throw new Error('Ta session a expiré. Reconnecte-toi à ton compte puis réessaie.')}
+  activeSession=refreshed.data.session;
+ }
+ accountUser=activeSession.user;
+ let result=await accountClient.auth.updateUser({data:Object.assign({},activeSession.user.user_metadata||{},patch)});
+ if(result.error&&/session missing|auth session/i.test(result.error.message||'')){
+  const refreshed=await accountClient.auth.refreshSession();
+  if(!refreshed.error&&refreshed.data.session){
+   accountUser=refreshed.data.session.user;
+   result=await accountClient.auth.updateUser({data:Object.assign({},accountUser.user_metadata||{},patch)});
+  }
+ }
+ if(result.error)throw new Error('Impossible d’enregistrer le favori : '+result.error.message+'. Si le problème continue, déconnecte-toi puis reconnecte-toi.');
  accountUser=result.data.user;accountRender(accountUser);return accountUser
 }
 window.adfIsFavorite=(type,item)=>accountIsFavorite(type,item);
 window.adfToggleFavorite=async function(type,item){
- if(!accountUser){alert('Connecte-toi à ton compte pour ajouter des favoris.');return false}
+ const current=await accountClient.auth.getSession();
+ if(!current.data.session){alert('Ta session a expiré. Reconnecte-toi à ton compte puis réessaie.');return false}
+ accountUser=current.data.session.user;
  const field=type==='act'?'adf_favorite_acts':'adf_favorite_photos',arr=[...(accountMeta()[field]||[])],key=String(type==='act'?item.id:(item.key||item.link||item.src)),idx=arr.findIndex(x=>String(type==='act'?x.id:x.key)===key);
  if(idx>=0)arr.splice(idx,1);else arr.unshift(type==='act'?{id:item.id,title:item.title||''}:Object.assign({},item,{key}));
  await accountSaveMeta({[field]:arr});accountLoadFavorites();return idx<0;

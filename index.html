@@ -268,13 +268,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 
 /* Comptes personnels des visiteurs : authentification Supabase */
 const accountStatus=$('account-status');
+
+let accountUser=null;
+function accountMeta(){return accountUser&&accountUser.user_metadata||{}}
+function accountIsFavorite(type,item){const arr=accountMeta()[type==='act'?'adf_favorite_acts':'adf_favorite_photos']||[];return arr.some(x=>String(type==='act'?x.id:x.key)===String(type==='act'?item.id:item.key))}
+async function accountSaveMeta(patch){if(!accountUser)throw new Error('Connecte-toi à ton compte.');const result=await accountClient.auth.updateUser({data:Object.assign({},accountMeta(),patch)});if(result.error)throw result.error;accountUser=result.data.user;accountRender(accountUser);return accountUser}
+window.adfIsFavorite=(type,item)=>accountIsFavorite(type,item);
+window.adfToggleFavorite=async function(type,item){
+ if(!accountUser){alert('Connecte-toi à ton compte pour ajouter des favoris.');return false}
+ const field=type==='act'?'adf_favorite_acts':'adf_favorite_photos',arr=[...(accountMeta()[field]||[])],key=String(type==='act'?item.id:(item.key||item.link||item.src)),idx=arr.findIndex(x=>String(type==='act'?x.id:x.key)===key);
+ if(idx>=0)arr.splice(idx,1);else arr.unshift(type==='act'?{id:item.id,title:item.title||''}:Object.assign({},item,{key}));
+ await accountSaveMeta({[field]:arr});accountLoadFavorites();return idx<0;
+};
+function accountSelectPanel(name){['acts','photos','alerts'].forEach(x=>$('account-panel-'+x).classList.toggle('hidden',x!==name));$('account-menu').classList.add('hidden')}
+async function accountLoadFavorites(){
+ if(!accountUser)return;const m=accountMeta(),favActs=m.adf_favorite_acts||[],favPhotos=m.adf_favorite_photos||[],alerts=m.adf_alerts||[];
+ try{const ids=new Set(favActs.map(x=>String(x.id))),acts=(await all('actes')).filter(x=>ids.has(String(x.id)));$('account-fav-acts').innerHTML=acts.length?acts.map(x=>'<button class="item" type="button" data-account-act="'+esc(x.id)+'"><span class="tx"><b>'+esc((x.nom||'').toUpperCase()+' '+(x.prenom||''))+'</b><small>'+esc(x.type||'')+' · '+esc(x.year||'')+' · '+esc(x.commune||'')+'</small></span><span class="tag">Ouvrir</span></button>').join(''):'<div class="empty">Aucun acte en favori pour le moment.</div>'}catch(e){$('account-fav-acts').textContent='Chargement impossible : '+e.message}
+ $('account-fav-photos').innerHTML=favPhotos.length?favPhotos.map((p,i)=>'<figure><a href="'+esc(p.link||p.src||'#')+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(p.src||'')+'" alt="'+esc(p.title||'Photo favorite')+'"></a><figcaption><b>'+esc(p.title||'Photo')+'</b><br><small>'+esc(p.commune||'')+(p.year?' · '+esc(p.year):'')+'</small><br><button class="btn sec" type="button" data-remove-photo="'+i+'">Retirer des favoris</button></figcaption></figure>').join(''):'<div class="empty">Aucune photo en favori pour le moment.</div>';
+ $('account-alert-list').innerHTML=alerts.length?alerts.map((x,i)=>'<div class="row"><span><b>'+(x.type==='family'?'Famille':'Commune')+'</b><small>'+esc(x.value)+'</small></span><button class="btn sec" type="button" data-remove-alert="'+i+'">Retirer</button></div>').join(''):'<div class="empty">Aucune alerte activée.</div>';
+}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-account-view]');if(v){accountSelectPanel(v.dataset.accountView);show('account');accountLoadFavorites()}
+ const act=e.target.closest('[data-account-act]');if(act)all('actes').then(rows=>{const x=rows.find(a=>String(a.id)===act.dataset.accountAct);if(x)openAct(x)}).catch(err=>alert(err.message));
+ const ph=e.target.closest('[data-remove-photo]');if(ph){const arr=[...(accountMeta().adf_favorite_photos||[])];arr.splice(Number(ph.dataset.removePhoto),1);accountSaveMeta({adf_favorite_photos:arr}).then(accountLoadFavorites).catch(err=>alert(err.message))}
+ const al=e.target.closest('[data-remove-alert]');if(al){const arr=[...(accountMeta().adf_alerts||[])];arr.splice(Number(al.dataset.removeAlert),1);accountSaveMeta({adf_alerts:arr}).then(accountLoadFavorites).catch(err=>alert(err.message))}
+});
+$('account-alert-form').onsubmit=async function(e){e.preventDefault();const type=$('account-alert-type').value,value=$('account-alert-value').value.trim();if(!value)return;const arr=[...(accountMeta().adf_alerts||[])];if(!arr.some(x=>x.type===type&&x.value.toLocaleLowerCase('fr')===value.toLocaleLowerCase('fr')))arr.push({type,value});try{await accountSaveMeta({adf_alerts:arr});$('account-alert-value').value='';accountLoadFavorites()}catch(err){alert(err.message)}};
+
 function accountMessage(message,isError=false){accountStatus.textContent=message||'';accountStatus.style.color=isError?'#a32620':'var(--mut)'}
 function accountRender(user){
- const signed=!!user;
+ accountUser=user||null;const signed=!!user;
  $('account-signed-out').classList.toggle('hidden',signed);
  $('account-signed-in').classList.toggle('hidden',!signed);
  $('account-nav').textContent=signed?'Mon compte':'Se connecter';
- if(user)$('account-user-email').textContent=user.email||'';
+ if(user){$('account-user-email').textContent=user.email||'';accountLoadFavorites()}
+ else $('account-menu').classList.add('hidden');
 }
 function accountView(which){
  $('account-login-view').classList.toggle('hidden',which!=='login');
@@ -301,6 +329,9 @@ $('account-signup-form').onsubmit=async e=>{
  }catch(err){accountMessage(err.message||'Création du compte impossible.',true)}
  finally{button.disabled=false}
 };
+$('account-nav').onclick=()=>{if(!accountUser){show('account');accountView('login');return}$('account-menu').classList.toggle('hidden')};
+$('account-menu-logout').onclick=()=> $('account-logout').click();
+document.addEventListener('click',e=>{if(!e.target.closest('#account-menu-wrap'))$('account-menu').classList.add('hidden')});
 $('account-logout').onclick=async()=>{
  const {error}=await accountClient.auth.signOut();
  if(error){accountMessage(error.message,true);return}

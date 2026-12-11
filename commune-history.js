@@ -323,7 +323,7 @@ async function images(){
  const isOld=(title,description,date)=>{
   const t=norm([title,description].join(' '));
   const y=(String(date||'').match(/(?:18|19)\d{2}/)||[])[0];
-  return /carte postale|cartes postales|cpa|photographie ancienne|photo ancienne|vue ancienne|ancienne vue|postcard|historical photograph|historic photograph|archive photograph|archives photographiques/.test(t)||(y&&Number(y)<1970);
+  return /carte postale|cartes postales|cpa|photographie ancienne|photo ancienne|vue ancienne|ancienne vue|postcard|historical photograph|historic photograph|archive photograph|archives photographiques|vintage|old photograph|black and white|noir et blanc/.test(t)||(y&&Number(y)<1970);
  };
  const matchesPlace=(title,description,coverage)=>{
   const t=norm([title,description,coverage].join(' '));
@@ -332,17 +332,19 @@ async function images(){
  };
  const add=(key,item)=>{if(key&&!unique.has(key))unique.set(key,item)};
  const terms=[
-  '"'+place.name+'" "'+(place.dept||'')+'" carte postale',
-  '"'+place.name+'" carte postale ancienne',
+  '"'+place.name+'" "'+(place.dept||'')+'" carte postale ancienne',
+  '"'+place.name+'" cartes postales anciennes',
+  '"'+place.name+'" carte postale 1900',
   '"'+place.name+'" photographie ancienne',
-  '"'+place.name+'" postcard France',
-  '"'+place.name+'" vue ancienne',
-  '"'+place.name+'" France'
+  '"'+place.name+'" photo ancienne noir et blanc',
+  '"'+place.name+'" postcard vintage France',
+  '"'+place.name+'" historical photograph France',
+  '"'+place.name+'" vue ancienne'
  ];
  try{
   const commons=await Promise.all(terms.map(q=>get(
    'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+
-   '&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*'
+   '&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*'
   ).catch(()=>({query:{pages:{}}}))));
   for(const p of commons.flatMap(x=>Object.values(x.query?.pages||{}))){
    const info=p.imageinfo?.[0];if(!info)continue;
@@ -360,7 +362,7 @@ async function images(){
  }catch(e){console.warn('Recherche Wikimedia Commons indisponible',e);}
  if(unique.size<12){
   try{
-   const q=place.name+' '+(place.dept||'')+' carte postale photographie ancienne';
+   const q=place.name+' '+(place.dept||'')+' ancienne carte postale vintage photographie historique';
    const ov=await get('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=50');
    for(const x of ov.results||[]){
     const title=clean(x.title||'Photographie'),description=clean(x.description||'');
@@ -396,12 +398,14 @@ async function images(){
    }
   }catch(e){console.warn('Recherche Gallica indisponible',e);}
  }
- const rows=[...unique.values()].sort((a,b)=>Number(b.old)-Number(a.old)).slice(0,30);
+ const allRows=[...unique.values()];
+ const oldRows=allRows.filter(x=>x.old);
+ const rows=(oldRows.length?oldRows:allRows).slice(0,30);
  if(rows.length){
   gallery.innerHTML=rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
   return;
  }
- gallery.innerHTML='<div class="notice">Aucune image correspondant clairement à '+esc(place.name)+' n’a été trouvée dans les catalogues publics consultés. Les photos ajoutées par les contributeurs du site apparaîtront ici automatiquement.</div>';
+ gallery.innerHTML='<div class="notice">Aucune photographie ancienne suffisamment identifiée pour '+esc(place.name)+' n’a été trouvée dans les catalogues publics consultés. Les photos ajoutées par les contributeurs du site apparaîtront ici automatiquement.</div>';
 }
 async function addUploadedPhotos(){
  try{

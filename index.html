@@ -257,9 +257,9 @@ if(contactForm) contactForm.addEventListener('submit',async e=>{
 
 /* Navigation */
 const pages=['home','geo','id','other','history','contact','map','admin','del'];let session=null,adminSecret='',contributorPassword='';
-const cnt=async()=>{try{$('st-a').textContent=(await all('actes')).length}catch{}};
+const cnt=async()=>{try{$('st-a').textContent=(await all('actes')).length;$('st-a').removeAttribute('title')}catch(e){$('st-a').textContent='!';$('st-a').title='Erreur de chargement des actes : '+(e&&e.message||e);}};
 let curPage='home',lastRes=null,restoring=false;
-const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);}
+const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();show(b.dataset.go)}});
 $('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show('admin');cnt();
 
@@ -339,13 +339,7 @@ historyEl('h-search').addEventListener('click',()=>{
 });
 function historyNorm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();}
 
-/* Navigation */
-const pages=['home','geo','id','other','history','contact','map','admin','del'];let session=null,adminSecret='',contributorPassword='';
-const cnt=async()=>{try{$('st-a').textContent=(await all('actes')).length}catch{}};
-let curPage='home',lastRes=null,restoring=false;
-const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();show(b.dataset.go)}});
-$('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show('admin');cnt();
+
 
 /* Ouverture d’un document : nouvel onglet (sinon plein écran dans la page), fiche à gauche, zoom libre, téléchargement PNG */
 const PF=[];

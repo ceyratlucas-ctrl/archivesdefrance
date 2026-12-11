@@ -466,13 +466,14 @@ Deno.serve(async (req) => {
         return respond({ error: "Identifiant invalide" }, 400);
       }
 
+      const estPhoto = String(acte?.type || "").startsWith("Photo de ");
       if (
         !acte ||
         !acte.dept ||
         !acte.commune ||
         !acte.type ||
-        (!acte.nom && acte.type !== "Recensement") ||
-        !acte.year
+        (!acte.nom && acte.type !== "Recensement" && !estPhoto) ||
+        (!acte.year && !estPhoto)
       ) {
         return respond({
           error: "Informations obligatoires manquantes"
@@ -544,13 +545,14 @@ Deno.serve(async (req) => {
     // PUBLICATION D'UN NOUVEL ACTE
     const { acte, image, thumb } = body;
 
+    const estPhoto = String(acte?.type || "").startsWith("Photo de ");
     if (
       !acte ||
       !acte.dept ||
       !acte.commune ||
       !acte.type ||
-      (!acte.nom && acte.type !== "Recensement") ||
-      !acte.year
+      (!acte.nom && acte.type !== "Recensement" && !estPhoto) ||
+      (!acte.year && !estPhoto)
     ) {
       return respond({
         error: "Informations obligatoires manquantes"

@@ -318,6 +318,20 @@ async function names(){
 async function images(){
  const gallery=$('gallery');
  if(!gallery)return;
+ if(!gallery.dataset.adfFavoritesBound){
+  gallery.dataset.adfFavoritesBound='1';
+  gallery.addEventListener('click',async e=>{
+   const button=e.target.closest('[data-adf-photo-fav]');if(!button)return;
+   const item=window.__adfGalleryFavorites&&window.__adfGalleryFavorites[Number(button.dataset.adfPhotoFav)];
+   if(!item)return;
+   const host=window.opener&&!window.opener.closed?window.opener:null;
+   if(!host||!host.adfToggleFavorite){alert('Ouvre cette fiche depuis Archives de France et connecte-toi pour ajouter des favoris.');return}
+   button.disabled=true;
+   try{const on=await host.adfToggleFavorite('photo',item);button.textContent=on?'♥ En favori':'♡ Favori'}
+   catch(err){alert(err.message||'Impossible d’enregistrer le favori.')}
+   finally{button.disabled=false}
+  });
+ }
  gallery.innerHTML='<div class="notice">Recherche de photographies et cartes anciennes pour '+esc(place.name)+'…</div>';
  const unique=new Map();
  const isOld=(title,description,date)=>{
@@ -402,7 +416,8 @@ async function images(){
  const oldRows=allRows.filter(x=>x.old);
  const rows=(oldRows.length?oldRows:allRows).slice(0,30);
  if(rows.length){
-  gallery.innerHTML=rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
+  window.__adfGalleryFavorites=rows.map((x,i)=>({key:x.link||x.src,src:x.src,link:x.link,title:x.title,description:x.description,commune:place.name,year:x.date||'',source:x.source}));
+  gallery.innerHTML=rows.map((x,i)=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small><br><button type="button" class="adf-photo-fav" data-adf-photo-fav="'+i+'">♡ Favori</button></figcaption></figure>').join('');
   return;
  }
  gallery.innerHTML='<div class="notice">Aucune photographie ancienne suffisamment identifiée pour '+esc(place.name)+' n’a été trouvée dans les catalogues publics consultés. Les photos ajoutées par les contributeurs du site apparaîtront ici automatiquement.</div>';
@@ -418,9 +433,12 @@ async function addUploadedPhotos(){
   const rows=await get(url);
   const photos=(rows||[]).filter(x=>x.image_url||x.thumb_url);
   if(!photos.length)return;
+  window.__adfGalleryFavorites=window.__adfGalleryFavorites||[];
   const html=photos.map(x=>{
    const src=x.thumb_url||x.image_url,title=x.nom||'Photographie ancienne',caption=x.prenom||'',year=x.year?String(x.year):'';
-   return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small></figcaption></figure>';
+   const index=window.__adfGalleryFavorites.length;
+   window.__adfGalleryFavorites.push({key:'uploaded-'+x.id,src,link:x.image_url||src,title,description:caption,commune:place.name,year,source:'Archives de France'});
+   return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small><br><button type="button" class="adf-photo-fav" data-adf-photo-fav="'+index+'">♡ Favori</button></figcaption></figure>';
   }).join('');
   $('gallery').insertAdjacentHTML('beforeend',html);
  }catch(e){console.warn('Photos ajoutées par les contributeurs indisponibles',e);}

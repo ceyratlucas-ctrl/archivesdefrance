@@ -323,7 +323,7 @@ async function images(){
  const isOld=(title,description,date)=>{
   const t=norm([title,description].join(' '));
   const y=(String(date||'').match(/(?:18|19)\d{2}/)||[])[0];
-  return /carte postale|cartes postales|cpa|photographie ancienne|photo ancienne|vue ancienne|ancienne vue|postcard|historical photograph|historic photograph|archive photograph|archives photographiques|vintage|old photograph|black and white|noir et blanc/.test(t)||(y&&Number(y)<1970);
+  return /carte postale|cartes postales|cpa|photographie ancienne|photo ancienne|vue ancienne|ancienne vue|postcard|old postcard|historical photograph|historic photograph|archive photograph|archives photographiques|old photograph|photographie d.archives|photo d.archives/.test(t)||(y&&Number(y)<1970);
  };
  const matchesPlace=(title,description,coverage)=>{
   const t=norm([title,description,coverage].join(' '));

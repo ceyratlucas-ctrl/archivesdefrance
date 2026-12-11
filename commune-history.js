@@ -326,11 +326,24 @@ async function addUploadedPhotos(){
   if(!host||typeof host.adfGetCommunePhotos!=='function')throw Error('Ouvre cette histoire depuis le site Archives de France pour charger les photos.');
   const photos=await host.adfGetCommunePhotos(place.name,place.deptCode,place.dept);
   if(!photos.length){$('gallery').innerHTML='<div class="notice">Aucune photo n’a encore été ajoutée sur Archives de France pour cette commune.</div>';return;}
-  const html=photos.map(x=>{
-   const src=x.thumb_url||x.image_url,title=x.nom||'Photographie ancienne',caption=x.prenom||x.description||'',year=x.year?String(x.year):'';
-   return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small></figcaption></figure>';
+  window.__adfCommunePhotoRecords=photos;
+  const gallery=$('gallery');
+  if(!gallery.dataset.photoOpenBound){
+   gallery.dataset.photoOpenBound='1';
+   gallery.addEventListener('click',e=>{
+    const figure=e.target.closest('figure[data-photo-index]');
+    if(!figure)return;
+    const record=window.__adfCommunePhotoRecords?.[Number(figure.dataset.photoIndex)];
+    const parent=window.opener&&!window.opener.closed?window.opener:null;
+    if(record&&parent&&typeof parent.adfOpenCommunePhoto==='function')parent.adfOpenCommunePhoto(record,window);
+   });
+  }
+  const html=photos.map((x,index)=>{
+   const src=x.image_url||x.thumb_url,title=x.nom||'Photographie ancienne',caption=x.prenom||x.description||'',year=x.year?String(x.year):'';
+   return '<figure data-photo-index="'+index+'" role="button" tabindex="0" aria-label="Ouvrir la fiche de '+esc(title)+'"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France · Ouvrir la fiche</small></figcaption></figure>';
   }).join('');
-  $('gallery').insertAdjacentHTML('beforeend',html);
+  gallery.insertAdjacentHTML('beforeend',html);
+  gallery.querySelectorAll('figure[data-photo-index]').forEach(f=>f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}}));
  }catch(e){console.warn('Photos ajoutées par les contributeurs indisponibles',e);$('gallery').innerHTML='<div class="notice">Impossible de charger les photographies pour le moment. '+esc(e&&e.message||'Erreur de connexion')+'</div>';}
 }
 

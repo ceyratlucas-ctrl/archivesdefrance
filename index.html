@@ -194,6 +194,18 @@ async function cloudActes(){
  IDX=mapped;
  return mapped;
 }
+window.adfGetCommunePhotos=async function(commune,deptCode,deptName){
+ const rows=await cloudActes();
+ const normPhoto=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g,' ').trim();
+ const target=normPhoto(commune),codes=[String(deptCode||'').trim(),String(deptName||'').trim()].filter(Boolean).map(normPhoto);
+ return rows.filter(a=>{
+  const isPhoto=String(a.type||'').startsWith('Photo de ');
+  const sameCommune=normPhoto(a.commune)===target;
+  const storedDept=normPhoto(a.dept);
+  const sameDept=!codes.length||codes.includes(storedDept)||codes.some(c=>storedDept.startsWith(c+' '));
+  return isPhoto&&sameCommune&&sameDept&&(a.image_url||a.thumb_url);
+ });
+};
 async function cloudInsert(o){
  if(!session)throw new Error('Connecte-toi avec un compte autorisé pour publier une archive.');
  const acte={...o,par:session.login};delete acte.id;delete acte.image;delete acte.thumb;acte.public_visible=true;

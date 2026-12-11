@@ -319,8 +319,7 @@ async function images(){
  const gallery=$('gallery');
  if(!gallery)return;
  gallery.innerHTML='<div class="notice">Recherche de cartes postales, photographies anciennes et documents iconographiques pour '+esc(place.name)+'…</div>';
- const geneanetUrl='https://www.geneanet.org/cartes-postales/search/?size=50&go=1&motcle='+encodeURIComponent(place.name+' '+(place.dept||''));
- const geneanetPanel='<div class="notice" style="margin:12px 0;padding:12px 14px"><b>Cartes postales anciennes sur Geneanet</b><br>Recherche directe pour '+esc(place.name)+' ('+esc(place.dept||'')+'). Les résultats peuvent contenir des homonymes : vérifie le lieu représenté.<br><a href="'+esc(geneanetUrl)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:8px 12px;border-radius:8px;background:#765638;color:#fff;text-decoration:none;font-weight:600">Voir les cartes de cette commune sur Geneanet ↗</a></div>';
+ const geneanetPanel='';
  const unique=new Map();
  const isOld=(title,description,date)=>{
   const t=norm([title,description].join(' '));

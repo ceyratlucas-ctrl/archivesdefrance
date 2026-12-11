@@ -341,7 +341,7 @@ async function addUploadedPhotos(){
   const types='("Photo de lieu","Photo de monument","Photo de personne","Photo de famille","Photo de tombe")';
   const departments=[String(place.deptCode||''),String(place.dept||'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim()].filter(Boolean);
   const deptFilter='('+[...new Set(departments)].join(',')+')';
-  const url=base+'/rest/v1/actes?select=id,nom,prenom,year,commune,dept,image_url,thumb_url,type&public_visible=eq.true&commune=eq.'+encodeURIComponent(place.name)+'&dept=in.'+encodeURIComponent(deptFilter)+'&type=in.'+encodeURIComponent(types)+'&order=created_at.desc';
+  const url=base+'/rest/v1/actes?select=id,nom,prenom,year,commune,dept,image_url,thumb_url,type&public_visible=eq.true&commune=ilike.'+encodeURIComponent(place.name)+'&dept=in.'+encodeURIComponent(deptFilter)+'&type=in.'+encodeURIComponent(types)+'&order=created_at.desc';
   const rows=await get(url);
   const photos=(rows||[]).filter(x=>x.image_url||x.thumb_url);
   if(!photos.length){$('gallery').innerHTML='<div class="notice">Aucune photo n’a encore été ajoutée sur Archives de France pour cette commune.</div>';return;}

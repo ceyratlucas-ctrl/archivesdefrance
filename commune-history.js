@@ -336,28 +336,13 @@ async function images(){
 }
 async function addUploadedPhotos(){
  try{
-  const base=window.ARCHIVE_SUPABASE_URL,key=window.ARCHIVE_SUPABASE_KEY;
-  if(!base||!key||!$('gallery'))return;
-  const types='("Photo de lieu","Photo de monument","Photo de personne","Photo de famille","Photo de tombe")';
-  const dept=String(place.deptCode||place.dept||'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim();
-  const params=new URLSearchParams({
-   select:'id,nom,prenom,year,commune,dept,image_url,thumb_url,type',
-   public_visible:'eq.true',
-   commune:'ilike.'+place.name,
-   type:'in.'+types,
-   order:'created_at.desc'
-  });
-  if(dept)params.set('dept','eq.'+dept);
-  const response=await fetch(base+'/rest/v1/actes?'+params.toString(),{
-   headers:{apikey:key}
-  });
-  const rows=await response.json();
-  if(!response.ok)throw Error(rows?.message||rows?.details||'Erreur HTTP '+response.status);
-  const photos=(rows||[]).filter(x=>x.image_url||x.thumb_url);
+  const host=window.opener&&!window.opener.closed?window.opener:null;
+  if(!host||typeof host.adfGetCommunePhotos!=='function')throw Error('Ouvre cette histoire depuis le site Archives de France pour charger les photos.');
+  const photos=await host.adfGetCommunePhotos(place.name,place.deptCode,place.dept);
   if(!photos.length){$('gallery').innerHTML='<div class="notice">Aucune photo n’a encore été ajoutée sur Archives de France pour cette commune.</div>';return;}
   window.__adfGalleryFavorites=window.__adfGalleryFavorites||[];
   const html=photos.map(x=>{
-   const src=x.thumb_url||x.image_url,title=x.nom||'Photographie ancienne',caption=x.prenom||'',year=x.year?String(x.year):'';
+   const src=x.thumb_url||x.image_url,title=x.nom||'Photographie ancienne',caption=x.prenom||x.description||'',year=x.year?String(x.year):'';
    const index=window.__adfGalleryFavorites.length;
    window.__adfGalleryFavorites.push({key:'uploaded-'+x.id,src,link:x.image_url||src,title,description:caption,commune:place.name,year,source:'Archives de France'});
    return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small><br><button type="button" class="adf-photo-fav" data-adf-photo-fav="'+index+'">♡ Favori</button></figcaption></figure>';

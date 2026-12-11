@@ -221,7 +221,8 @@ async function history(){
      if(official.length)wdHtml+='<p><b>Formes officielles du nom :</b> '+esc(official.join(' · '))+'</p>';
      if(named.length)wdHtml+='<p><b>Nom associé à :</b> '+esc(named.join(' · '))+'</p>';
      if(events.length)wdHtml+='<p><b>Événements répertoriés :</b> '+esc(events.join(' · '))+'</p>';
-     if(/^https?:\/\//i.test(officialSite))wdHtml+='<p><a href="'+esc(officialSite)+'" target="_blank" rel="noopener">Site officiel de la commune</a></p>';\n     if(frArticle)wdHtml+='<p><a href="https://fr.wikipedia.org/wiki/'+encodeURIComponent(frArticle.replace(/ /g,'_'))+'" target="_blank" rel="noopener">Consulter aussi l’article historique associé (source complémentaire)</a></p>';
+     if(/^https?:\/\//i.test(officialSite))wdHtml+='<p><a href="'+esc(officialSite)+'" target="_blank" rel="noopener">Site officiel de la commune</a></p>';
+     if(frArticle)wdHtml+='<p><a href="https://fr.wikipedia.org/wiki/'+encodeURIComponent(frArticle.replace(/ /g,'_'))+'" target="_blank" rel="noopener">Consulter aussi l’article historique associé (source complémentaire)</a></p>';
      wdHtml+='</article>';
     }
     try{

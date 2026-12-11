@@ -673,10 +673,10 @@ function viewerEnq(){
  p.onclick=function(e){if(e.target===p)p.classList.remove('on')};
  window.addEventListener('message',function(e){var m=e.data;if(m&&m.t==='adf-html'&&m.html){document.open();document.write(m.html);document.close()}});
  document.body.appendChild(p)}
-function viewerHTML(a,canEdit=false){
+function viewerHTML(a,canEdit=false,returnToHistory=false){
  const isPhoto=String(a.type||'').startsWith('Photo de ');
  const SHELF=getComputedStyle(document.documentElement).getPropertyValue('--fond').trim(),WM='url("data:image/svg+xml,'+encodeURIComponent(LOGO.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'))+'")',fn=[a.nom,a.prenom,a.type,a.year].filter(Boolean).join('_').replace(/[^\p{L}\p{N}\-]+/gu,'_'),rows=ficheRows(a),rel=relatives(a),others=otherActs(a);
- const back="(function(){try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}}catch(e){}if(parent!==window){parent.postMessage('adf-close','*')}else{window.close()}})()";
+ const back=returnToHistory?"(function(){try{if(window.opener&&!window.opener.closed){const h=window.opener.__adfHistoryWindow;if(h&&!h.closed)h.focus();else window.opener.focus();window.close();return}}catch(e){}window.close()})()":"(function(){try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();return}}catch(e){}if(parent!==window){parent.postMessage('adf-close','*')}else{window.close()}})()";
  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(a.nom)} — ${esc(a.type)} ${a.year}</title>
 <style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;color:#f4ead2;font:16px/1.5 Georgia,serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(180deg,#3a241699,#2a1a10d9 60%),${SHELF} center/cover fixed #2a1a10}
 .brand{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 16px 10px}.brand svg{width:46px;height:46px}.brand b{font-weight:normal;font-size:clamp(16px,4.2vw,27px);letter-spacing:.15em;text-transform:uppercase}
@@ -713,7 +713,7 @@ function viewerHTML(a,canEdit=false){
 @media(max-width:760px){.brand{flex-wrap:wrap}.view-actions{position:static;transform:none;width:100%;justify-content:center}.view-actions button{padding:7px 10px}}</style>
 <body data-actid="${esc(a.id)}" data-actcode="${esc(formatActId(a.id))}" data-canedit="${canEdit?1:0}" data-fn="${esc(fn)}" data-lines="${esc(JSON.stringify(rows))}" data-rel="${esc(JSON.stringify(rel))}" data-other="${esc(JSON.stringify(others))}">
 <div class="brand">${LOGO}<b>Archives de France</b><div class="view-actions"><button id="edit-act" type="button" style="display:none">Modifier</button><button id="enq" type="button">Enquêter</button><button id="other-acts" type="button">Voir les autres actes</button></div></div>
-<div class="bar"><button onclick="${back}">← Retour aux recherches</button><div>${a.image?'<button class="z" id="zo" aria-label="Dézoomer">−</button><button class="z" id="zr">Ajuster</button><button class="z" id="zi" aria-label="Zoomer">+</button><span class="image-tools-wrap"><button class="image-tools-toggle" id="adf-tools-toggle" type="button" aria-expanded="false" aria-controls="adf-image-tools"><span class="sun">☼</span> Réglages image</button><div class="image-tools" id="adf-image-tools" aria-label="Réglages de l’image"><div class="image-tools-head"><strong>Réglages de l’image</strong><span>Affichage</span></div><label><span>Luminosité</span><output id="adf-brightness-val">100%</output><input id="adf-brightness" type="range" min="50" max="150" value="100"></label><label><span>Contraste</span><output id="adf-contrast-val">100%</output><input id="adf-contrast" type="range" min="50" max="200" value="100"></label><div class="image-tools-actions"><button id="adf-gray" type="button" aria-pressed="false">Noir et blanc</button><button id="adf-filter-reset" type="button">Réinitialiser</button></div></div></span>':''}<button id="report-error" type="button">Signaler une erreur</button><button id="dl">Télécharger (PNG)</button></div></div>
+<div class="bar"><button onclick="${back}">← ${returnToHistory?'Retour à l’histoire de la commune':'Retour aux recherches'}</button><div>${a.image?'<button class="z" id="zo" aria-label="Dézoomer">−</button><button class="z" id="zr">Ajuster</button><button class="z" id="zi" aria-label="Zoomer">+</button><span class="image-tools-wrap"><button class="image-tools-toggle" id="adf-tools-toggle" type="button" aria-expanded="false" aria-controls="adf-image-tools"><span class="sun">☼</span> Réglages image</button><div class="image-tools" id="adf-image-tools" aria-label="Réglages de l’image"><div class="image-tools-head"><strong>Réglages de l’image</strong><span>Affichage</span></div><label><span>Luminosité</span><output id="adf-brightness-val">100%</output><input id="adf-brightness" type="range" min="50" max="150" value="100"></label><label><span>Contraste</span><output id="adf-contrast-val">100%</output><input id="adf-contrast" type="range" min="50" max="200" value="100"></label><div class="image-tools-actions"><button id="adf-gray" type="button" aria-pressed="false">Noir et blanc</button><button id="adf-filter-reset" type="button">Réinitialiser</button></div></div></span>':''}<button id="report-error" type="button">Signaler une erreur</button><button id="dl">Télécharger (PNG)</button></div></div>
 <div class="photo-heading" style="${isPhoto?'':'display:none'}"><h1>${esc(a.nom||a.type||'Photographie')}</h1></div><div class="photo-meta" id="photo-meta" data-deptcode="${esc(a.dept||'')}" data-region="${esc(a.region||a.regionName||'')}" style="${isPhoto?'':'display:none'}"><span><b>Région</b><i id="photo-region">${esc(a.region||a.regionName||'Chargement…')}</i></span><span><b>Département</b><i>${esc(a.deptName||a.dept||'')}</i></span><span><b>Commune</b><i>${esc(a.commune||'')}</i></span></div><div class="main"><aside class="fiche"><h2>Informations sur le document</h2><dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></aside>
 <div id="stage"><button id="favorite-act" class="favorite-heart" type="button" aria-label="Ajouter aux favoris" title="Ajouter aux favoris">♡</button>${a.image?`<img id="im" crossorigin="anonymous" src="${a.image}" alt="Document" draggable="false">`:'<div class="none">Aucune image n’est associée à ce document. Le bouton « Télécharger » enregistre la fiche en PNG.</div>'}</div></div>
 <script>(${viewerMain.toString()})()<\/script><script>(${viewerEnq.toString()})()<\/script></body></html>`}
@@ -721,7 +721,7 @@ function anchorSave(b,fn){const u=URL.createObjectURL(b),el=document.createEleme
 async function saveFile(data,fn){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});return}}catch(e){if(e&&e.code==='declined')return}anchorSave(data instanceof Blob?data:new Blob([data]),fn)}
 addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='adf-dl'||!(m.blob instanceof Blob))return;try{e.source.postMessage({t:'adf-ack'},'*')}catch{}saveFile(m.blob,String(m.fn||'acte.png'))});
 addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='adf-edit'||!m.id)return;if(session?.role!=='owner'){alert('Seul le compte propriétaire peut modifier un acte.');return}document.getElementById('ov')?.remove();const b=[...document.querySelectorAll('#d-res [data-edit-id]')].find(x=>x.dataset.editId===String(m.id));if(b){window.__adfEditFromViewer=true;b.click()}else alert('Relance la recherche de cet acte pour le modifier.')});
-async function openAct(a,canEdit=false){
+async function openAct(a,canEdit=false,returnToHistory=false){
  // Ouvrir la fenêtre immédiatement pendant le clic, avant le chargement réseau.
  let w=null;try{w=window.open('about:blank','_blank')}catch{}
  let o=null,f=null;
@@ -729,7 +729,7 @@ async function openAct(a,canEdit=false){
  try{
   const rows=await all('actes');
   const current=rows.find(x=>String(x.id)===String(a.id))||a;
-  const html=viewerHTML(current,canEdit);
+  const html=viewerHTML(current,canEdit,returnToHistory);
   if(w&&!w.closed){w.document.open();w.document.write(html);w.document.close()}
   else if(f)f.srcdoc=html;
  }catch(e){
@@ -738,6 +738,11 @@ async function openAct(a,canEdit=false){
  }
  if(o){const h=e=>{if(e.data==='adf-close'){o.remove();removeEventListener('message',h)}};addEventListener('message',h)}
 }
+
+window.adfOpenCommunePhoto=function(photo,historyWindow){
+ window.__adfHistoryWindow=historyWindow||null;
+ openAct(photo,false,true);
+};
 
 /* Résultats */
 let LAST=[];

@@ -727,8 +727,13 @@ async function openAct(a,canEdit=false,returnToHistory=false){
  let o=null,f=null;
  if(!w){o=document.createElement('div');o.id='ov';f=document.createElement('iframe');f.style.cssText='width:100%;height:100%;border:0;background:#21170f';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#21170f';o.appendChild(f);document.body.appendChild(o)}
  try{
-  const rows=await all('actes');
-  const current=rows.find(x=>String(x.id)===String(a.id))||a;
+  // Depuis l’histoire d’une commune, la fiche reçoit déjà l’enregistrement complet
+  // depuis Supabase : ne pas dépendre du cache IndexedDB local.
+  let current=a;
+  if(!returnToHistory){
+   const rows=await all('actes');
+   current=rows.find(x=>String(x.id)===String(a.id))||a;
+  }
   const html=viewerHTML(current,canEdit,returnToHistory);
   if(w&&!w.closed){w.document.open();w.document.write(html);w.document.close()}
   else if(f)f.srcdoc=html;
@@ -741,7 +746,8 @@ async function openAct(a,canEdit=false,returnToHistory=false){
 
 window.adfOpenCommunePhoto=function(photo,historyWindow){
  window.__adfHistoryWindow=historyWindow||null;
- openAct(photo,false,true);
+ if(!photo||!photo.id){alert('Cette photographie ne possède pas d’identifiant de fiche.');return}
+ return openAct(photo,false,true);
 };
 
 /* Résultats */

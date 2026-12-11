@@ -230,6 +230,7 @@ Deno.serve(async (req) => {
       return {
         dept: acte.dept,
         deptName: acte.deptName || "",
+        region: acte.region || "",
         commune: acte.commune,
         type: acte.type,
         cat: acte.cat || "",

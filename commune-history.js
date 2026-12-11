@@ -204,8 +204,8 @@ async function history(){
     }catch(e){console.warn('Désambiguïsation Wikidata par code INSEE impossible',e);}
    }
    if(hit){
-    const data=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|claims&format=json&origin=*');
-    const entity=data.entities?.[hit.id],claims=entity?.claims||{};
+    const data=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+hit.id+'&languages=fr&props=labels|descriptions|claims|sitelinks&format=json&origin=*');
+    const entity=data.entities?.[hit.id],claims=entity?.claims||{},frArticle=entity?.sitelinks?.frwiki?.title||'';
     const date=claims.P571?.[0]?.mainsnak?.datavalue?.value?.time||'';
     const year=date.match(/[+-](\d{4})-/)?.[1]||'';
     const official=claims.P1448?.map(z=>z.mainsnak?.datavalue?.value?.text).filter(Boolean).slice(0,3)||[];
@@ -215,13 +215,13 @@ async function history(){
     if(ids.length){const l=await get('https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&languages=fr&props=labels&format=json&origin=*');linked=l.entities||{};}
     const named=(claims.P138||[]).map(z=>linked[z.mainsnak?.datavalue?.value?.id]?.labels?.fr?.value).filter(Boolean);
     const events=(claims.P793||[]).map(z=>linked[z.mainsnak?.datavalue?.value?.id]?.labels?.fr?.value).filter(Boolean);
-    if(year||official.length||named.length||events.length||officialSite){
+    if(year||official.length||named.length||events.length||officialSite||frArticle){
      wdHtml+='<article class="history-card"><div class="date">Repères complémentaires · Wikidata</div><h3>Éléments historiques répertoriés</h3>';
      if(year)wdHtml+='<p><b>Date de création indiquée :</b> '+esc(year)+' (date de la fiche de la commune, à distinguer de l’ancienneté du lieu habité).</p>';
      if(official.length)wdHtml+='<p><b>Formes officielles du nom :</b> '+esc(official.join(' · '))+'</p>';
      if(named.length)wdHtml+='<p><b>Nom associé à :</b> '+esc(named.join(' · '))+'</p>';
      if(events.length)wdHtml+='<p><b>Événements répertoriés :</b> '+esc(events.join(' · '))+'</p>';
-     if(/^https?:\/\//i.test(officialSite))wdHtml+='<p><a href="'+esc(officialSite)+'" target="_blank" rel="noopener">Site officiel de la commune</a></p>';
+     if(/^https?:\/\//i.test(officialSite))wdHtml+='<p><a href="'+esc(officialSite)+'" target="_blank" rel="noopener">Site officiel de la commune</a></p>';\n     if(frArticle)wdHtml+='<p><a href="https://fr.wikipedia.org/wiki/'+encodeURIComponent(frArticle.replace(/ /g,'_'))+'" target="_blank" rel="noopener">Consulter aussi l’article historique associé (source complémentaire)</a></p>';
      wdHtml+='</article>';
     }
     try{

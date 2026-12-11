@@ -70,7 +70,8 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <section id="p-home"><h2 class="t">Comment veux-tu chercher ?</h2>
 <div class="choices"><button class="choice" data-go="geo"><i>01</i><b>Par zone géographique</b><span>Département, commune, type de document, année</span></button>
 <button class="choice" data-go="id"><i>02</i><b>Par identité</b><span>Nom, prénom, type de document, année</span></button>
-<button class="choice" data-go="other"><i>03</i><b>Autre</b><span>Choisissez vous-même le critère</span></button></div>
+<button class="choice" data-go="photo"><i>03</i><b>Rechercher une photo</b><span>Photos de personnes ou de lieux</span></button>
+<button class="choice" data-go="other"><i>04</i><b>Autre</b><span>Choisissez vous-même le critère</span></button></div>
 <div class="stats"><div><b>101</b><span>Départements</span></div><div><b>35 922</b><span>Communes</span></div><div><b id="st-a">0</b><span>Documents indexés</span></div></div></section>
 
 <section id="p-history" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Histoire des communes</h2><p class="sub">Découvrez l’histoire d’une commune grâce à sa région, son département et son nom.</p><div class="grid"><div><label><em>1</em>Région</label><div class="cb" id="h-region"></div></div><div><label><em>2</em>Département</label><div class="cb" id="h-dept"></div></div><div><label><em>3</em>Commune</label><div class="cb" id="h-commune"></div></div></div><div class="act"><button class="btn" id="h-search" type="button" disabled>Découvrir son histoire</button><span class="note" id="h-status" role="status" aria-live="polite"></span></div><div id="h-result" style="margin-top:22px"></div></div></section>
@@ -91,6 +92,12 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <div class="act"><button class="btn">Rechercher</button></div></form><div class="res" id="r-id"></div></div></section>
 
 <section id="p-other" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Autre recherche</h2><p class="sub">Ajoutez plusieurs critères pour affiner les résultats.</p><form id="f-other" autocomplete="off"><div id="o-rows"></div><div class="act"><button class="btn sec" type="button" id="o-add">+ Ajouter un critère</button><button class="btn">Rechercher</button></div></form><div class="res" id="r-other"></div></div></section>
+
+<section id="p-photo" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Rechercher une photo</h2><p class="sub">Choisissez le type de photographie à retrouver.</p>
+<div class="choices"><button type="button" class="choice" data-photo-kind="person"><i>01</i><b>Photos de personnes</b><span>Nom, prénom, dates et lieu</span></button><button type="button" class="choice" data-photo-kind="place"><i>02</i><b>Photos de lieux</b><span>Région, département et commune</span></button></div>
+<form id="f-photo-person" class="hidden" autocomplete="off"><h3>Photos de personnes</h3><div class="grid"><div><label>Nom</label><input id="ph-nom"></div><div><label>Prénom</label><input id="ph-prenom"></div><div><label>Date de naissance</label><input id="ph-naiss" placeholder="Date ou année"></div><div><label>Date de décès</label><input id="ph-deces" placeholder="Date ou année"></div><div class="full"><label>Lieu</label><input id="ph-lieu" placeholder="Commune, département ou région"></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
+<form id="f-photo-place" class="hidden" autocomplete="off"><h3>Photos de lieux</h3><div class="grid"><div><label>Région</label><input id="pl-region"></div><div><label>Département</label><input id="pl-dept"></div><div><label>Commune</label><input id="pl-commune"></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
+<div class="res" id="r-photo"></div></div></section>
 
 <section id="p-admin" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Administration</h2>
 <div id="a-lock"><p class="sub" id="a-msg"></p><form id="f-lock" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="a-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input type="password" id="a-pw" required></div></div><div class="act"><button class="btn" id="a-go">Se connecter</button></div></form></div>
@@ -122,11 +129,12 @@ const GROUPS=[['État civil',['Naissance','Mariage','Décès','Divorce','Reconna
 ['Registres paroissiaux',['Baptême','Mariage (paroissial)','Sépulture','Autre registre paroissial']],
 ['Militaire',['Registre matricule','Fiche matricule','Livret militaire','Conseil de révision','Tirage au sort','Mort pour la France','Dossier de pension','Journal des marches et opérations','Prisonnier de guerre','Légion d’honneur','Monument aux morts']],
 ['Autres actes et sources',['Recensement','Acte notarié','Testament','Liste électorale','Cadastre','Hypothèques','Naturalisation','Passeport','Registre d’écrou','Presse / avis','Dossier d’archives','Autre document']],
-['Photographies',['Photo de tombe','Photo de personne','Photo de famille']]];
+['Photographies',['Photo de tombe','Photo de personne','Photo de famille','Photo de lieu']]];
 const catOf=t=>(GROUPS.find(g=>g[1].includes(t))||[''])[0];
 const $=id=>document.getElementById(id),norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-’']/g,' ').trim();
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const typeOpts=all=>(all?'<option value="">Tous les types</option>':'')+GROUPS.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('');
+const SEARCH_GROUPS=GROUPS.filter(g=>g[0]!=='Photographies');
+const typeOpts=all=>(all?'<option value="">Tous les types</option>':'')+SEARCH_GROUPS.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('');
 const ADMIN_GROUPS=GROUPS.map(([name,types])=>[name,types.filter(t=>!['Tables décennales','Tables annuelles'].includes(t))]).filter(g=>g[1].length);
 const adminTypeOpts=()=>ADMIN_GROUPS.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('');
 ['g-type','i-type'].forEach(i=>$(i).innerHTML=typeOpts(1));$('a-type').innerHTML=adminTypeOpts();
@@ -260,7 +268,7 @@ if(contactForm) contactForm.addEventListener('submit',async e=>{
 });
 
 /* Navigation */
-const pages=['home','geo','id','other','history','contact','map','account','admin','del'];let session=null,adminSecret='',contributorPassword='';
+const pages=['home','geo','id','photo','other','history','contact','map','account','admin','del'];let session=null,adminSecret='',contributorPassword='';
 const cnt=async()=>{try{$('st-a').textContent=(await all('actes')).length;$('st-a').removeAttribute('title')}catch(e){$('st-a').textContent='!';$('st-a').title='Erreur de chargement des actes : '+(e&&e.message||e);}};
 let curPage='home',lastRes=null,restoring=false;
 const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0);}
@@ -723,22 +731,52 @@ function renderRes(box,list){LAST=list;lastRes=box.id.replace('r-','');box.class
  box.querySelectorAll('.item').forEach(b=>b.onclick=()=>openAct(LAST[+b.dataset.k]))}
 function adfEditDistance(a,b){a=norm(a);b=norm(b);if(a===b)return 0;if(Math.abs(a.length-b.length)>2)return 3;var prev=Array.from({length:b.length+1},(_,i)=>i);for(var i=1;i<=a.length;i++){var cur=[i],rowMin=i;for(var j=1;j<=b.length;j++){var v=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur[j]=v;if(v<rowMin)rowMin=v}if(rowMin>2)return 3;prev=cur}return prev[b.length]}
 function adfNameMatch(value,query){var a=norm(value),q=norm(query);if(!q)return true;if(a.includes(q)||q.includes(a))return true;var max=q.length>=8?2:q.length>=4?1:0;return adfEditDistance(a,q)<=max}
+const isPhotoRecord=a=>String(a.type||'').trim().toLocaleLowerCase('fr').startsWith('photo de ');
 const hit=(a,f)=>Object.entries(f).every(([k,v])=>{if(v===''||v==null)return true;
  if(k==='year')return Number(a.year)===Number(v);if(k==='yearFrom')return Number(a.year)>=Number(v);if(k==='yearTo')return Number(a.year)<=Number(v);
  if(k==='commune'||k==='com')return norm(a.commune).includes(norm(v));if(k==='lieu_pays'||k==='ep_lieu_pays')return norm(String(a[k]??'')).includes(norm(v));if(k==='nom'||k==='prenom')return adfNameMatch(a[k],v);if(k==='sexe'){const z=norm(v);return String(a.sexe||'I').toUpperCase()===(z==='feminin'||z==='f'||z==='femme'?'F':z==='masculin'||z==='m'||z==='homme'?'M':z==='inconnu'||z==='i'?'I':String(v).toUpperCase())}if(k==='dept')return String(a.dept)===String(v);return norm(String(a[k]??''))===norm(String(v))});
 const gd=combo($('g-dept'),'Tapez ou choisissez un département',i=>link(i)),gc=combo($('g-com'),'Tapez ou choisissez une commune');
-const link=linkDept(gd,gc);gd.set(DEPTS);gc.disable(true);$('g-cat').innerHTML='<option value="">Toutes</option>'+GROUPS.map(g=>'<option value="'+esc(g[0])+'">'+esc(g[0])+'</option>').join('');
+const link=linkDept(gd,gc);gd.set(DEPTS);gc.disable(true);$('g-cat').innerHTML='<option value="">Toutes</option>'+SEARCH_GROUPS.map(g=>'<option value="'+esc(g[0])+'">'+esc(g[0])+'</option>').join('');
 $('f-geo').onsubmit=async e=>{e.preventDefault();if(!gd.value){alert('Choisissez un département dans la liste.');return}
- const ye=$('g-year').value,yf=$('g-year-from').value,yt=$('g-year-to').value;if(ye&&(yf||yt)){alert('Choisissez soit une année précise, soit une fourchette d’années.');return}if(yf&&yt&&Number(yf)>Number(yt)){alert('L’année de début doit être inférieure ou égale à l’année de fin.');return}renderRes($('r-geo'),(await all('actes')).filter(a=>hit(a,{dept:gd.value,commune:gc.item?gc.item.label:'',type:$('g-type').value,year:ye,yearFrom:yf,yearTo:yt,nom:$('g-nom').value,prenom:$('g-pre').value,sexe:$('g-sexe').value,cat:$('g-cat').value})))};
-$('f-id').onsubmit=async e=>{e.preventDefault();const ye=$('i-year').value,yf=$('i-year-from').value,yt=$('i-year-to').value;if(ye&&(yf||yt)){alert('Choisissez soit une année précise, soit une fourchette d’années.');return}if(yf&&yt&&Number(yf)>Number(yt)){alert('L’année de début doit être inférieure ou égale à l’année de fin.');return}renderRes($('r-id'),(await all('actes')).filter(a=>hit(a,{nom:$('i-nom').value,prenom:$('i-pre').value,type:$('i-type').value,year:ye,yearFrom:yf,yearTo:yt})))};
+ const ye=$('g-year').value,yf=$('g-year-from').value,yt=$('g-year-to').value;if(ye&&(yf||yt)){alert('Choisissez soit une année précise, soit une fourchette d’années.');return}if(yf&&yt&&Number(yf)>Number(yt)){alert('L’année de début doit être inférieure ou égale à l’année de fin.');return}renderRes($('r-geo'),(await all('actes')).filter(a=>!isPhotoRecord(a)&&hit(a,{dept:gd.value,commune:gc.item?gc.item.label:'',type:$('g-type').value,year:ye,yearFrom:yf,yearTo:yt,nom:$('g-nom').value,prenom:$('g-pre').value,sexe:$('g-sexe').value,cat:$('g-cat').value})))};
+$('f-id').onsubmit=async e=>{e.preventDefault();const ye=$('i-year').value,yf=$('i-year-from').value,yt=$('i-year-to').value;if(ye&&(yf||yt)){alert('Choisissez soit une année précise, soit une fourchette d’années.');return}if(yf&&yt&&Number(yf)>Number(yt)){alert('L’année de début doit être inférieure ou égale à l’année de fin.');return}renderRes($('r-id'),(await all('actes')).filter(a=>!isPhotoRecord(a)&&hit(a,{nom:$('i-nom').value,prenom:$('i-pre').value,type:$('i-type').value,year:ye,yearFrom:yf,yearTo:yt})))};
 function addOtherRow(key='nom'){const wrap=document.createElement('div');wrap.className='grid o-row';wrap.style.marginBottom='9px';const opts=[['year','Année'],['type','Type de document'],['cat','Catégorie'],['dept','Département'],['com','Commune'],['nom','Nom'],['prenom','Prénom'],['sexe','Sexe'],];wrap.innerHTML='<div><label>Critère</label><select class="o-key">'+opts.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select></div><div><label>Valeur</label><input class="o-value" placeholder="Valeur recherchée"></div><div class="act"><button class="btn sec o-remove" type="button">Retirer</button></div>';wrap.querySelector('.o-key').value=key;wrap.querySelector('.o-remove').onclick=()=>{if($('o-rows').children.length>1)wrap.remove();else wrap.querySelector('.o-value').value=''};$('o-rows').appendChild(wrap)}$('o-add').onclick=()=>addOtherRow();addOtherRow('year');
 function resetDel(){$('f-del').reset();$('d-res').innerHTML='';$('d-n').textContent=''}
 function resetAdmin(){['f-add','f-lock','f-user'].forEach(i=>$(i).reset());document.querySelectorAll('.dh').forEach(e=>e.textContent='');resetDel();ap.select('FR');ad.set(DEPTS);ac.set([]);ac.disable(true);setPlaceCountries();typeUI();$('a-year').dataset.auto='';
  ['a-ok','u-ok'].forEach(i=>{const e=$(i);if(e)e.textContent=''});$('a-pw').value=$('u-pw').value='';try{localStorage.removeItem(SK)}catch{}}
-function resetSearch(){['f-geo','f-id','f-other'].forEach(i=>$(i).reset());gd.set(DEPTS);gc.set([]);gc.disable(true);$('o-rows').innerHTML='';addOtherRow('year');
- ['r-geo','r-id','r-other'].forEach(i=>{const b=$(i);b.className='res';b.innerHTML=''});lastRes=null;try{localStorage.removeItem(SK)}catch{}}
+function resetSearch(){['f-geo','f-id','f-other','f-photo-person','f-photo-place'].forEach(i=>$(i).reset());gd.set(DEPTS);gc.set([]);gc.disable(true);$('o-rows').innerHTML='';addOtherRow('year');
+ ['r-geo','r-id','r-other','r-photo'].forEach(i=>{const b=$(i);b.className='res';b.innerHTML=''});$('f-photo-person').classList.add('hidden');$('f-photo-place').classList.add('hidden');lastRes=null;try{localStorage.removeItem(SK)}catch{}}
+/* Recherche dédiée aux photographies : elles restent exclues des recherches d'actes. */
+let photoSearchKind='';
+document.querySelectorAll('[data-photo-kind]').forEach(b=>b.addEventListener('click',()=>{
+ photoSearchKind=b.dataset.photoKind;
+ $('f-photo-person').classList.toggle('hidden',photoSearchKind!=='person');
+ $('f-photo-place').classList.toggle('hidden',photoSearchKind!=='place');
+ $('r-photo').innerHTML='';$('r-photo').className='res';
+}));
+document.querySelectorAll('[data-photo-back]').forEach(b=>b.addEventListener('click',()=>{
+ $('f-photo-person').classList.add('hidden');$('f-photo-place').classList.add('hidden');$('r-photo').innerHTML='';$('r-photo').className='res';
+}));
+function renderPhotoResults(list){
+ const box=$('r-photo');LAST=list;lastRes='photo';box.className='res show';
+ box.innerHTML=`<h3>${list.length} photo${list.length>1?'s':''} trouvée${list.length>1?'s':''}</h3>`+(list.length?list.map((a,k)=>{const title=a.nom||a.titre||a.type||'Photographie';const detail=[a.commune,a.deptName||a.dept,a.year||a.naiss||a.deces].filter(Boolean).join(' · ');return `<button class="item" data-k="${k}"><span class="th">${(a.thumb||a.image)?`<img loading="lazy" src="${esc(a.thumb||a.image)}" alt="">`:'▤'}</span><span class="tx"><b>${esc(title)}</b><small>${esc(detail)} · ID : ${esc(formatActId(a.id))}</small></span><span class="tag">${esc(a.type||'Photo')}</span></button>`}).join(''):'<div class="empty">Aucune photo ne correspond à ces critères.</div>');
+ box.querySelectorAll('.item').forEach(b=>b.onclick=()=>openAct(LAST[+b.dataset.k]));
+}
+const photoTypesPerson=['photo de personne','photo de famille'];
+const photoTypesPlace=['photo de lieu','photo de monument','photo de tombe'];
+$('f-photo-person').onsubmit=async e=>{
+ e.preventDefault();const q={nom:$('ph-nom').value.trim(),prenom:$('ph-prenom').value.trim(),naiss:$('ph-naiss').value.trim(),deces:$('ph-deces').value.trim(),lieu:$('ph-lieu').value.trim()};
+ const photos=(await all('actes')).filter(a=>photoTypesPerson.includes(norm(a.type))&&( !q.nom||adfNameMatch(a.nom,q.nom))&&(!q.prenom||adfNameMatch(a.prenom,q.prenom))&&(!q.naiss||norm(a.naiss).includes(norm(q.naiss))||String(a.naiss||'').includes(q.naiss))&&(!q.deces||norm(a.deces).includes(norm(q.deces))||String(a.deces||'').includes(q.deces))&&(!q.lieu||[a.lieu,a.lieu_dept,a.ep_lieu,a.ep_lieu_dept,a.commune,a.deptName,a.dept,a.region].some(v=>norm(v).includes(norm(q.lieu)))));
+ renderPhotoResults(photos);
+};
+$('f-photo-place').onsubmit=async e=>{
+ e.preventDefault();const q={region:$('pl-region').value.trim(),dept:$('pl-dept').value.trim(),commune:$('pl-commune').value.trim()};
+ const photos=(await all('actes')).filter(a=>photoTypesPlace.includes(norm(a.type))&&(!q.region||[a.region,a.regionName].some(v=>norm(v).includes(norm(q.region))))&&(!q.dept||[a.dept,a.deptName].some(v=>norm(v).includes(norm(q.dept))))&&(!q.commune||norm(a.commune).includes(norm(q.commune))));
+ renderPhotoResults(photos);
+};
+
 /* Les critères multiples sont construits dans #o-rows par addOtherRow(). */
-$('f-other').onsubmit=async e=>{e.preventDefault();const f={};$('o-rows').querySelectorAll('.o-row').forEach(r=>{const k=r.querySelector('.o-key').value,v=r.querySelector('.o-value').value.trim();if(v)f[k]=v});if(!Object.keys(f).length){alert('Renseignez au moins un critère.');return}renderRes($('r-other'),(await all('actes')).filter(a=>hit(a,f)))};
+$('f-other').onsubmit=async e=>{e.preventDefault();const f={};$('o-rows').querySelectorAll('.o-row').forEach(r=>{const k=r.querySelector('.o-key').value,v=r.querySelector('.o-value').value.trim();if(v)f[k]=v});if(!Object.keys(f).length){alert('Renseignez au moins un critère.');return}renderRes($('r-other'),(await all('actes')).filter(a=>!isPhotoRecord(a)&&hit(a,f)))};
 
 /* Administration : seul le propriétaire (Lucas) crée des comptes ; identifiant + mot de passe demandés à chaque accès */
 const OWNER={login:'lucas',salt:'0ac6d03602b69689dd7b90ca',hash:'781e03daf5b348c1d155cef79547c879370071a6aa642ca178b1a3222d5c8ca8'};

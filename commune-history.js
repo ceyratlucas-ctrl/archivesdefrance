@@ -315,95 +315,91 @@ async function names(){
  } catch(e){$('names').textContent='Les informations sur les anciennes dénominations ne sont pas accessibles actuellement.';}
 }
 async function images(){
- const geneanetCards = {
-  "aixe sur vienne": [
-   ["Avenue de la Gare (1909)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/9d/15118/large.jpg","genesy · carte postale ancienne"],
-   ["Vue générale de la Ville Haute (vers 1921)","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/18/6099685/large.jpg","cartespostales · CC BY-NC-SA 2.0"],
-   ["Le pont sur la Vienne","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/fb/7749944/large.jpg","ericf91 · CC BY-NC-SA 2.0"]
-  ],
-  "oradour sur glane": [
-   ["Vue prise du pont, ancien village","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/d5/5963126/large.jpg","cartespostales"],
-   ["Grande rue de l'ancien village","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","oradour1944"],
-   ["Vue aérienne des ruines après 1944","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","oradour1944"]
-  ],
-  "rochechouart": [
-   ["Ancien hôpital de Rochechouart","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/35/8191618/large.jpg","archives87"],
-   ["Vue panoramique et château","https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/","cartespostales"]
-  ]
+ const gallery=$('gallery');
+ if(!gallery)return;
+ gallery.innerHTML='<div class="notice">Recherche de cartes postales, photographies anciennes et documents iconographiques pour '+esc(place.name)+'…</div>';
+ const unique=new Map();
+ const isOld=(title,description,date)=>{
+  const t=norm([title,description].join(' '));
+  const y=(String(date||'').match(/(?:18|19)\d{2}/)||[])[0];
+  return /carte postale|cartes postales|cpa|photographie ancienne|photo ancienne|vue ancienne|ancienne vue|postcard|historical photograph|historic photograph|archive photograph|archives photographiques/.test(t)||(y&&Number(y)<1970);
  };
- const cards=geneanetCards[norm(place.name)];
- if(cards && cards[0] && cards[0][1].endsWith("/large.jpg")){
-  $('gallery').innerHTML=cards.filter(x=>x[1].endsWith("/large.jpg")).map(x=>'<figure><img loading="lazy" src="'+esc(x[1])+'" alt="'+esc(x[0])+'"><figcaption><b>'+esc(x[0])+'</b><br><small>Carte postale ancienne · '+esc(x[2])+' · Geneanet</small></figcaption></figure>').join('');
-  return;
- }
- if(saint){
-  $('gallery').innerHTML=
-  '<figure><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/4a/8191741/large.jpg" alt="Rue Lucien-Dumas à Saint-Junien, carte postale ancienne"><figcaption><b>La rue Lucien-Dumas</b><br>Carte postale ancienne avec ses commerces et passants.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>'+
-  '<figure><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/81/8193378/large.jpg" alt="Portail de Notre-Dame et pont médiéval de Saint-Junien"><figcaption><b>Notre-Dame et le pont médiéval</b><br>Carte postale ancienne montrant le portail, le pont et la Vienne.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>'+
-  '<figure><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/31/8196995/large.jpg" alt="Pont sur la Vienne, chapelle Notre-Dame et quai des Mégisseries à Saint-Junien"><figcaption><b>Le pont et le quai des Mégisseries</b><br>Carte postale ancienne représentant la Vienne et les activités du bord de rivière.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>'+
-  '<figure><img loading="lazy" src="https://en.geneanet.org/public/img/gallery/pictures/cartes_postales/73/8193368/large.jpg" alt="Montage de vues anciennes de Saint-Junien"><figcaption><b>Souvenir de Saint-Junien</b><br>Montage ancien avec plusieurs vues de rues et de la salle des fêtes.<br><small>Archives87 · CC BY-NC-SA 2.0</small></figcaption></figure>';
-  return;
- }
- $('gallery').innerHTML='<div class="notice">Aucune carte postale Geneanet précise et réutilisable n’a encore été identifiée pour cette commune. Les images historiques d’autres catalogues seront affichées lorsqu’elles correspondent réellement au lieu.</div>';
- notice('gallery','Recherche de cartes postales et photographies anciennes…');
- try {
-  const qs=['"'+place.name+'" "'+place.dept+'" carte postale ancienne','"'+place.name+'" "'+place.dept+'" carte postale 1900','"'+place.name+'" "'+place.dept+'" photographie ancienne'];
-  const sets=await Promise.all(qs.map(q=>get('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&format=json&origin=*').catch(()=>({query:{pages:{}}}))));
-  const seen=new Set(),all=sets.flatMap(a=>Object.values(a.query?.pages||{}));
-  const rows=all.filter(p=>{
-   if(!p.imageinfo?.[0]||seen.has(p.title))return false;seen.add(p.title);
-   const i=p.imageinfo[0],m=i.extmetadata||{},h=(p.title+' '+clean(m.ImageDescription?.value)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-   const exact=norm(h).includes(norm(place.name)); return exact&&/carte.?postale|cpa|photo ancienne|photographie ancienne|vue ancienne|photo d'archive|postcard|18[0-9][0-9]|190[0-9]|19[1-6][0-9]/.test(h)&&!/202[0-9]|201[0-9]|drone|street.?view|google.?maps/.test(h);
-  }).slice(0,8);
-  if(rows.length){
-   $('gallery').innerHTML=rows.map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{},caption=clean(m.ImageDescription?.value)||'Légende non fournie',date=clean(m.DateTimeOriginal?.value||m.DateTime?.value),credit=clean(m.Artist?.value||m.Credit?.value),license=clean(m.LicenseShortName?.value||m.License?.value);return '<figure><a href="'+esc(i.descriptionurl||i.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(i.thumburl||i.url)+'" alt="'+esc(p.title.replace(/^File:/,''))+'"></a><figcaption><b>'+esc(p.title.replace(/^File:/,''))+'</b><br>'+esc(caption)+(date?'<br><span class="small">'+esc(date)+'</span>':'')+(credit||license?'<br><small>'+esc([credit,license].filter(Boolean).join(' · '))+'</small>':'')+'</figcaption></figure>';}).join('');
-   return;
+ const matchesPlace=(title,description,coverage)=>{
+  const t=norm([title,description,coverage].join(' '));
+  const town=norm(place.name),dept=norm(place.dept||'');
+  return !!town&&t.includes(town)&&( !dept || t.includes(dept) || t.includes(town));
+ };
+ const add=(key,item)=>{if(!unique.has(key))unique.set(key,item)};
+ try{
+  const terms=[
+   '"'+place.name+'" "'+place.dept+'" carte postale',
+   '"'+place.name+'" carte postale ancienne',
+   '"'+place.name+'" photographie ancienne',
+   '"'+place.name+'" postcard France'
+  ];
+  const commons=await Promise.all(terms.map(q=>get(
+   'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+
+   '&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=700&format=json&origin=*'
+  ).catch(()=>({query:{pages:{}}}))));
+  for(const p of commons.flatMap(x=>Object.values(x.query?.pages||{}))){
+   const info=p.imageinfo?.[0];if(!info)continue;
+   const meta=info.extmetadata||{};
+   const title=p.title.replace(/^File:/,'');
+   const description=clean(meta.ImageDescription?.value||'');
+   const date=clean(meta.DateTimeOriginal?.value||meta.DateTime?.value||'');
+   const credit=clean(meta.Artist?.value||meta.Credit?.value||'');
+   const license=clean(meta.LicenseShortName?.value||meta.License?.value||'');
+   const coverage=clean(meta.ObjectName?.value||'');
+   if(!matchesPlace(title,description,coverage)||!isOld(title,description,date))continue;
+   const key=info.descriptionurl||info.url;
+   add(key,{src:info.thumburl||info.url,link:info.descriptionurl||info.url,title,description,date,credit,license,source:'Wikimedia Commons'});
   }
+ }catch(e){console.warn('Recherche Wikimedia Commons indisponible',e);}
+ if(!unique.size){
   try{
-   const q=encodeURIComponent(place.name+' '+place.dept+' carte postale ancienne');
-   const ov=await get('https://api.openverse.org/v1/images/?q='+q+'&page_size=40');
-   const oldRows=(ov.results||[]).filter(x=>{
-    const t=norm([x.title,x.description,x.tags?.map(z=>z.name).join(' ')].join(' '));
-    return t.includes(norm(place.name))&&(/carte postale|postcard|photo ancienne|photographie ancienne|vue ancienne|photo d'archive|18[0-9][0-9]|190[0-9]|19[1-6][0-9]/.test(t));
-   }).slice(0,8);
-   if(oldRows.length){
-    $('gallery').innerHTML=oldRows.map(x=>'<figure><a href="'+esc(x.foreign_landing_url||x.url)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.thumbnail||x.url)+'" alt="'+esc(x.title||('Image ancienne de '+place.name))+'"></a><figcaption><b>'+esc(x.title||'Photographie ancienne')+'</b><br>'+esc(clean(x.description)||'Document photographique ancien')+((x.creator||x.license)?'<br><small>'+esc([x.creator,x.license?String(x.license).toUpperCase()+' '+(x.license_version||''):'' ].filter(Boolean).join(' · '))+'</small>':'')+'</figcaption></figure>').join('');
-    return;
+   const q=place.name+' '+(place.dept||'')+' carte postale ancienne';
+   const ov=await get('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=50');
+   for(const x of ov.results||[]){
+    const title=clean(x.title||'Photographie ancienne'),description=clean(x.description||'');
+    const tags=(x.tags||[]).map(t=>t.name).join(' ');
+    const date=clean(x.created_on||x.updated_on||'');
+    if(!matchesPlace(title,description,tags)||!isOld(title,description+' '+tags,date))continue;
+    const link=x.foreign_landing_url||x.url;
+    add(link,{src:x.thumbnail||x.url,link,title,description,date,credit:clean(x.creator||''),license:clean(x.license||''),source:'Openverse'});
    }
-  }catch(e){console.warn('Openverse indisponible',e);}
+  }catch(e){console.warn('Recherche Openverse indisponible',e);}
+ }
+ if(!unique.size){
   try{
-   const cql='dc.type any "image" and gallica all "'+place.name+'" and access adj "fayes"';
-   const gallicaUrl='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=30&startRecord=1&query='+encodeURIComponent(cql);
-   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),14000);
-   let xmlText='';
-   try{const response=await fetch(gallicaUrl,{signal:ctl.signal});if(!response.ok)throw Error('Gallica HTTP '+response.status);xmlText=await response.text();}finally{clearTimeout(timer);}
-   const xml=new DOMParser().parseFromString(xmlText,'application/xml');
+   const cql='gallica all "'+place.name+'" and dc.type any "image"';
+   const url='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=50&startRecord=1&query='+encodeURIComponent(cql);
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000);
+   let body='';try{const response=await fetch(url,{signal:ctl.signal});if(!response.ok)throw Error('Gallica HTTP '+response.status);body=await response.text();}finally{clearTimeout(timer);}
+   const xml=new DOMParser().parseFromString(body,'application/xml');
    const records=Array.from(xml.getElementsByTagNameNS('http://www.loc.gov/zing/srw/','record'));
    const dc='http://purl.org/dc/elements/1.1/';
    const read=(record,tag)=>Array.from(record.getElementsByTagNameNS(dc,tag)).map(n=>n.textContent||'').filter(Boolean);
-   const photos=records.map(record=>{
-    const title=read(record,'title')[0]||'Photographie ancienne';
-    const subjects=read(record,'subject').join(' · ');
-    const coverage=read(record,'coverage').join(' · ');
-    const description=read(record,'description')[0]||subjects||coverage;
+   for(const record of records){
+    const title=read(record,'title')[0]||'Document iconographique ancien';
+    const creator=read(record,'creator')[0]||'';
     const date=read(record,'date')[0]||'';
-    const rights=read(record,'rights')[0]||'Accès libre indiqué par Gallica';
-    const identifiers=read(record,'identifier');
-    const ark=(identifiers.join(' ').match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
-    const text=norm([title,description,subjects,coverage].join(' '));
-        const year=(date.match(/\d{4}/)||[])[0];
-    const old=/carte postale|postcard|photo ancienne|photographie ancienne|vue ancienne|photo d'archive|19[0-6][0-9]|18[0-9][0-9]/.test(text)||(year&&Number(year)<1970);
-    return {title,description,date,rights,ark,text,old};
-   }).filter(x=>x.ark&&x.old&&x.text.includes(norm(place.name))).slice(0,8);
-   if(photos.length){
-    $('gallery').innerHTML=photos.map(x=>'<figure><a href="https://gallica.bnf.fr/'+esc(x.ark)+'" target="_blank" rel="noopener"><img loading="lazy" src="https://gallica.bnf.fr/'+esc(x.ark)+'/thumbnail" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b><br>'+esc(clean(x.description)||'Document iconographique de Gallica')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>BnF · Gallica · '+esc(clean(x.rights))+'</small></figcaption></figure>').join('');
-    return;
+    const description=read(record,'description')[0]||read(record,'subject').join(' · ');
+    const coverage=read(record,'coverage').join(' · ');
+    const ids=read(record,'identifier').join(' ');
+    const ark=(ids.match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
+    if(!ark||!matchesPlace(title,description,coverage)||!isOld(title,description,date))continue;
+    const link='https://gallica.bnf.fr/'+ark;
+    add(link,{src:link+'/thumbnail',link,title,description,date,credit:creator,license:'Conditions de réutilisation à vérifier sur Gallica',source:'BnF · Gallica'});
    }
-  }catch(e){console.warn('Gallica indisponible',e);}
-  $('gallery').innerHTML='<div class="notice">Aucune image ancienne locale vérifiée n’a pu être intégrée automatiquement pour cette commune pour le moment.</div>';
- } catch(e){console.error('Images commune',e);notice('gallery','Les images anciennes ne sont pas accessibles actuellement.');}
+  }catch(e){console.warn('Recherche Gallica indisponible',e);}
+ }
+ const rows=[...unique.values()].slice(0,12);
+ if(rows.length){
+  gallery.innerHTML=rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'" onerror="this.closest(\\'figure\\').style.display=\\'none\\'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
+  return;
+ }
+ gallery.innerHTML='<div class="notice">Aucune photographie ancienne suffisamment identifiée pour '+esc(place.name)+' n’a été trouvée dans les catalogues consultés pour le moment. La recherche inclut Wikimedia Commons, Openverse et Gallica. Cela ne signifie pas qu’aucune image ancienne n’existe : les fonds des archives départementales et municipales peuvent en conserver.</div>';
 }
-
 async function addUploadedPhotos(){
  try{
   const base=window.ARCHIVE_SUPABASE_URL,key=window.ARCHIVE_SUPABASE_KEY;

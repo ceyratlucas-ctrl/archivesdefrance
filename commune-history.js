@@ -339,10 +339,20 @@ async function addUploadedPhotos(){
   const base=window.ARCHIVE_SUPABASE_URL,key=window.ARCHIVE_SUPABASE_KEY;
   if(!base||!key||!$('gallery'))return;
   const types='("Photo de lieu","Photo de monument","Photo de personne","Photo de famille","Photo de tombe")';
-  const departments=[String(place.deptCode||''),String(place.dept||'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim()].filter(Boolean);
-  const deptFilter='('+[...new Set(departments)].join(',')+')';
-  const url=base+'/rest/v1/actes?select=id,nom,prenom,year,commune,dept,image_url,thumb_url,type&public_visible=eq.true&commune=ilike.'+encodeURIComponent(place.name)+'&dept=in.'+encodeURIComponent(deptFilter)+'&type=in.'+encodeURIComponent(types)+'&order=created_at.desc';
-  const rows=await get(url);
+  const dept=String(place.deptCode||place.dept||'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim();
+  const params=new URLSearchParams({
+   select:'id,nom,prenom,year,commune,dept,image_url,thumb_url,type',
+   public_visible:'eq.true',
+   commune:'ilike.'+place.name,
+   type:'in.'+types,
+   order:'created_at.desc'
+  });
+  if(dept)params.set('dept','eq.'+dept);
+  const response=await fetch(base+'/rest/v1/actes?'+params.toString(),{
+   headers:{apikey:key,Authorization:'Bearer '+key}
+  });
+  const rows=await response.json();
+  if(!response.ok)throw Error(rows?.message||rows?.details||'Erreur HTTP '+response.status);
   const photos=(rows||[]).filter(x=>x.image_url||x.thumb_url);
   if(!photos.length){$('gallery').innerHTML='<div class="notice">Aucune photo n’a encore été ajoutée sur Archives de France pour cette commune.</div>';return;}
   window.__adfGalleryFavorites=window.__adfGalleryFavorites||[];
@@ -353,7 +363,7 @@ async function addUploadedPhotos(){
    return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small><br><button type="button" class="adf-photo-fav" data-adf-photo-fav="'+index+'">♡ Favori</button></figcaption></figure>';
   }).join('');
   $('gallery').insertAdjacentHTML('beforeend',html);
- }catch(e){console.warn('Photos ajoutées par les contributeurs indisponibles',e);}
+ }catch(e){console.warn('Photos ajoutées par les contributeurs indisponibles',e);$('gallery').innerHTML='<div class="notice">Impossible de charger les photographies pour le moment. '+esc(e&&e.message||'Erreur de connexion')+'</div>';}
 }
 
 Promise.allSettled([facts(),history(),names(),images().then(addUploadedPhotos)]);

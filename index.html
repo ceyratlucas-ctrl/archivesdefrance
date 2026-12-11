@@ -282,16 +282,11 @@ async function accountSaveMeta(patch){
   activeSession=refreshed.data.session;
  }
  accountUser=activeSession.user;
- let result=await accountClient.auth.updateUser({data:Object.assign({},activeSession.user.user_metadata||{},patch)});
- if(result.error&&/session missing|auth session/i.test(result.error.message||'')){
-  const refreshed=await accountClient.auth.refreshSession();
-  if(!refreshed.error&&refreshed.data.session){
-   accountUser=refreshed.data.session.user;
-   result=await accountClient.auth.updateUser({data:Object.assign({},accountUser.user_metadata||{},patch)});
-  }
- }
- if(result.error)throw new Error('Impossible d’enregistrer le favori : '+result.error.message+'. Si le problème continue, déconnecte-toi puis reconnecte-toi.');
- accountUser=result.data.user;accountRender(accountUser);return accountUser
+ const metadata=Object.assign({},activeSession.user.user_metadata||{},patch);
+ const response=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+activeSession.access_token,'Content-Type':'application/json'},body:JSON.stringify({data:metadata})});
+ let updated={};try{updated=await response.json()}catch{}
+ if(!response.ok)throw new Error('Impossible d’enregistrer le favori : '+(updated.msg||updated.message||updated.error_description||('HTTP '+response.status)));
+ accountUser=updated;accountRender(accountUser);return accountUser
 }
 window.adfIsFavorite=(type,item)=>accountIsFavorite(type,item);
 window.adfToggleFavorite=async function(type,item){
@@ -655,7 +650,7 @@ function viewerHTML(a,canEdit=false){
 .brand{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 16px 10px}.brand svg{width:46px;height:46px}.brand b{font-weight:normal;font-size:clamp(16px,4.2vw,27px);letter-spacing:.15em;text-transform:uppercase}
 .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#2a1a10d9;border-top:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f;padding:9px 16px}.bar div{display:flex;gap:8px;align-items:center}
 .bar button{font:12px Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#f4ead2;background:none;border:1px solid #7a6149;border-radius:999px;padding:10px 18px;cursor:pointer}.bar button:hover{background:#d9b86c;color:#2a1a10;border-color:#d9b86c}
-.bar #dl{background:linear-gradient(90deg,#d9b86c,#b9803f);color:#2a1a10;border-color:transparent;font-weight:bold}.download-fav-wrap{display:inline-flex;align-items:center;gap:7px}.favorite-heart{position:absolute;z-index:8;top:14px;right:14px;width:48px;height:48px;padding:0;border:1px solid #d9b86c;border-radius:50%;background:#2a1a10d9;color:#f4ead2;font:30px/1 Georgia,serif;letter-spacing:0;text-transform:none;cursor:pointer;box-shadow:0 3px 14px #0007}.favorite-heart:hover,.favorite-heart.is-favorite{background:#d9b86c;color:#8b2f35;border-color:#f4ead2}.favorite-heart.is-favorite{font-weight:bold}.bar .z{padding:8px 14px;font-size:16px;letter-spacing:0}
+.bar #dl{background:linear-gradient(90deg,#d9b86c,#b9803f);color:#2a1a10;border-color:transparent;font-weight:bold}.download-fav-wrap{display:inline-flex;align-items:center;gap:7px}.favorite-heart{position:absolute;z-index:8;top:12px;right:12px;width:34px;height:34px;min-width:34px;padding:0;border:1px solid #d9b86c;border-radius:50%;background:#2a1a10e8;color:#f4ead2;font:21px/32px Georgia,serif;letter-spacing:0;text-align:center;text-transform:none;cursor:pointer;box-shadow:0 1px 5px #0006;display:grid;place-items:center;box-sizing:border-box;appearance:none;-webkit-appearance:none;outline:none}.favorite-heart:hover,.favorite-heart.is-favorite{background:#d9b86c;color:#8b2f35;border-color:#f4ead2}.favorite-heart:focus-visible{outline:2px solid #f4ead2;outline-offset:2px}.favorite-heart.is-favorite{font-weight:bold}.bar .z{padding:8px 14px;font-size:16px;letter-spacing:0}
 .bar>div:last-child{position:relative}
 .image-tools-wrap{position:relative}
 .image-tools-toggle{display:inline-flex;align-items:center;gap:8px;font:11px Arial,sans-serif!important;letter-spacing:1px!important;text-transform:uppercase;color:#f4ead2;background:#3b281b!important;border:1px solid #94734d!important;border-radius:999px!important;padding:10px 15px!important;cursor:pointer}

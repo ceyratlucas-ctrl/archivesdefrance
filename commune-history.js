@@ -318,21 +318,7 @@ async function names(){
 async function images(){
  const gallery=$('gallery');
  if(!gallery)return;
- if(!gallery.dataset.adfFavoritesBound){
-  gallery.dataset.adfFavoritesBound='1';
-  gallery.addEventListener('click',async e=>{
-   const button=e.target.closest('[data-adf-photo-fav]');if(!button)return;
-   const item=window.__adfGalleryFavorites&&window.__adfGalleryFavorites[Number(button.dataset.adfPhotoFav)];
-   if(!item)return;
-   const host=window.opener&&!window.opener.closed?window.opener:null;
-   if(!host||!host.adfToggleFavorite){alert('Ouvre cette fiche depuis Archives de France et connecte-toi pour ajouter des favoris.');return}
-   button.disabled=true;
-   try{const on=await host.adfToggleFavorite('photo',item);button.textContent=on?'♥ En favori':'♡ Favori'}
-   catch(err){alert(err.message||'Impossible d’enregistrer le favori.')}
-   finally{button.disabled=false}
-  });
- }
- gallery.innerHTML='<div class="notice">Chargement des photographies ajoutées sur Archives de France pour '+esc(place.name)+'…</div>';
+ gallery.innerHTML='';
 }
 async function addUploadedPhotos(){
  try{
@@ -340,12 +326,9 @@ async function addUploadedPhotos(){
   if(!host||typeof host.adfGetCommunePhotos!=='function')throw Error('Ouvre cette histoire depuis le site Archives de France pour charger les photos.');
   const photos=await host.adfGetCommunePhotos(place.name,place.deptCode,place.dept);
   if(!photos.length){$('gallery').innerHTML='<div class="notice">Aucune photo n’a encore été ajoutée sur Archives de France pour cette commune.</div>';return;}
-  window.__adfGalleryFavorites=window.__adfGalleryFavorites||[];
   const html=photos.map(x=>{
    const src=x.thumb_url||x.image_url,title=x.nom||'Photographie ancienne',caption=x.prenom||x.description||'',year=x.year?String(x.year):'';
-   const index=window.__adfGalleryFavorites.length;
-   window.__adfGalleryFavorites.push({key:'uploaded-'+x.id,src,link:x.image_url||src,title,description:caption,commune:place.name,year,source:'Archives de France'});
-   return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small><br><button type="button" class="adf-photo-fav" data-adf-photo-fav="'+index+'">♡ Favori</button></figcaption></figure>';
+   return '<figure><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France</small></figcaption></figure>';
   }).join('');
   $('gallery').insertAdjacentHTML('beforeend',html);
  }catch(e){console.warn('Photos ajoutées par les contributeurs indisponibles',e);$('gallery').innerHTML='<div class="notice">Impossible de charger les photographies pour le moment. '+esc(e&&e.message||'Erreur de connexion')+'</div>';}

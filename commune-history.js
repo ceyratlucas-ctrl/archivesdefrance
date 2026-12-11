@@ -338,7 +338,7 @@ async function addUploadedPhotos(){
  try{
   const base=window.ARCHIVE_SUPABASE_URL,key=window.ARCHIVE_SUPABASE_KEY;
   if(!base||!key||!$('gallery'))return;
-  const types='("Photo de monument","Photo de personne","Photo de famille","Photo de tombe")';
+  const types='("Photo de lieu","Photo de monument","Photo de personne","Photo de famille","Photo de tombe")';
   const departments=[String(place.deptCode||''),String(place.dept||'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim()].filter(Boolean);
   const deptFilter='('+[...new Set(departments)].join(',')+')';
   const url=base+'/rest/v1/actes?select=id,nom,prenom,year,commune,dept,image_url,thumb_url,type&public_visible=eq.true&commune=eq.'+encodeURIComponent(place.name)+'&dept=in.'+encodeURIComponent(deptFilter)+'&type=in.'+encodeURIComponent(types)+'&order=created_at.desc';

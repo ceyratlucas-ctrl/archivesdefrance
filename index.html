@@ -765,7 +765,7 @@ $('u-list').onclick=async e=>{const b=e.target.closest('[data-u]');if(b&&session
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
 
 const ad=combo($('a-dept'),'Région / département',i=>linkActCountryDept(i)),ac=combo($('a-com'),'Commune / ville');ad.set(DEPTS);ac.disable(true);
-const pCommuneCombo=combo($('p-commune'),'Tapez ou choisissez une commune',null,true);pCommuneCombo.disable(true);
+const pCommuneCombo=combo($('p-commune'),'Tapez ou choisissez une commune',null,true);pCommuneCombo.disable(false);
 const pDeptCombo=combo($('p-dept'),'Tapez ou choisissez un département',i=>{if(i){pCommuneCombo.set(communes(i.value));pCommuneCombo.disable(false)}else{pCommuneCombo.set([]);pCommuneCombo.disable(!pDeptCombo.value.trim())}},true);pDeptCombo.set(DEPTS);
 const ap=combo($('a-pays-acte'),'Rechercher un pays',i=>chooseActCountry(i));let actCountry='FR';
 const ACT_COUNTRIES=[

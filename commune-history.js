@@ -318,8 +318,7 @@ async function names(){
 async function images(){
  const gallery=$('gallery');
  if(!gallery)return;
- gallery.innerHTML='<div class="notice">Recherche de cartes postales, photographies anciennes et documents iconographiques pour '+esc(place.name)+'…</div>';
- const geneanetPanel='';
+ gallery.innerHTML='<div class="notice">Recherche de photographies et cartes anciennes pour '+esc(place.name)+'…</div>';
  const unique=new Map();
  const isOld=(title,description,date)=>{
   const t=norm([title,description].join(' '));
@@ -328,20 +327,22 @@ async function images(){
  };
  const matchesPlace=(title,description,coverage)=>{
   const t=norm([title,description,coverage].join(' '));
-  const town=norm(place.name),dept=norm(place.dept||'');
-  return !!town&&t.includes(town)&&( !dept || t.includes(dept) || t.includes(town));
+  const town=norm(place.name);
+  return !!town&&t.includes(town);
  };
- const add=(key,item)=>{if(!unique.has(key))unique.set(key,item)};
+ const add=(key,item)=>{if(key&&!unique.has(key))unique.set(key,item)};
+ const terms=[
+  '"'+place.name+'" "'+(place.dept||'')+'" carte postale',
+  '"'+place.name+'" carte postale ancienne',
+  '"'+place.name+'" photographie ancienne',
+  '"'+place.name+'" postcard France',
+  '"'+place.name+'" vue ancienne',
+  '"'+place.name+'" France'
+ ];
  try{
-  const terms=[
-   '"'+place.name+'" "'+place.dept+'" carte postale',
-   '"'+place.name+'" carte postale ancienne',
-   '"'+place.name+'" photographie ancienne',
-   '"'+place.name+'" postcard France'
-  ];
   const commons=await Promise.all(terms.map(q=>get(
    'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+
-   '&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=700&format=json&origin=*'
+   '&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*'
   ).catch(()=>({query:{pages:{}}}))));
   for(const p of commons.flatMap(x=>Object.values(x.query?.pages||{}))){
    const info=p.imageinfo?.[0];if(!info)continue;
@@ -352,55 +353,55 @@ async function images(){
    const credit=clean(meta.Artist?.value||meta.Credit?.value||'');
    const license=clean(meta.LicenseShortName?.value||meta.License?.value||'');
    const coverage=clean(meta.ObjectName?.value||'');
-   if(!matchesPlace(title,description,coverage)||!isOld(title,description,date))continue;
+   if(!matchesPlace(title,description,coverage))continue;
    const key=info.descriptionurl||info.url;
-   add(key,{src:info.thumburl||info.url,link:info.descriptionurl||info.url,title,description,date,credit,license,source:'Wikimedia Commons'});
+   add(key,{src:info.thumburl||info.url,link:info.descriptionurl||info.url,title,description,date,credit,license,source:'Wikimedia Commons',old:isOld(title,description,date)});
   }
  }catch(e){console.warn('Recherche Wikimedia Commons indisponible',e);}
- if(!unique.size){
+ if(unique.size<12){
   try{
-   const q=place.name+' '+(place.dept||'')+' carte postale ancienne';
+   const q=place.name+' '+(place.dept||'')+' carte postale photographie ancienne';
    const ov=await get('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=50');
    for(const x of ov.results||[]){
-    const title=clean(x.title||'Photographie ancienne'),description=clean(x.description||'');
+    const title=clean(x.title||'Photographie'),description=clean(x.description||'');
     const tags=(x.tags||[]).map(t=>t.name).join(' ');
     const date=clean(x.created_on||x.updated_on||'');
-    if(!matchesPlace(title,description,tags)||!isOld(title,description+' '+tags,date))continue;
+    if(!matchesPlace(title,description,tags))continue;
     const link=x.foreign_landing_url||x.url;
-    add(link,{src:x.thumbnail||x.url,link,title,description,date,credit:clean(x.creator||''),license:clean(x.license||''),source:'Openverse'});
+    add(link,{src:x.thumbnail||x.url,link,title,description,date,credit:clean(x.creator||''),license:clean(x.license||''),source:'Openverse',old:isOld(title,description+' '+tags,date)});
    }
   }catch(e){console.warn('Recherche Openverse indisponible',e);}
  }
- if(!unique.size){
+ if(unique.size<12){
   try{
-   const cql='gallica all "'+place.name+'" and dc.type any "image"';
-   const url='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=50&startRecord=1&query='+encodeURIComponent(cql);
-   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000);
+   const cql='gallica all "'+place.name+'"';
+   const url='https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&maximumRecords=100&startRecord=1&query='+encodeURIComponent(cql);
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
    let body='';try{const response=await fetch(url,{signal:ctl.signal});if(!response.ok)throw Error('Gallica HTTP '+response.status);body=await response.text();}finally{clearTimeout(timer);}
    const xml=new DOMParser().parseFromString(body,'application/xml');
    const records=Array.from(xml.getElementsByTagNameNS('http://www.loc.gov/zing/srw/','record'));
    const dc='http://purl.org/dc/elements/1.1/';
    const read=(record,tag)=>Array.from(record.getElementsByTagNameNS(dc,tag)).map(n=>n.textContent||'').filter(Boolean);
    for(const record of records){
-    const title=read(record,'title')[0]||'Document iconographique ancien';
+    const title=read(record,'title')[0]||'Document iconographique';
     const creator=read(record,'creator')[0]||'';
     const date=read(record,'date')[0]||'';
     const description=read(record,'description')[0]||read(record,'subject').join(' · ');
     const coverage=read(record,'coverage').join(' · ');
     const ids=read(record,'identifier').join(' ');
     const ark=(ids.match(/ark:\/12148\/[a-zA-Z0-9]+/)||[])[0];
-    if(!ark||!matchesPlace(title,description,coverage)||!isOld(title,description,date))continue;
+    if(!ark||!matchesPlace(title,description,coverage))continue;
     const link='https://gallica.bnf.fr/'+ark;
-    add(link,{src:link+'/thumbnail',link,title,description,date,credit:creator,license:'Conditions de réutilisation à vérifier sur Gallica',source:'BnF · Gallica'});
+    add(link,{src:link+'/thumbnail',link,title,description,date,credit:creator,license:'Conditions de réutilisation à vérifier sur Gallica',source:'BnF · Gallica',old:isOld(title,description,date)});
    }
   }catch(e){console.warn('Recherche Gallica indisponible',e);}
  }
- const rows=[...unique.values()].slice(0,12);
+ const rows=[...unique.values()].sort((a,b)=>Number(b.old)-Number(a.old)).slice(0,30);
  if(rows.length){
-  gallery.innerHTML=geneanetPanel+rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
+  gallery.innerHTML=rows.map(x=>'<figure><a href="'+esc(x.link)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.title)+'"></a><figcaption><b>'+esc(x.title)+'</b>'+(x.description?'<br>'+esc(x.description):'')+(x.date?'<br><span class="small">'+esc(x.date)+'</span>':'')+'<br><small>'+esc(x.source)+(x.credit?' · '+esc(x.credit):'')+(x.license?' · Licence : '+esc(x.license):'')+'</small></figcaption></figure>').join('');
   return;
  }
- gallery.innerHTML=geneanetPanel+'<div class="notice">Aucune photographie ancienne suffisamment identifiée n’a été trouvée automatiquement dans Wikimedia Commons, Openverse et Gallica. Consulte aussi Geneanet ci-dessus : ses cartes postales sont consultables gratuitement, mais les droits de republication de chaque image doivent être vérifiés avant de l’intégrer directement au site.</div>';
+ gallery.innerHTML='<div class="notice">Aucune image correspondant clairement à '+esc(place.name)+' n’a été trouvée dans les catalogues publics consultés. Les photos ajoutées par les contributeurs du site apparaîtront ici automatiquement.</div>';
 }
 async function addUploadedPhotos(){
  try{

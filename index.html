@@ -95,7 +95,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 
 <section id="p-photo" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Rechercher une photo</h2><p class="sub">Choisissez le type de photographie à retrouver.</p>
 <div class="choices"><button type="button" class="choice" data-photo-kind="person"><i>01</i><b>Photos de personnes</b><span>Nom, prénom, dates et lieu</span></button><button type="button" class="choice" data-photo-kind="place"><i>02</i><b>Photos de lieux</b><span>Région, département et commune</span></button></div>
-<form id="f-photo-person" class="hidden" autocomplete="off"><h3>Photos de personnes</h3><div class="grid"><div><label>Nom</label><input id="ph-nom"></div><div><label>Prénom</label><input id="ph-prenom"></div><div><label>Date de naissance</label><input id="ph-naiss" placeholder="Date ou année"></div><div><label>Date de décès</label><input id="ph-deces" placeholder="Date ou année"></div><div class="full"><label>Lieu</label><input id="ph-lieu" placeholder="Commune, département ou région"></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
+<form id="f-photo-person" class="hidden" autocomplete="off"><h3>Photos de personnes</h3><div class="grid"><div><label>Nom</label><input id="ph-nom"></div><div><label>Prénom</label><input id="ph-prenom"></div><div><label>Lieu de naissance</label><div class="cb" id="ph-lieu-naiss"></div></div><div><label>Date de naissance</label><input id="ph-naiss" placeholder="Date ou année"></div><div><label>Lieu de décès</label><div class="cb" id="ph-lieu-deces"></div></div><div><label>Date de décès</label><input id="ph-deces" placeholder="Date ou année"></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
 <form id="f-photo-place" class="hidden" autocomplete="off"><h3>Photos de lieux</h3><div class="grid"><div><label>Région</label><div class="cb" id="pl-region"></div></div><div><label>Département</label><div class="cb" id="pl-dept"></div></div><div><label>Commune</label><div class="cb" id="pl-commune"></div></div></div><div class="act"><button class="btn">Rechercher</button><button class="btn sec" type="button" data-photo-back>Retour</button></div></form>
 <div class="res" id="r-photo"></div></div></section>
 
@@ -815,9 +815,16 @@ const photoPlaceDeptCombo=combo($('pl-dept'),'Tapez ou choisissez un départemen
 });
 photoPlaceRegionCombo.set(HISTORY_REGIONS.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
 photoPlaceDeptCombo.disable(true);photoPlaceCommuneCombo.disable(true);
+const photoBirthPlaceCombo=combo($('ph-lieu-naiss'),'Tapez ou choisissez un lieu',null,true);
+const photoDeathPlaceCombo=combo($('ph-lieu-deces'),'Tapez ou choisissez un lieu',null,true);
+function photoPersonPlaceValues(a,kind){
+ if(kind==='birth')return [a.lieu_naissance,a.lieuNaissance,a.lieu,a.lieu_dept,a.commune,a.deptName||a.dept,a.region];
+ return [a.lieu_deces,a.lieuDeces,a.ep_lieu,a.ep_lieu_dept,a.lieu_deces_dept,a.deces_commune];
+}
 $('f-photo-person').onsubmit=async e=>{
- e.preventDefault();const q={nom:$('ph-nom').value.trim(),prenom:$('ph-prenom').value.trim(),naiss:$('ph-naiss').value.trim(),deces:$('ph-deces').value.trim(),lieu:$('ph-lieu').value.trim()};
- const photos=(await all('actes')).filter(a=>photoTypesPerson.includes(norm(a.type))&&( !q.nom||adfNameMatch(a.nom,q.nom))&&(!q.prenom||adfNameMatch(a.prenom,q.prenom))&&(!q.naiss||norm(a.naiss).includes(norm(q.naiss))||String(a.naiss||'').includes(q.naiss))&&(!q.deces||norm(a.deces).includes(norm(q.deces))||String(a.deces||'').includes(q.deces))&&(!q.lieu||[a.lieu,a.lieu_dept,a.ep_lieu,a.ep_lieu_dept,a.commune,a.deptName,a.dept,a.region].some(v=>norm(v).includes(norm(q.lieu)))));
+ e.preventDefault();
+ const q={nom:$('ph-nom').value.trim(),prenom:$('ph-prenom').value.trim(),naiss:$('ph-naiss').value.trim(),deces:$('ph-deces').value.trim(),lieuNaiss:photoBirthPlaceCombo.value,lieuDeces:photoDeathPlaceCombo.value};
+ const photos=(await all('actes')).filter(a=>photoTypesPerson.includes(norm(a.type))&&(!q.nom||adfNameMatch(a.nom,q.nom))&&(!q.prenom||adfNameMatch(a.prenom,q.prenom))&&(!q.naiss||norm(a.naiss).includes(norm(q.naiss))||String(a.naiss||'').includes(q.naiss))&&(!q.deces||norm(a.deces).includes(norm(q.deces))||String(a.deces||'').includes(q.deces))&&(!q.lieuNaiss||photoPersonPlaceValues(a,'birth').some(v=>norm(v).includes(norm(q.lieuNaiss))))&&(!q.lieuDeces||photoPersonPlaceValues(a,'death').some(v=>norm(v).includes(norm(q.lieuDeces)))));
  renderPhotoResults(photos);
 };
 $('f-photo-place').onsubmit=async e=>{

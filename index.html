@@ -817,6 +817,11 @@ photoPlaceRegionCombo.set(HISTORY_REGIONS.map(x=>({value:x.code,label:x.nom,nom:
 photoPlaceDeptCombo.disable(true);photoPlaceCommuneCombo.disable(true);
 const photoBirthPlaceCombo=combo($('ph-lieu-naiss'),'Tapez ou choisissez un lieu',null,true);
 const photoDeathPlaceCombo=combo($('ph-lieu-deces'),'Tapez ou choisissez un lieu',null,true);
+all('actes').then(rows=>{
+ const values=[...HISTORY_REGIONS.map(x=>x.nom),...DEPTS.map(x=>x[1]+' ('+x[0]+')'),...rows.flatMap(a=>[a.lieu_naissance,a.lieuNaissance,a.lieu_deces,a.lieuDeces,a.lieu,a.lieu_dept,a.ep_lieu,a.ep_lieu_dept,a.commune,a.deptName,a.dept,a.region])].filter(v=>String(v||'').trim());
+ const options=[...new Map(values.map(v=>[norm(v),{value:String(v).trim(),label:String(v).trim()}])).values()].sort((a,b)=>a.label.localeCompare(b.label,'fr'));
+ photoBirthPlaceCombo.set(options);photoDeathPlaceCombo.set(options);
+}).catch(()=>{});
 function photoPersonPlaceValues(a,kind){
  if(kind==='birth')return [a.lieu_naissance,a.lieuNaissance,a.lieu,a.lieu_dept,a.commune,a.deptName||a.dept,a.region];
  return [a.lieu_deces,a.lieuDeces,a.ep_lieu,a.ep_lieu_dept,a.lieu_deces_dept,a.deces_commune];

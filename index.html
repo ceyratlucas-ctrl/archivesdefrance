@@ -959,20 +959,6 @@ if($('f-photo')) $('f-photo').onsubmit=async e=>{
  try{
   const im=await loadImg(file);
   const deptKey=(deptRaw.match(/(2A|2B|[0-9]{2,3})/i)||[])[1],known=DEPTS.find(d=>String(d[0])===String(deptKey||deptRaw).toUpperCase()||norm(d[1])===norm(deptRaw));const dept=known?String(known[0]):deptRaw,deptName=known?known[1]:deptRaw,yr=$('p-year').value.trim(),caption=$('p-caption').value.trim(),type='Photo de monument';
-  // Recherche des photos déjà publiées dans la même commune avant l'envoi.
-  const clean=v=>norm(String(v||'').trim());
-  const existing=(await all('actes')).filter(a=>String(a.type||'').startsWith('Photo de ')&&clean(a.commune)===clean(commune)&&(clean(a.dept)===clean(dept)||clean(a.dept)===clean(deptName)||clean(a.deptName)===clean(deptName)));
-  const possible=existing.filter(a=>{
-   const sameTitle=!!clean(title)&&clean(a.nom)===clean(title);
-   const sameCaption=!!clean(caption)&&clean(a.prenom)===clean(caption);
-   const sameYear=!!yr&&String(a.year||'')===String(yr);
-   return (sameTitle&&(!yr||!a.year||sameYear))||(sameCaption&&sameYear);
-  });
-  if(possible.length){
-   const details=possible.slice(0,5).map(a=>'• '+(a.nom||'Photo sans titre')+(a.year?' ('+a.year+')':'')+' — '+(a.commune||commune)).join('\n');
-   const proceed=confirm('Doublon possible : une ou plusieurs photos similaires sont déjà enregistrées dans cette commune.\n\n'+details+'\n\nVeux-tu quand même ajouter cette photo ?');
-   if(!proceed){status.textContent='Ajout annulé : une photo similaire existe déjà.';return}
-  }
   await cloudInsert({pays_acte:'FR',pays_acte_nom:'France',region,dept,deptName,commune,type,cat:catOf(type),year:yr?Number(yr):null,nom:title,prenom:caption,sexe:'I',par:session.login,image:im.image,thumb:im.thumb});
   status.textContent='Photo ajoutée. Elle apparaîtra dans la galerie de '+commune+'.';$('f-photo').reset();$('p-image-info').textContent='L’image originale sera conservée.';await adminList();await cnt();
  }catch(err){status.textContent='Échec : '+(err&&err.message||err)}finally{btn.disabled=false}

@@ -125,6 +125,24 @@ async function history(){
   }
   if(!code) throw Error('Code INSEE introuvable');
   place.insee=code;
+  // Présentation rédigée de la commune : résumé encyclopédique propre à la localité.
+  let communeIntro='';
+  try{
+   const search=await get('https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(place.name+' '+place.dept+' commune')+'&format=json&origin=*');
+   const results=search.query?.search||[];
+   const exact=results.find(x=>norm(x.title)===norm(place.name));
+   const relevant=exact||results.find(x=>norm(x.title).startsWith(norm(place.name))&&/commune|ville|village|histoire|France/i.test(x.snippet||''))||results[0];
+   if(relevant){
+    const summary=await get('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(relevant.title.replace(/ /g,'_')));
+    const extract=summary?.extract||'';
+    if(extract&&norm(extract).length>80){
+     const title=summary.title||relevant.title;
+     const image=summary.thumbnail?.source||'';
+     const source=summary.content_urls?.desktop?.page||'https://fr.wikipedia.org/wiki/'+encodeURIComponent(relevant.title.replace(/ /g,'_'));
+     communeIntro='<article class="history-card"><div class="date">Portrait historique et géographique · '+esc(place.dept)+'</div><h3>'+esc(title)+' : comprendre la commune</h3>'+(image?'<img src="'+esc(image)+'" alt="Illustration de '+esc(title)+'" style="float:right;max-width:180px;max-height:150px;object-fit:cover;margin:0 0 12px 16px;border-radius:8px">':'')+'<p>'+esc(extract)+'</p><p class="source"><a href="'+esc(source)+'" target="_blank" rel="noopener">Source et informations complémentaires</a></p><div style="clear:both"></div></article>';
+    }
+   }
+  }catch(e){console.warn('Présentation encyclopédique de la commune indisponible',e);}
   const root='https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/';
   const query='?where='+encodeURIComponent('code_insee="'+code+'"')+'&limit=100';
   const dataset=async id=>{try{const d=await get(root+id+'/records'+query);return d.results||[];}catch(e){console.warn('Source patrimoniale indisponible',id,e);return [];}};
@@ -135,7 +153,7 @@ async function history(){
   ]);
   const pick=(o,keys)=>{for(const k of keys){const v=o[k];if(v!==undefined&&v!==null&&String(v).trim())return Array.isArray(v)?v.join(', '):String(v);}return '';};
   const any=(o,re)=>{for(const [k,v] of Object.entries(o||{})){if(v!==null&&v!==undefined&&String(v).trim()&&re.test(k))return String(Array.isArray(v)?v.join(', '):v);}return '';};
-  let html='';
+  let html=communeIntro;
   const summary=[];
   if(monuments.length){
    const examples=monuments.slice(0,3).map(x=>pick(x,['titre_editorial_de_la_notice','denomination_de_l_edifice'])).filter(Boolean);

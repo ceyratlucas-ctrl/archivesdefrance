@@ -237,6 +237,8 @@ Deno.serve(async (req) => {
         year: Number(acte.year),
         nom: acte.nom,
         prenom: acte.prenom || "",
+        pere: acte.pere || "",
+        mere: acte.mere || "",
         sexe: acte.sexe || "I",
         ep_sexe: acte.ep_sexe || null,
         lieu: acte.lieu || "",

@@ -1074,8 +1074,8 @@ document.addEventListener('visibilitychange',save);addEventListener('pagehide',s
 (function restore(){let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch{}if(!s)return;restoring=true;
  try{Object.entries(s.f||{}).forEach(([i,v])=>{const e=$(i);if(e)e.value=v});if(s.other&&s.other.length){$('o-rows').innerHTML='';s.other.forEach(([k,v])=>{addOtherRow(k);$('o-rows').lastElementChild.querySelector('.o-value').value=v})}
   if(s.gd){gd.select(s.gd);gc.select(s.gc)}if(s.ad){ad.select(s.ad);ac.select(s.ac)}
-  try{typeUI()}catch{}if(s.page&&s.page!=='home')show(s.page);
-  if(s.res&&!(s.res==='geo'&&!s.gd)&&!(s.res==='other'&&!s.ov))setTimeout(()=>{restoring=false;try{$('f-'+s.res).requestSubmit()}catch{}},60)}catch{}
+  try{typeUI()}catch{}/* La page de navigation et les résultats ne sont pas restaurés : un rechargement de l'accueil repart toujours de l'accueil. */
+  }catch{}
  setTimeout(()=>{restoring=false},400)})();
 
 /* Carte interactive : couleurs calculées depuis les actes publics indexés */

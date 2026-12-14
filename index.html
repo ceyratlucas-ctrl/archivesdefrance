@@ -179,20 +179,26 @@ const SUPABASE_KEY='sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN';
 const accountClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const RAPID_URL=SUPABASE_URL+'/functions/v1/rapid-responder';
 async function localAll(s){await ready;if(!db)return[...mem[s]];return new Promise((ok,ko)=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+let cloudActesCache=null,cloudActesPending=null;
 async function cloudActes(){
- const base=SUPABASE_URL+'/rest/v1/actes?select=*&public_visible=eq.true&order=id.desc';
- const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
- const rows=[];let start=0,batch=1000;
- while(true){
-  const r=await fetch(base,{headers:{...headers,Range:start+'-'+(start+batch-1),'Range-Unit':'items'}});
-  if(!r.ok)throw new Error('Lecture Supabase HTTP '+r.status);
-  const page=await r.json();rows.push(...page);
-  if(page.length<batch)break;
-  start+=batch;
- }
- const mapped=rows.map(a=>({...a,image:a.image_url||null,thumb:a.thumb_url||null}));
- IDX=mapped;
- return mapped;
+ if(cloudActesCache)return cloudActesCache;
+ if(cloudActesPending)return cloudActesPending;
+ cloudActesPending=(async()=>{
+  const base=SUPABASE_URL+'/rest/v1/actes?select=*&public_visible=eq.true&order=id.desc';
+  const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
+  const rows=[];let start=0,batch=1000;
+  while(true){
+   const r=await fetch(base,{headers:{...headers,Range:start+'-'+(start+batch-1),'Range-Unit':'items'}});
+   if(!r.ok)throw new Error('Lecture Supabase HTTP '+r.status);
+   const page=await r.json();rows.push(...page);
+   if(page.length<batch)break;
+   start+=batch;
+  }
+  const mapped=rows.map(a=>({...a,image:a.image_url||null,thumb:a.thumb_url||null}));
+  IDX=mapped;cloudActesCache=mapped;
+  return mapped;
+ })();
+ try{return await cloudActesPending}finally{cloudActesPending=null}
 }
 window.adfGetCommunePhotos=async function(commune,deptCode,deptName){
  const rows=await cloudActes();
@@ -215,13 +221,13 @@ async function cloudInsert(o){
  const r=await fetch(RAPID_URL,{method:'POST',headers,body:JSON.stringify({acte,image:o.image||null,thumb:o.thumb||null})});
  let data={};try{data=await r.json()}catch{}
  if(!r.ok||!data.success)throw new Error(data.error||('Publication impossible (HTTP '+r.status+').'));
- return data.acte;
+ cloudActesCache=null;return data.acte;
 }
 async function cloudUpdate(id,acte,image=null,thumb=null){
  if(!session)throw new Error('Connecte-toi avec un compte autorisé pour modifier une archive.');
  const headers={'Content-Type':'application/json'};if(session.role==='owner')headers['x-admin-password']=adminSecret;else{if(!contributorPassword)throw new Error('Reconnecte-toi pour modifier avec ce compte.');headers['x-contributor-login']=session.login;headers['x-contributor-password']=contributorPassword;}
  const payload={action:'update',id,acte};if(image)payload.image=image;if(thumb)payload.thumb=thumb;const r=await fetch(RAPID_URL,{method:'POST',headers,body:JSON.stringify(payload)});let data={};try{data=await r.json()}catch{}
- if(!r.ok||!data.success)throw new Error(data.error||('Modification impossible (HTTP '+r.status+').'));return data.acte;
+ if(!r.ok||!data.success)throw new Error(data.error||('Modification impossible (HTTP '+r.status+').'));cloudActesCache=null;return data.acte;
 }
 async function cloudDelete(id){
  if(!session)throw new Error('Connecte-toi avec un compte autorisé pour supprimer une archive.');
@@ -229,7 +235,7 @@ async function cloudDelete(id){
  const r=await fetch(RAPID_URL,{method:'POST',headers,body:JSON.stringify({action:'delete',id})});
  let data={};try{data=await r.json()}catch{}
  if(!r.ok||!data.success)throw new Error(data.error||('Suppression impossible (HTTP '+r.status+').'));
- return data;
+ cloudActesCache=null;return data;
 }
 async function userCloud(action,data={},owner=false){
  const headers={'Content-Type':'application/json'};
@@ -281,7 +287,7 @@ if(contactForm) contactForm.addEventListener('submit',async e=>{
 
 /* Navigation */
 const pages=['home','geo','id','photo','other','history','contact','map','account','admin','del'];let session=null,adminSecret='',contributorPassword='';
-const cnt=async()=>{try{$('st-a').textContent=(await all('actes')).length;$('st-a').removeAttribute('title')}catch(e){$('st-a').textContent='!';$('st-a').title='Erreur de chargement des actes : '+(e&&e.message||e);}};
+const cnt=async()=>{try{const r=await fetch(SUPABASE_URL+'/rest/v1/actes?select=id&public_visible=eq.true',{method:'HEAD',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,Prefer:'count=exact'}});if(!r.ok)throw new Error('Lecture Supabase HTTP '+r.status);const range=r.headers.get('content-range')||'';const total=range.split('/').pop();if(!/^\\d+$/.test(total))throw new Error('Comptage indisponible');$('st-a').textContent=Number(total).toLocaleString('fr-FR');$('st-a').removeAttribute('title')}catch(e){$('st-a').textContent='!';$('st-a').title='Erreur de chargement des actes : '+(e&&e.message||e);}};
 let curPage='home',lastRes=null,restoring=false;
 const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();show(b.dataset.go)}});

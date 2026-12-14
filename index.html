@@ -1071,18 +1071,9 @@ $('d-res').onclick=async e=>{
  catch(err){alert('Suppression impossible : '+(err.message||err));b.disabled=false}
 };
 
-/* Mémorisation du travail en cours : champs, listes, page et dernière recherche (jamais le mot de passe) */
-const SK='adf-state',IDS=['g-year','g-type','g-nom','g-pre','g-sexe','g-cat','i-nom','i-pre','i-type','i-year','a-log','a-year','a-nom','a-pre','a-sexe','a-lieu','a-dnaiss','a-ddeces','a-photo-date-naiss','a-photo-date-deces','a-epnom','a-epprenom','a-epnaiss','a-dmar','a-type','u-log'];
-function save(){if(restoring)return;try{const f={};IDS.forEach(i=>{const e=$(i);if(e)f[i]=e.value});const other=[...$('o-rows').querySelectorAll('.o-row')].map(r=>[r.querySelector('.o-key').value,r.querySelector('.o-value').value]);localStorage.setItem(SK,JSON.stringify({page:curPage,f,gd:gd.value,gc:gc.value,ad:ad.value,ac:ac.value,other,res:lastRes}))}catch{}}
-['input','change','click','keyup'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(save,80),true));
-document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
-(function restore(){let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch{}if(!s)return;restoring=true;
- try{Object.entries(s.f||{}).forEach(([i,v])=>{const e=$(i);if(e)e.value=v});if(s.other&&s.other.length){$('o-rows').innerHTML='';s.other.forEach(([k,v])=>{addOtherRow(k);$('o-rows').lastElementChild.querySelector('.o-value').value=v})}
-  if(s.gd){gd.select(s.gd);gc.select(s.gc)}if(s.ad){ad.select(s.ad);ac.select(s.ac)}
-  try{typeUI()}catch{}/* La page de navigation et les résultats ne sont pas restaurés : un rechargement de l'accueil repart toujours de l'accueil. */
-  }catch{}
- setTimeout(()=>{restoring=false},400)})();
-
+/* Les formulaires et recherches ne sont plus restaurés après actualisation. */
+try{localStorage.removeItem('adf-state')}catch{}
+ 
 /* Carte interactive : couleurs calculées depuis les actes publics indexés */
 let adfMap=null,adfMapReady=false,adfMapActs=[],adfMapCountsLoaded=false,adfMapPrewarmPromise=null,adfMapLayers={},adfMapDeptFeatures=null,adfMapRegions=null,adfMapWorld=null,adfMapSelectedDept=null,adfMapDeptRegionMap=null,adfMapSelectedCountry="FRA",adfMapCountryRegions=null,adfMapSelectedCommune=null,adfMapCommuneCache={},adfMapCommunePromises={},adfMapDrawToken=0,adfMapInitPromise=null;
 const adfMapColors=['#edf1f3','#d8e8f4','#b7d7e9','#91c3df','#398bbd','#15527f','#092f50'];

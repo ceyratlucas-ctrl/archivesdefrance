@@ -137,9 +137,9 @@ async function history(){
     const extract=summary?.extract||'';
     if(extract&&norm(extract).length>80){
      const title=summary.title||relevant.title;
-     const image=summary.thumbnail?.source||'';
+     
      const source=summary.content_urls?.desktop?.page||'https://fr.wikipedia.org/wiki/'+encodeURIComponent(relevant.title.replace(/ /g,'_'));
-     communeIntro='<article class="history-card"><div class="date">Portrait historique et géographique · '+esc(place.dept)+'</div><h3>'+esc(title)+' : comprendre la commune</h3>'+(image?'<img src="'+esc(image)+'" alt="Illustration de '+esc(title)+'" style="float:right;max-width:180px;max-height:150px;object-fit:cover;margin:0 0 12px 16px;border-radius:8px">':'')+'<p>'+esc(extract)+'</p><p class="source"><a href="'+esc(source)+'" target="_blank" rel="noopener">Source et informations complémentaires</a></p><div style="clear:both"></div></article>';
+     communeIntro='<article class="history-card"><div class="date">Portrait historique et géographique · '+esc(place.dept)+'</div><h3>'+esc(title)+' : comprendre la commune</h3>'+'<p>'+esc(extract)+'</p><p class="source"><a href="'+esc(source)+'" target="_blank" rel="noopener">Source et informations complémentaires</a></p><div style="clear:both"></div></article>';
     }
    }
   }catch(e){console.warn('Présentation encyclopédique de la commune indisponible',e);}

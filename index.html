@@ -1212,7 +1212,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 (()=>{
  const form=$('family-search-form');if(!form)return;
  const progress=$('family-progress'),bar=$('family-progress-bar'),count=$('family-progress-count'),percent=$('family-progress-percent'),result=$('family-result'),submit=$('family-search-submit');
- const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const keyOf=(first,last)=>clean(first)+'|'+clean(last);
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const actYear=a=>{const m=String(a.naiss||'').match(/(?:^|\D)(\d{4})(?:\D|$)/)||String(a.year||'').match(/(\d{4})/);return m?Number(m[1]):null};
@@ -1221,7 +1221,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  function createGraphBuilder(){
   const nodes=new Map();
   const ensure=(first,last)=>{
-   first=String(first||'').replace(/\s+/g,' ').trim();last=String(last||'').replace(/\\s+/g,' ').trim();
+   first=String(first||'').replace(/\s+/g,' ').trim();last=String(last||'').replace(/\s+/g,' ').trim();
    if(!first||!last)return null;
    const key=keyOf(first,last);if(!clean(first)||!clean(last))return null;
    if(!nodes.has(key))nodes.set(key,{key,first,last,parents:new Set(),acts:[],mentions:[]});

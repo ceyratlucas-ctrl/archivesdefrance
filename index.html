@@ -778,7 +778,7 @@ function viewerHTML(a,canEdit=false,returnToHistory=false){
 function anchorSave(b,fn){const u=URL.createObjectURL(b),el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();setTimeout(()=>{el.remove();URL.revokeObjectURL(u)},4000)}
 async function saveFile(data,fn){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});return}}catch(e){if(e&&e.code==='declined')return}anchorSave(data instanceof Blob?data:new Blob([data]),fn)}
 addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='adf-dl'||!(m.blob instanceof Blob))return;try{e.source.postMessage({t:'adf-ack'},'*')}catch{}saveFile(m.blob,String(m.fn||'acte.png'))});
-addEventListener('message',async e=>{const m=e.data;if(!m||m.t!=='adf-save-edit'||!m.id||!m.fields)return;const reply=(ok,error)=>{try{e.source?.postMessage({t:'adf-save-edit-result',id:m.id,ok,error:error||''},e.origin||'*')}catch{}};if(session?.role!=='owner'){reply(false,'Seul le compte propriétaire peut modifier un acte.');return}try{const rows=await all('actes');const current=rows.find(x=>String(x.id)===String(m.id));if(!current)throw new Error('Acte introuvable.');const updated={...current,...m.fields};await cloudUpdate(m.id,updated);reply(true);await adminList().catch(()=>{});await cnt().catch(()=>{});}catch(err){reply(false,err?.message||'Erreur lors de la sauvegarde.')}});
+addEventListener('message',async e=>{const m=e.data;if(!m||m.t!=='adf-save-edit'||!m.id||!m.fields)return;const reply=(ok,error)=>{try{e.source?.postMessage({t:'adf-save-edit-result',id:m.id,ok,error:error||''},e.origin||'*')}catch{}};if(!session){reply(false,'Connecte-toi avec un compte autorisé pour modifier un acte.');return}try{const rows=await all('actes');const current=rows.find(x=>String(x.id)===String(m.id));if(!current)throw new Error('Acte introuvable.');const updated={...current,...m.fields};await cloudUpdate(m.id,updated);reply(true);await adminList().catch(()=>{});await cnt().catch(()=>{});}catch(err){reply(false,err?.message||'Erreur lors de la sauvegarde.')}});
 async function openAct(a,canEdit=false,returnToHistory=false){
  let w=null;try{w=window.open('about:blank','_blank')}catch{}
  if(!w){alert('Autorise les fenêtres pop-up pour ouvrir la fiche de l’acte.');return}
@@ -795,7 +795,7 @@ async function openAct(a,canEdit=false,returnToHistory=false){
 let LAST=[];
 function renderRes(box,list){LAST=list;lastRes=box.id.replace('r-','');box.className='res show';
  box.innerHTML=`<h3>${list.length} résultat${list.length>1?'s':''}</h3>`+(list.length?list.map((a,k)=>{const mariage=/^Mariage/i.test(a.type);const noms=mariage?`<b>${esc(a.nom.toUpperCase())} ${esc(a.prenom||'')}</b> et <b>${esc(a.epoux||'').toUpperCase()} ${esc(a.epPre||'')}</b>`:`<b>${esc(a.nom.toUpperCase())} ${esc(a.prenom||'')}</b>`;return `<button class="item" data-k="${k}"><span class="th">${(a.thumb||a.image)?`<img loading="lazy" src="${esc(a.thumb||a.image)}" alt="" onerror="this.parentElement.textContent='▤'">`:'▤'}</span><span class="tx">${noms}<small>${esc(a.commune)} · ${esc(a.deptName)} (${esc(a.dept)}) · ID : ${esc(formatActId(a.id))}</small></span><span class="tag" data-c="${GROUPS.findIndex(g=>g[0]===a.cat)}">${esc(a.type)} · ${a.year}</span></button>`}).join(''): '<div class="empty">Aucun document indexé ne correspond à ces critères.</div>');
- box.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const a=LAST[+b.dataset.k];openAct(a,session?.role==='owner')})}
+ box.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const a=LAST[+b.dataset.k];openAct(a,!!session)})}
 function adfEditDistance(a,b){a=norm(a);b=norm(b);if(a===b)return 0;if(Math.abs(a.length-b.length)>2)return 3;var prev=Array.from({length:b.length+1},(_,i)=>i);for(var i=1;i<=a.length;i++){var cur=[i],rowMin=i;for(var j=1;j<=b.length;j++){var v=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));cur[j]=v;if(v<rowMin)rowMin=v}if(rowMin>2)return 3;prev=cur}return prev[b.length]}
 function adfNameMatch(value,query){var a=norm(value),q=norm(query);if(!q)return true;if(a.includes(q)||q.includes(a))return true;var max=q.length>=8?2:q.length>=4?1:0;return adfEditDistance(a,q)<=max}
 const isPhotoRecord=a=>String(a.type||'').trim().toLocaleLowerCase('fr').startsWith('photo de ');
@@ -1105,7 +1105,7 @@ window.adfEditAct=async function(id){
 $('d-res').onclick=async e=>{
  const edit=e.target.closest('[data-edit-id]');
  if(edit){
-  if(session?.role!=='owner'){alert('Seul le compte propriétaire peut modifier un acte.');return}
+  if(!session){alert('Connecte-toi avec un compte autorisé pour modifier un acte.');return}
   edit.disabled=true;
   try{
    const a=(await all('actes')).find(x=>String(x.id)===String(edit.dataset.editId));

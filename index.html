@@ -1288,7 +1288,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
   const p1={first:$('family1-first').value.trim(),last:$('family1-last').value.trim()},p2={first:$('family2-first').value.trim(),last:$('family2-last').value.trim()};
   try{
    progress.classList.add('family-progress-loading');count.textContent='Chargement des actes depuis les archives…';percent.textContent='…';bar.style.width='28%';
-   const allRows=await cloudActes(true,(loaded,total)=>{count.textContent='Chargement des actes : '+loaded.toLocaleString('fr-FR')+' reçus'+(total!=null?' sur '+total.toLocaleString('fr-FR'):'');if(total){const p=Math.min(35,Math.max(5,Math.round(loaded/Math.max(1,total)*35)));bar.style.width=p+'%';percent.textContent=Math.round(loaded/Math.max(1,total)*35)+' %'}});
+   const allRows=await cloudActes(true,(loaded,total)=>{count.textContent='Chargement des actes : '+loaded.toLocaleString('fr-FR')+' reçus'+(total!=null?' sur '+total.toLocaleString('fr-FR'):'');percent.textContent='Chargement'});
    const rows=allRows.filter(a=>{const t=String(a.type||'').trim().toLocaleLowerCase('fr');return !t.startsWith('photo')&&!t.startsWith('photographie')});
    const total=rows.length;progress.classList.remove('family-progress-loading');progressUpdate(0,total);
    const nodes=await buildGraph(rows,progressUpdate);window.__adfFamilyNodes=nodes;

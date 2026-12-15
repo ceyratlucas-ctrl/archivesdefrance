@@ -586,10 +586,17 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error(error);
 
+    const detail = error && typeof error === "object"
+      ? [
+          (error as any).message,
+          (error as any).details,
+          (error as any).hint,
+          (error as any).code ? "Code : " + (error as any).code : "",
+        ].filter(Boolean).join(" — ")
+      : error instanceof Error ? error.message : String(error || "");
+
     return respond({
-      error: error instanceof Error
-        ? error.message
-        : "Erreur lors de l'enregistrement"
+      error: detail || "Erreur lors de l'enregistrement"
     }, 500);
   }
 });

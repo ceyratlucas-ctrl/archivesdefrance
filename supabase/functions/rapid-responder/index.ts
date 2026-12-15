@@ -228,14 +228,16 @@ Deno.serve(async (req) => {
     // Champs communs aux actes
     function archiveFields(acte: any) {
       return {
-        dept: acte.dept,
+        pays_acte: acte.pays_acte || "",
+        pays_acte_nom: acte.pays_acte_nom || "",
+        dept: acte.dept || "",
         deptName: acte.deptName || "",
         region: acte.region || "",
-        commune: acte.commune,
-        type: acte.type,
+        commune: acte.commune || "",
+        type: acte.type || "",
         cat: acte.cat || "",
-        year: Number(acte.year),
-        nom: acte.nom,
+        year: acte.year === "" || acte.year == null ? null : Number(acte.year),
+        nom: acte.nom || "",
         prenom: acte.prenom || "",
         prenom_pere: acte.prenom_pere || "",
         nom_pere: acte.nom_pere || "",
@@ -243,16 +245,25 @@ Deno.serve(async (req) => {
         nom_mere: acte.nom_mere || "",
         sexe: acte.sexe || "I",
         ep_sexe: acte.ep_sexe || null,
-        lieu: acte.lieu || "",
+        lieu_pays: acte.lieu_pays || "",
         lieu_dept: acte.lieu_dept || "",
-        ep_lieu: acte.ep_lieu || "",
+        lieu_deptName: acte.lieu_deptName || "",
+        lieu: acte.lieu || "",
+        ep_lieu_pays: acte.ep_lieu_pays || "",
         ep_lieu_dept: acte.ep_lieu_dept || "",
+        ep_lieu_deptName: acte.ep_lieu_deptName || "",
+        ep_lieu: acte.ep_lieu || "",
         naiss: acte.naiss || "",
         deces: acte.deces || "",
         epoux: acte.epoux || "",
         dmar: acte.dmar || "",
         epPre: acte.epPre || "",
         epNaiss: acte.epNaiss || "",
+        lieu_naissance: acte.lieu_naissance || "",
+        lieu_deces: acte.lieu_deces || "",
+        description: acte.description || "",
+        caption: acte.caption || "",
+        notes: acte.notes || "",
       };
     }
 
@@ -471,18 +482,8 @@ Deno.serve(async (req) => {
         return respond({ error: "Identifiant invalide" }, 400);
       }
 
-      const estPhoto = String(acte?.type || "").startsWith("Photo de ");
-      if (
-        !acte ||
-        !acte.dept ||
-        !acte.commune ||
-        !acte.type ||
-        (!acte.nom && acte.type !== "Recensement" && !estPhoto) ||
-        (!acte.year && !estPhoto)
-      ) {
-        return respond({
-          error: "Informations obligatoires manquantes"
-        }, 400);
+      if (!acte || typeof acte !== "object") {
+        return respond({ error: "Données de l’acte manquantes" }, 400);
       }
 
       const { data: ancien, error: readError } = await supabase
@@ -550,18 +551,8 @@ Deno.serve(async (req) => {
     // PUBLICATION D'UN NOUVEL ACTE
     const { acte, image, thumb } = body;
 
-    const estPhoto = String(acte?.type || "").startsWith("Photo de ");
-    if (
-      !acte ||
-      !acte.dept ||
-      !acte.commune ||
-      !acte.type ||
-      (!acte.nom && acte.type !== "Recensement" && !estPhoto) ||
-      (!acte.year && !estPhoto)
-    ) {
-      return respond({
-        error: "Informations obligatoires manquantes"
-      }, 400);
+    if (!acte || typeof acte !== "object") {
+      return respond({ error: "Données de l’acte manquantes" }, 400);
     }
 
     const imageUrl = await uploadImage(image || null, "image");

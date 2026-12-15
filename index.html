@@ -1217,7 +1217,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  function addActToNode(node,a){if(!node.acts.some(x=>String(x.id)===String(a.id)))node.acts.push(a)}
  function buildGraph(rows){
   const nodes=new Map();
-  const ensure=(first,last)=>{first=String(first||'').trim();last=String(last||'').trim();if(!first&&!last)return null;const key=keyOf(first,last);if(!key.replace('|',''))return null;if(!nodes.has(key))nodes.set(key,{key,first,last,parents:new Set(),acts:[],mentions:[]});return nodes.get(key)};
+  const ensure=(first,last)=>{first=String(first||'').trim();last=String(last||'').trim();if(!first||!last)return null;const key=keyOf(first,last);if(!key.replace('|',''))return null;if(!nodes.has(key))nodes.set(key,{key,first,last,parents:new Set(),acts:[],mentions:[]});return nodes.get(key)};
   const link=(child,pfirst,plast,a)=>{const parent=ensure(pfirst,plast);if(!parent||!child)return;child.parents.add(parent.key);if(!parent.mentions.some(x=>String(x.id)===String(a.id)))parent.mentions.push(a)};
   rows.forEach(a=>{
    const child=ensure(a.prenom,a.nom);

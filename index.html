@@ -208,7 +208,7 @@ async function cloudActes(forceFresh=false,onProgress=null){
   while(true){
    const r=await fetch(base,{method:'GET',cache:'no-store',headers:{...headers,Range:start+'-'+(start+batch-1),'Range-Unit':'items','Cache-Control':'no-cache','Pragma':'no-cache'}});
    if(!r.ok)throw new Error('Lecture Supabase HTTP '+r.status);
-   const range=r.headers.get('content-range')||'';const match=range.match(/\\/(\\d+|\\*)$/);if(match&&match[1]!=='*')total=Number(match[1]);
+   const range=r.headers.get('content-range')||'';const totalPart=range.slice(range.lastIndexOf('/')+1);if(totalPart&&totalPart!=='*'&&Number.isFinite(Number(totalPart)))total=Number(totalPart);
    const page=await r.json();rows.push(...page);
    if(typeof onProgress==='function')onProgress(rows.length,total);
    if(page.length<batch)break;

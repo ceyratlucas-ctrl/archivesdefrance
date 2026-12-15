@@ -1323,11 +1323,11 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
      if(!ctx)throw new Error('Le navigateur ne permet pas de créer l’image.');
      ctx.fillStyle='#fbf6e9';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
      const save=png=>{
-      if(!png)throw new Error('La conversion en PNG a échoué.');
-      const link=document.createElement('a'),pngUrl=URL.createObjectURL(png);
+      if(!png){status.textContent='Arbre affiché, mais la conversion en PNG a échoué.';return}
+      const link=document.createElement('a'),pngUrl=typeof png==='string'?png:URL.createObjectURL(png);
       link.href=pngUrl;link.download='arbre-genealogique-archives-de-france.png';
       document.body.appendChild(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(pngUrl),3000);
+      if(typeof png!=='string')setTimeout(()=>URL.revokeObjectURL(pngUrl),3000);
       status.textContent='Arbre téléchargé au format PNG.';
      };
      if(canvas.toBlob)canvas.toBlob(save,'image/png');

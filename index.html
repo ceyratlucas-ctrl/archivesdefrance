@@ -1213,7 +1213,15 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  const form=$('family-search-form');if(!form)return;
  const progress=$('family-progress'),bar=$('family-progress-bar'),count=$('family-progress-count'),percent=$('family-progress-percent'),result=$('family-result'),submit=$('family-search-submit');
  const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
- const keyOf=(first,last)=>clean(first).split(' ')[0]+'|'+clean(last);
+ const firstTokens=v=>clean(v).split(' ').filter(Boolean);
+ const keyOf=(first,last)=>firstTokens(first)[0]+'|'+clean(last);
+ const compatibleIdentity=(a,b)=>{
+  if(!a||!b||clean(a.last)!==clean(b.last))return false;
+  const ta=firstTokens(a.first),tb=firstTokens(b.first);
+  if(!ta.length||!tb.length)return false;
+  if(ta.some(x=>tb.includes(x)))return true;
+  return ta.some(x=>tb.some(y=>x.length>=5&&y.length>=5&&(x.startsWith(y)||y.startsWith(x))));
+ };
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const actYear=a=>{const m=String(a.naiss||'').match(/(?:^|\D)(\d{4})(?:\D|$)/)||String(a.year||'').match(/(\d{4})/);return m?Number(m[1]):null};
  const label=n=>[n.first,n.last].filter(Boolean).join(' ');
@@ -1294,7 +1302,17 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const nodes=await buildGraph(rows,progressUpdate);window.__adfFamilyNodes=nodes;
    const k1=keyOf(p1.first,p1.last),k2=keyOf(p2.first,p2.last),start1=nodes.has(k1)?[k1]:[],start2=nodes.has(k2)?[k2]:[];
    if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';return}
-   const anc1=walkAncestors(nodes,k1),anc2=walkAncestors(nodes,k2),common=[...anc1.keys()].filter(k=>anc2.has(k)).map(k=>({key:k,a:anc1.get(k),b:anc2.get(k)})).sort((x,y)=>(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth));
+   const anc1=walkAncestors(nodes,k1),anc2=walkAncestors(nodes,k2);
+   const common=[...anc1.keys()].filter(k=>anc2.has(k)).map(k=>({key:k,a:anc1.get(k),b:anc2.get(k),exact:true}));
+   if(!common.length){
+    const left=[...anc1.keys()].map(k=>nodes.get(k)).filter(Boolean),right=[...anc2.keys()].map(k=>nodes.get(k)).filter(Boolean);
+    for(const aNode of left)for(const bNode of right){
+     if(aNode.key===bNode.key||!compatibleIdentity(aNode,bNode))continue;
+     const aPath=anc1.get(aNode.key),bPath=anc2.get(bNode.key);
+     common.push({key:aNode.key,a:aPath,b:{...bPath,path:[...bPath.path.slice(0,-1),aNode.key]},exact:false});
+    }
+   }
+   common.sort((x,y)=>(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth)||(Number(y.exact)-Number(x.exact)));
    if(!common.length){const links=[...nodes.values()].reduce((n,x)=>n+x.parents.size,0),parentActs=rows.filter(a=>[a.prenom_pere,a.nom_pere,a.prenom_mere,a.nom_mere,a.ep_prenom_pere,a.ep_nom_pere,a.ep_prenom_mere,a.ep_nom_mere].some(v=>String(v||'').trim())).length;result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Les deux personnes sont présentes dans les actes indexés, mais aucune filiation commune n’a pu être établie avec les informations disponibles.</p><p class="family-muted">Vérification : '+total.toLocaleString('fr-FR')+' actes analysés · '+nodes.size.toLocaleString('fr-FR')+' personnes identifiées · '+links.toLocaleString('fr-FR')+' liens parent-enfant · '+parentActs.toLocaleString('fr-FR')+' actes comportant au moins un renseignement parental.</p><p>De nouveaux actes seront ajoutés progressivement : vous pourrez relancer cette recherche plus tard.</p></div>';return}
    const best=common[0],rel=relation(best.a.depth,best.b.depth),ancestor=nodes.get(best.key),p1name=label({first:p1.first,last:p1.last}),p2name=label({first:p2.first,last:p2.last});
    const paths=[...new Set([...best.a.path,...best.b.path])].filter(k=>k!==k1&&k!==k2),ordered=paths.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});

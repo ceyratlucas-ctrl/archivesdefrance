@@ -136,7 +136,7 @@ const GROUPS=[['État civil',['Naissance','Mariage','Décès','Divorce','Reconna
 ['Autres actes et sources',['Recensement','Acte notarié','Testament','Liste électorale','Cadastre','Hypothèques','Naturalisation','Passeport','Registre d’écrou','Presse / avis','Dossier d’archives','Autre document']],
 ['Photographies',['Photo de tombe','Photo de personne','Photo de famille','Photo de lieu']]];
 const catOf=t=>(GROUPS.find(g=>g[1].includes(t))||[''])[0];
-const $=id=>document.getElementById(id),norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-’']/g,' ').trim();
+const $=id=>document.getElementById(id),norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[?]/g,'').replace(/[-’']/g,' ').trim();
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SEARCH_GROUPS=GROUPS.filter(g=>g[0]!=='Photographies');
 const typeOpts=all=>(all?'<option value="">Tous les types</option>':'')+SEARCH_GROUPS.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('');

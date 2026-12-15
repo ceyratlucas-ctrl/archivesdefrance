@@ -1221,7 +1221,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  function createGraphBuilder(){
   const nodes=new Map();
   const ensure=(first,last)=>{
-   first=String(first||'').replace(/\\s+/g,' ').trim();last=String(last||'').replace(/\\s+/g,' ').trim();
+   first=String(first||'').replace(/\s+/g,' ').trim();last=String(last||'').replace(/\\s+/g,' ').trim();
    if(!first||!last)return null;
    const key=keyOf(first,last);if(!clean(first)||!clean(last))return null;
    if(!nodes.has(key))nodes.set(key,{key,first,last,parents:new Set(),acts:[],mentions:[]});

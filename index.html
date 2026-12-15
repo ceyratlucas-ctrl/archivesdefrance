@@ -557,6 +557,23 @@ var d=document.body.dataset,st=document.getElementById('stage'),im=document.getE
   makePlace('pays_acte','act');makePlace('lieu_pays','birth');makePlace('ep_lieu_pays','spouse');
  }
  initGeoEdit();
+ function mountEditDate(key){
+  var input=document.querySelector('[data-edit-field="'+key+'"]');if(!input||input.dataset.partsMounted)return;input.dataset.partsMounted='1';
+  var wrap=document.createElement('div');wrap.className='date-parts';wrap.style.cssText='display:flex;align-items:center;gap:6px;margin:5px 0';
+  function part(ph,w){var x=document.createElement('input');x.type='text';x.inputMode='numeric';x.maxLength=w;x.placeholder=ph;x.setAttribute('aria-label',ph);x.style.cssText='width:'+(w===4?'84px':'54px')+';text-align:center;padding:9px 5px;border:1px solid #c8b18d;border-radius:7px;background:#fffdf8;color:#2a1a10;font:14px Arial,sans-serif';return x}
+  var d=part('JJ',2),m=part('MM',2),y=part('AAAA',4),a=document.createElement('span'),b=document.createElement('span');a.textContent='/';b.textContent='/';wrap.append(d,a,m,b,y);
+  var toggle=document.createElement('button');toggle.type='button';toggle.textContent='Date ancienne / autre format';toggle.style.cssText='display:block;border:0;background:none;color:#795a38;text-decoration:underline;padding:2px 0;font:12px Arial,sans-serif;cursor:pointer';
+  var free=document.createElement('input');free.type='text';free.placeholder='Ex. 12 vendémiaire an IV';free.style.cssText='display:none;margin-top:5px;width:100%;padding:8px;border:1px solid #c8b18d;border-radius:7px;background:#fffdf8;color:#2a1a10';
+  input.parentNode.insertBefore(wrap,input);input.parentNode.insertBefore(toggle,input);input.parentNode.insertBefore(free,input);input.type='hidden';
+  var v=input.value||'',mt=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)||v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(mt){if(mt[3]&&mt[3].length===4){d.value=mt[1].padStart(2,'0');m.value=mt[2].padStart(2,'0');y.value=mt[3]}else{y.value=mt[1];m.value=mt[2];d.value=mt[3]}}else if(/^\d{4}$/.test(v))y.value=v;else if(v){free.value=v;free.style.display='block';toggle.textContent='Masquer la date ancienne / autre format'}
+  function sync(){free.value='';if(y.value.length===4&&!d.value&&!m.value){input.value=y.value;return}if(d.value.length===2&&m.value.length===2&&y.value.length===4){var dt=new Date(+y.value,+m.value-1,+d.value);input.value=dt.getFullYear()===+y.value&&dt.getMonth()===+m.value-1&&dt.getDate()===+d.value?d.value+'/'+m.value+'/'+y.value:''}else input.value=''}
+  [[d,m],[m,y]].forEach(function(pair){pair[0].addEventListener('input',function(){pair[0].value=pair[0].value.replace(/\D/g,'').slice(0,pair[0].maxLength);if(pair[0].value.length===pair[0].maxLength)pair[1].focus();sync()})});
+  y.addEventListener('input',function(){y.value=y.value.replace(/\D/g,'').slice(0,4);sync()});[d,m,y].forEach(function(x){x.addEventListener('blur',sync)});
+  free.addEventListener('input',function(){input.value=free.value.trim();if(free.value){d.value='';m.value='';y.value=''}});
+  toggle.addEventListener('click',function(){var show=free.style.display==='none';free.style.display=show?'block':'none';toggle.textContent=show?'Masquer la date ancienne / autre format':'Date ancienne / autre format';if(show)free.focus()});
+ }
+ ['naiss','deces','epNaiss','dmar'].forEach(mountEditDate);
  var photoMeta=document.getElementById('photo-meta');if(photoMeta){var regionEl=document.getElementById('photo-region'),regionName=photoMeta.dataset.region,deptCode=photoMeta.dataset.deptcode;if(!regionName&&deptCode){fetch('https://geo.api.gouv.fr/departements/'+encodeURIComponent(deptCode)+'?fields=region&format=json').then(function(r){return r.ok?r.json():null}).then(function(data){if(regionEl&&data&&data.region)regionEl.textContent=data.region.nom}).catch(function(){if(regionEl)regionEl.textContent='Non renseignée'})}}
  var brightness=document.getElementById('adf-brightness'),contrast=document.getElementById('adf-contrast'),gray=document.getElementById('adf-gray');
  var toolsToggle=document.getElementById('adf-tools-toggle'),toolsPanel=document.getElementById('adf-image-tools');

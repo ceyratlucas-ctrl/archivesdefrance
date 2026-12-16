@@ -1408,9 +1408,8 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     return true;
    };
    for(const a of memory1)for(const b of memory2){
-    if(a.key===b.key||sameAncestor(a,b)){
+    if(sameAncestor(a,b)){
      const exact=a.key===b.key;
-     if(!exact&&!sameAncestor(a,b))continue;
      common.push({key:a.key,a:a.entry,b:{...b.entry,path:[...b.entry.path.slice(0,-1),a.key]},exact});
     }
    }

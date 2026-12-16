@@ -1417,10 +1417,14 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
       let parent=nodes.get(key);if(!parent){parent={key,first,last,parents:new Set(),acts:[],mentions:[]};nodes.set(key,parent)}
       if(!parent.mentions.some(x=>String(x.id)===String(act.id)))parent.mentions.push(act);
      };
-     for(const record of actsByPerson.get(current.key)||[]){
-      const act=record.act;
-      if(record.role==='subject'){addParent(act.prenom_pere,act.nom_pere,act);addParent(act.prenom_mere,act.nom_mere,act)}
-      if(record.role==='spouse'){addParent(act.ep_prenom_pere,act.ep_nom_pere,act);addParent(act.ep_prenom_mere,act.ep_nom_mere,act)}
+     // Recherche exhaustive : à chaque personne de la branche, reparcourir TOUS les actes.
+     // On ne dépend pas d'un index pré-calculé qui pourrait manquer une graphie ou un rôle.
+     for(const act of rows){
+      const isSubject=compatibleIdentity({first:act.prenom,last:act.nom},person);
+      const isSpouse=compatibleIdentity({first:act.epPre,last:act.epoux},person);
+      if(!isSubject&&!isSpouse)continue;
+      if(isSubject){addParent(act.prenom_pere,act.nom_pere,act);addParent(act.prenom_mere,act.nom_mere,act)}
+      if(isSpouse){addParent(act.ep_prenom_pere,act.ep_nom_pere,act);addParent(act.ep_prenom_mere,act.ep_nom_mere,act)}
       if(!person.acts.some(x=>String(x.id)===String(act.id)))person.acts.push(act);
      }
      for(const parent of parents.values()){if(!current.path.includes(parent.key))queue.push({key:parent.key,depth:current.depth+1,path:[...current.path,parent.key]})}

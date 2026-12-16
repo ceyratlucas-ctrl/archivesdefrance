@@ -1404,17 +1404,28 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     first=String(first||'').trim();last=String(last||'').trim();
     if(!first||!last)return null;
     const key=keyOf(first,last);
-    if(!familyAdj.has(key))familyAdj.set(key,{key,first,last,neighbors:new Set()});
+    if(!familyAdj.has(key))familyAdj.set(key,{key,first,last,neighbors:new Set(),parents:new Set(),children:new Set()});
     return key;
    };
    const connectFamily=(a,b)=>{if(a&&b&&a!==b){familyAdj.get(a)?.neighbors.add(b);familyAdj.get(b)?.neighbors.add(a)}};
+   const isBirthAct=act=>/naissance/i.test(String(act.type||''));
+   const isMarriageAct=act=>/mariage/i.test(String(act.type||''));
+   // Un enfant est rattaché à ses parents uniquement à partir de sa fiche de naissance.
+   // Un seul parent commun suffit à repérer une fratrie possible ; deux parents renforcent le lien.
    rows.forEach(act=>{
-    const child=addFamilyPerson(act.prenom,act.nom),spouse=addFamilyPerson(act.epPre,act.epoux);
-    connectFamily(child,spouse);
-    const father=addFamilyPerson(act.prenom_pere,act.nom_pere),mother=addFamilyPerson(act.prenom_mere,act.nom_mere);
-    connectFamily(child,father);connectFamily(child,mother);connectFamily(father,mother);
-    const spouseFather=addFamilyPerson(act.ep_prenom_pere,act.ep_nom_pere),spouseMother=addFamilyPerson(act.ep_prenom_mere,act.ep_nom_mere);
-    connectFamily(spouse,spouseFather);connectFamily(spouse,spouseMother);connectFamily(spouseFather,spouseMother);
+    if(!isBirthAct(act))return;
+    const child=addFamilyPerson(act.prenom,act.nom);
+    const father=addFamilyPerson(act.prenom_pere,act.nom_pere);
+    const mother=addFamilyPerson(act.prenom_mere,act.nom_mere);
+    if(child&&father){connectFamily(child,father);familyAdj.get(child).parents.add(father);familyAdj.get(father).children.add(child)}
+    if(child&&mother){connectFamily(child,mother);familyAdj.get(child).parents.add(mother);familyAdj.get(mother).children.add(child)}
+    if(father&&mother)connectFamily(father,mother);
+   });
+   // Les conjoints sont reliés à partir des actes de mariage, sans inventer de filiation.
+   rows.forEach(act=>{
+    if(!isMarriageAct(act))return;
+    const person=addFamilyPerson(act.prenom,act.nom),spouse=addFamilyPerson(act.epPre,act.epoux);
+    connectFamily(person,spouse);
    });
    const exploreFamily=roots=>{
     const seen=new Set(),queue=roots.map(key=>({key,depth:0}));

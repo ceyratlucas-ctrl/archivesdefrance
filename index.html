@@ -1388,13 +1388,30 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    // Chaque personne possède désormais sa propre ascendance complète, calculée séparément.
    const anc1=buildPersonLineage(start1),anc2=buildPersonLineage(start2);
    const k1=start1[0],k2=start2[0];
-   const common=[...anc1.keys()].filter(k=>anc2.has(k)).map(k=>({key:k,a:anc1.get(k),b:anc2.get(k),exact:true}));
-   if(!common.length){
-    const left=[...anc1.keys()].map(k=>nodes.get(k)).filter(Boolean),right=[...anc2.keys()].map(k=>nodes.get(k)).filter(Boolean);
-    for(const aNode of left)for(const bNode of right){
-     if(aNode.key===bNode.key||!compatibleIdentity(aNode,bNode))continue;
-     const aPath=anc1.get(aNode.key),bPath=anc2.get(bNode.key);
-     common.push({key:aNode.key,a:aPath,b:{...bPath,path:[...bPath.path.slice(0,-1),aNode.key]},exact:false});
+   // On mémorise chaque ancêtre séparément pour les deux personnes :
+   // identité, actes propres (date/lieu de naissance), profondeur et chemin.
+   const ancestorMemory=lineage=>[...lineage.entries()].map(([key,entry])=>{
+    const node=nodes.get(key),acts=node?.acts||[];
+    const dates=acts.map(a=>a.naiss||a.epNaiss).filter(Boolean).map(v=>clean(v));
+    const places=acts.map(a=>[a.lieu||a.ep_lieu,a.lieu_dept||a.ep_lieu_dept,a.lieu_pays||a.ep_lieu_pays].filter(Boolean).map(clean).join('|')).filter(Boolean);
+    return {key,first:node?.first||'',last:node?.last||'',dates:[...new Set(dates)],places:[...new Set(places)],entry};
+   });
+   const memory1=ancestorMemory(anc1),memory2=ancestorMemory(anc2),common=[];
+   const sameAncestor=(a,b)=>{
+    if(!compatibleIdentity(a,b))return false;
+    const sharedDates=a.dates.filter(x=>b.dates.includes(x));
+    const sharedPlaces=a.places.filter(x=>b.places.includes(x));
+    const datesConflict=a.dates.length&&b.dates.length&&!sharedDates.length;
+    const placesConflict=a.places.length&&b.places.length&&!sharedPlaces.length;
+    if(datesConflict||placesConflict)return false;
+    // Si les deux branches ont au moins une donnée biographique, elle doit concorder.
+    return true;
+   };
+   for(const a of memory1)for(const b of memory2){
+    if(a.key===b.key||sameAncestor(a,b)){
+     const exact=a.key===b.key;
+     if(!exact&&!sameAncestor(a,b))continue;
+     common.push({key:a.key,a:a.entry,b:{...b.entry,path:[...b.entry.path.slice(0,-1),a.key]},exact});
     }
    }
    common.sort((x,y)=>(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth)||(Number(y.exact)-Number(x.exact)));

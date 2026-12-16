@@ -84,13 +84,7 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <div class="panel family-panel">
 <h2>Recherche familiale</h2>
 <p class="sub">Comparez deux personnes et recherchez leurs ancêtres communs dans les actes indexés sur Archives de France.</p>
-<form id="family-search-form" class="family-form">
-<div class="search-section"><h3>Première personne</h3><p>Saisissez son nom et son prénom.</p><div class="grid"><div><label for="family1-last">Nom</label><input id="family1-last" autocomplete="family-name" required placeholder="Nom de famille"></div><div><label for="family1-first">Prénom</label><input id="family1-first" autocomplete="given-name" required placeholder="Prénom"></div></div></div>
-<div class="search-section"><h3>Deuxième personne</h3><p>Saisissez son nom et son prénom.</p><div class="grid"><div><label for="family2-last">Nom</label><input id="family2-last" autocomplete="off" required placeholder="Nom de famille"></div><div><label for="family2-first">Prénom</label><input id="family2-first" autocomplete="off" required placeholder="Prénom"></div></div></div>
-<div class="act"><button class="btn" id="family-search-submit" type="submit">Rechercher les liens familiaux</button></div>
-</form>
-<div id="family-progress" class="family-progress hidden" aria-live="polite"><div class="family-progress-head"><b>Analyse des archives</b><span id="family-progress-percent">0 %</span></div><div class="family-progress-track"><div id="family-progress-bar"></div></div><p id="family-progress-count">0 acte vérifié sur 0</p></div>
-<div id="family-result" class="family-result" aria-live="polite"></div>
+<div class="family-development"><div class="family-development-icon">✦</div><h3>En cours de développement</h3><p>Cette fonctionnalité sera disponible prochainement.</p></div>
 </div></section>
 
 <section id="p-contact" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Nous contacter</h2><p class="sub">Une question ou une remarque ? Écrivez-nous grâce au formulaire ci-dessous.</p><form id="f-contact" class="contact-form" autocomplete="on"><div class="grid"><div class="full"><label for="c-email">Votre adresse e-mail</label><input id="c-email" name="email" type="email" autocomplete="email" placeholder="exemple@domaine.fr" required></div><div class="full"><label for="c-subject">Objet</label><input id="c-subject" name="subject" type="text" maxlength="160" placeholder="Objet de votre message" required></div><div class="full"><label for="c-message">Message</label><textarea id="c-message" name="message" rows="7" maxlength="5000" placeholder="Écrivez votre message ici..." required></textarea></div></div><input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none"><div class="act"><button class="btn" id="c-send" type="submit">Envoyer</button><span class="note" id="c-status" role="status" aria-live="polite"></span></div></form></div></section>

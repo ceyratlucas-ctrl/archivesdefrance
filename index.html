@@ -83,7 +83,14 @@ footer{border-top:1px solid var(--line);padding:38px 0;margin-top:40px;text-alig
 <div class="panel family-panel">
 <h2>Recherche familiale</h2>
 <p class="sub">Comparez deux personnes et recherchez leurs ancêtres communs dans les actes indexés sur Archives de France.</p>
-<div class="family-development"><div class="family-development-icon">✦</div><h3>En cours de développement</h3><p>Cette fonctionnalité sera disponible prochainement.</p></div></div></section>
+<form id="family-search-form" class="family-form">
+<div class="search-section"><h3>Première personne</h3><p>Saisissez son nom et son prénom.</p><div class="grid"><div><label for="family1-last">Nom</label><input id="family1-last" autocomplete="family-name" required placeholder="Nom de famille"></div><div><label for="family1-first">Prénom</label><input id="family1-first" autocomplete="given-name" required placeholder="Prénom"></div></div></div>
+<div class="search-section"><h3>Deuxième personne</h3><p>Saisissez son nom et son prénom.</p><div class="grid"><div><label for="family2-last">Nom</label><input id="family2-last" autocomplete="off" required placeholder="Nom de famille"></div><div><label for="family2-first">Prénom</label><input id="family2-first" autocomplete="off" required placeholder="Prénom"></div></div></div>
+<div class="act"><button class="btn" id="family-search-submit" type="submit">Rechercher les liens familiaux</button></div>
+</form>
+<div id="family-progress" class="family-progress hidden" aria-live="polite"><div class="family-progress-head"><b>Analyse des archives</b><span id="family-progress-percent">0 %</span></div><div class="family-progress-track"><div id="family-progress-bar"></div></div><p id="family-progress-count">0 acte vérifié sur 0</p></div>
+<div id="family-result" class="family-result" aria-live="polite"></div>
+</div></section>
 
 <section id="p-contact" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel"><h2>Nous contacter</h2><p class="sub">Une question ou une remarque ? Écrivez-nous grâce au formulaire ci-dessous.</p><form id="f-contact" class="contact-form" autocomplete="on"><div class="grid"><div class="full"><label for="c-email">Votre adresse e-mail</label><input id="c-email" name="email" type="email" autocomplete="email" placeholder="exemple@domaine.fr" required></div><div class="full"><label for="c-subject">Objet</label><input id="c-subject" name="subject" type="text" maxlength="160" placeholder="Objet de votre message" required></div><div class="full"><label for="c-message">Message</label><textarea id="c-message" name="message" rows="7" maxlength="5000" placeholder="Écrivez votre message ici..." required></textarea></div></div><input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none"><div class="act"><button class="btn" id="c-send" type="submit">Envoyer</button><span class="note" id="c-status" role="status" aria-live="polite"></span></div></form></div></section>
 
@@ -1207,7 +1214,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  const progress=$('family-progress'),bar=$('family-progress-bar'),count=$('family-progress-count'),percent=$('family-progress-percent'),result=$('family-result'),submit=$('family-search-submit');
  const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const firstTokens=v=>clean(v).split(' ').filter(Boolean);
- const keyOf=(first,last)=>firstTokens(first)[0]+'|'+clean(last);
+ const keyOf=(first,last)=>clean(first)+'|'+clean(last);
  const compatibleIdentity=(a,b)=>{
   if(!a||!b||clean(a.last)!==clean(b.last))return false;
   const ta=firstTokens(a.first),tb=firstTokens(b.first);
@@ -1341,9 +1348,28 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const rows=allRows.filter(a=>{const t=String(a.type||'').trim().toLocaleLowerCase('fr');return !t.startsWith('photo')&&!t.startsWith('photographie')});
    const total=rows.length;progress.classList.remove('family-progress-loading');progressUpdate(0,total);
    const nodes=await buildGraph(rows,progressUpdate);window.__adfFamilyNodes=nodes;
-   const k1=keyOf(p1.first,p1.last),k2=keyOf(p2.first,p2.last),start1=nodes.has(k1)?[k1]:[],start2=nodes.has(k2)?[k2]:[];
+   const findRoots=person=>{
+    const exact=keyOf(person.first,person.last);
+    if(nodes.has(exact))return [exact];
+    const wanted={first:person.first,last:person.last};
+    return [...nodes.values()].filter(n=>compatibleIdentity(n,wanted)).map(n=>n.key);
+   };
+   const start1=findRoots(p1),start2=findRoots(p2);
    if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';return}
-   const anc1=walkAncestors(nodes,k1),anc2=walkAncestors(nodes,k2);
+   const buildPersonLineage=roots=>{
+    const lineage=new Map();
+    for(const root of roots){
+     const branch=walkAncestors(nodes,root);
+     for(const [key,entry] of branch){
+      const previous=lineage.get(key);
+      if(!previous||entry.depth<previous.depth)lineage.set(key,entry);
+     }
+    }
+    return lineage;
+   };
+   // Chaque personne possède désormais sa propre ascendance complète, calculée séparément.
+   const anc1=buildPersonLineage(start1),anc2=buildPersonLineage(start2);
+   const k1=start1[0],k2=start2[0];
    const common=[...anc1.keys()].filter(k=>anc2.has(k)).map(k=>({key:k,a:anc1.get(k),b:anc2.get(k),exact:true}));
    if(!common.length){
     const left=[...anc1.keys()].map(k=>nodes.get(k)).filter(Boolean),right=[...anc2.keys()].map(k=>nodes.get(k)).filter(Boolean);
@@ -1356,7 +1382,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    common.sort((x,y)=>(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth)||(Number(y.exact)-Number(x.exact)));
    if(!common.length){const links=[...nodes.values()].reduce((n,x)=>n+x.parents.size,0),parentActs=rows.filter(a=>[a.prenom_pere,a.nom_pere,a.prenom_mere,a.nom_mere,a.ep_prenom_pere,a.ep_nom_pere,a.ep_prenom_mere,a.ep_nom_mere].some(v=>String(v||'').trim())).length;result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Les deux personnes sont présentes dans les actes indexés, mais aucune filiation commune n’a pu être établie avec les informations disponibles.</p><p class="family-muted">Vérification : '+total.toLocaleString('fr-FR')+' actes analysés · '+nodes.size.toLocaleString('fr-FR')+' personnes identifiées · '+links.toLocaleString('fr-FR')+' liens parent-enfant · '+parentActs.toLocaleString('fr-FR')+' actes comportant au moins un renseignement parental.</p><p>De nouveaux actes seront ajoutés progressivement : vous pourrez relancer cette recherche plus tard.</p></div>';return}
    const best=common[0],rel=relation(best.a.depth,best.b.depth),ancestor=nodes.get(best.key),p1name=label({first:p1.first,last:p1.last}),p2name=label({first:p2.first,last:p2.last});
-   const paths=[...new Set([...best.a.path,...best.b.path])].filter(k=>k!==k1&&k!==k2),ordered=paths.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});
+   const paths=[...new Set([...best.a.path,...best.b.path])].filter(k=>!start1.includes(k)&&!start2.includes(k)),ordered=paths.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});
    let html='<div class="family-outcome"><h3>Lien familial possible retrouvé</h3><div class="family-person-pair"><div class="family-person-card">'+escHtml(p2name)+'</div><div class="family-relationship">'+escHtml(rel)+'</div><div class="family-person-card">'+escHtml(p1name)+'</div></div><p>Un ancêtre commun a été retrouvé : <b>'+escHtml(label(ancestor))+'</b>. Le résultat est établi à partir des filiations renseignées dans les actes indexés. Comme la recherche se fait par nom et prénom, vérifiez les actes pour écarter les homonymes.</p><div class="family-actions"><button type="button" class="btn" id="family-download-tree">Créer et télécharger l’arbre (PNG)</button><button type="button" class="btn sec" id="family-show-list">Voir la liste des ancêtres et leurs actes</button></div><p id="family-tree-status" class="family-muted" role="status" aria-live="polite"></p><div id="family-tree-preview" class="family-tree-preview hidden"></div><div id="family-ancestor-list" class="hidden"><h3>Ancêtres et actes correspondants</h3><p class="family-muted">Classement du plus ancien au plus récent lorsque les dates sont connues.</p>';
    ordered.forEach(n=>{const acts=[...n.acts,...n.mentions].filter((a,i,arr)=>arr.findIndex(x=>String(x.id)===String(a.id))===i).sort((a,b)=>(Number(a.year)||99999)-(Number(b.year)||99999));html+='<div class="family-ancestor"><h4>'+escHtml(label(n))+'</h4><p class="family-muted">'+(n.key===best.key?'Ancêtre commun': 'Ancêtre de l’une des deux branches')+'</p>'+(acts.length?acts.map(personActHtml).join(''):'<p class="family-muted">Aucun acte individuel retrouvé ; cette personne est mentionnée dans la filiation d’un autre acte.</p>')+'</div>'});
    html+='</div></div>';result.innerHTML=html;

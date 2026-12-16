@@ -1414,7 +1414,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const sameAncestor=(a,b)=>{
     if(!compatibleIdentity(a,b))return false;
     const sharedDates=a.dates.filter(x=>b.dates.includes(x));
-    const placesAgree=(pa,pb)=>pa.some(x=>pb.some(y=>x===y||x.includes(y)||y.includes(x)||x.split(' ').some(t=>t.length>3&&y.split(' ').includes(t))));
+    const placesAgree=(pa,pb)=>{const tokens=v=>v.flatMap(x=>Array.isArray(x)?x:String(x||'').split(' ')).map(clean).filter(t=>t.length>2);const aa=tokens(pa),bb=tokens(pb);return aa.some(x=>bb.includes(x))};
     const sharedPlaces=a.places.filter(x=>b.places.some(y=>placesAgree([x],[y])));
     const datesConflict=a.dates.length&&b.dates.length&&!sharedDates.length;
     const placesConflict=a.places.length&&b.places.length&&!sharedPlaces.length;

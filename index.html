@@ -25,7 +25,13 @@ h1{font-size:clamp(34px,7vw,58px);line-height:1.06;font-weight:normal;letter-spa
 .label{display:block;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
 .date{font-size:clamp(20px,4vw,27px);line-height:1.35;color:var(--ink)}
 .time{display:block;font:600 14px/1.5 Arial,sans-serif;letter-spacing:.08em;color:var(--mut);margin-top:5px}
-.footer{font:12px/1.6 Arial,sans-serif;color:#88765e;margin:29px 0 0;letter-spacing:.04em}
+.countdown{max-width:430px;margin:24px auto 0;padding-top:5px}
+.countgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.countunit{padding:13px 6px 11px;background:#eee2c8;border:1px solid var(--line);border-radius:5px}
+.countunit strong{display:block;font:600 clamp(24px,5vw,34px)/1.1 Arial,sans-serif;letter-spacing:.03em;color:var(--acc2);font-variant-numeric:tabular-nums}
+.countunit span{display:block;margin-top:6px;font:10px/1.3 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.countmessage{font:12px/1.5 Arial,sans-serif;color:var(--mut);margin:12px 0 0}
+.footer{font:12px/1.6 Arial,sans-serif;color:#88765e;margin:24px 0 0;letter-spacing:.04em}
 @media(max-width:420px){main{padding-left:20px;padding-right:20px}.brand{letter-spacing:.15em}}
 </style>
 </head>
@@ -44,9 +50,43 @@ h1{font-size:clamp(34px,7vw,58px);line-height:1.06;font-weight:normal;letter-spa
   <section class="datebox" aria-label="Date de réouverture">
     <span class="label">Réouverture prévue</span>
     <div class="date">Jeudi 17 décembre 2026</div>
-    <span class="time">À 18 h 30</span>
+    <span class="time">À 8 h 30</span>
+  </section>
+  <section class="countdown" aria-live="polite" aria-label="Compte à rebours avant la réouverture">
+    <span class="label">Compte à rebours</span>
+    <div class="countgrid">
+      <div class="countunit"><strong id="count-hours">--</strong><span>heures</span></div>
+      <div class="countunit"><strong id="count-minutes">--</strong><span>minutes</span></div>
+      <div class="countunit"><strong id="count-seconds">--</strong><span>secondes</span></div>
+    </div>
+    <p id="count-message" class="countmessage">Avant la réouverture</p>
   </section>
   <p class="footer">Merci de votre patience et à très bientôt.</p>
 </main>
+<script>
+(function(){
+  const target=new Date('2026-12-17T08:30:00+01:00').getTime();
+  const h=document.getElementById('count-hours');
+  const m=document.getElementById('count-minutes');
+  const s=document.getElementById('count-seconds');
+  const msg=document.getElementById('count-message');
+  const pad=n=>String(n).padStart(2,'0');
+  function update(){
+    let left=Math.max(0,target-Date.now());
+    const hours=Math.floor(left/3600000);
+    const minutes=Math.floor((left%3600000)/60000);
+    const seconds=Math.floor((left%60000)/1000);
+    h.textContent=pad(hours);
+    m.textContent=pad(minutes);
+    s.textContent=pad(seconds);
+    if(left===0){
+      msg.textContent='L’heure de réouverture est arrivée.';
+      clearInterval(timer);
+    }
+  }
+  update();
+  const timer=setInterval(update,1000);
+})();
+</script>
 </body>
 </html>

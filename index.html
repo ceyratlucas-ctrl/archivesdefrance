@@ -1375,7 +1375,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const allRows=await cloudActes(true,(loaded,total)=>{count.textContent='0 personne trouvée';percent.textContent='Chargement'});
    const rows=allRows.filter(a=>{const t=String(a.type||'').trim().toLocaleLowerCase('fr');return !t.startsWith('photo')&&!t.startsWith('photographie')});
    const total=rows.length;progress.classList.remove('family-progress-loading');bar.style.width='10%';percent.textContent='10 %';count.textContent='0 personne trouvée';
-   const nodes=await buildGraph(rows,(done,all)=>{const p=10+(all?Math.round(done/all*10):10);bar.style.width=p+'%';percent.textContent=p+' %';count.textContent='0 personne trouvée';});window.__adfFamilyNodes=nodes;count.textContent=nodes.size.toLocaleString('fr-FR')+' personnes trouvées';
+   const nodes=await buildGraph(rows,(done,all)=>{const p=10+(all?Math.round(done/all*10):10);bar.style.width=p+'%';percent.textContent=p+' %';count.textContent='0 personne trouvée';});window.__adfFamilyNodes=nodes;count.textContent=familyMembers.size.toLocaleString('fr-FR')+' personnes trouvées';
    const findRoots=person=>{
     const wanted={first:person.first,last:person.last};
     const matches=[...nodes.values()].filter(n=>compatibleIdentity(n,wanted)).map(n=>n.key);
@@ -1398,7 +1398,47 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     indexAct(act.prenom,act.nom,act,'subject');
     indexAct(act.epPre,act.epoux,act,'spouse');
    });
-   if(!start1.length||!start2.length){result.innerHTML='<div class="family-outcome"><h3>Aucune relation familiale n’a encore été trouvée.</h3></div>';bar.style.width='100%';percent.textContent='100 %';count.textContent=nodes.size.toLocaleString('fr-FR')+' personnes trouvées';return}
+   // Réseau familial : parents, enfants, frères/sœurs (parents communs) et conjoints.
+   const familyAdj=new Map();
+   const addFamilyPerson=(first,last)=>{
+    first=String(first||'').trim();last=String(last||'').trim();
+    if(!first||!last)return null;
+    const key=keyOf(first,last);
+    if(!familyAdj.has(key))familyAdj.set(key,{key,first,last,neighbors:new Set()});
+    return key;
+   };
+   const connectFamily=(a,b)=>{if(a&&b&&a!==b){familyAdj.get(a)?.neighbors.add(b);familyAdj.get(b)?.neighbors.add(a)}};
+   rows.forEach(act=>{
+    const child=addFamilyPerson(act.prenom,act.nom),spouse=addFamilyPerson(act.epPre,act.epoux);
+    connectFamily(child,spouse);
+    const father=addFamilyPerson(act.prenom_pere,act.nom_pere),mother=addFamilyPerson(act.prenom_mere,act.nom_mere);
+    connectFamily(child,father);connectFamily(child,mother);connectFamily(father,mother);
+    const spouseFather=addFamilyPerson(act.ep_prenom_pere,act.ep_nom_pere),spouseMother=addFamilyPerson(act.ep_prenom_mere,act.ep_nom_mere);
+    connectFamily(spouse,spouseFather);connectFamily(spouse,spouseMother);connectFamily(spouseFather,spouseMother);
+   });
+   const exploreFamily=roots=>{
+    const seen=new Set(),queue=roots.map(key=>({key,depth:0}));
+    while(queue.length){
+     const current=queue.shift();
+     if(seen.has(current.key)||current.depth>8)continue;
+     seen.add(current.key);
+     const info=familyAdj.get(current.key);
+     if(info)info.neighbors.forEach(key=>{if(!seen.has(key))queue.push({key,depth:current.depth+1})});
+    }
+    return seen;
+   };
+   const familyMembers1=exploreFamily(start1),familyMembers2=exploreFamily(start2);
+   const familyMembers=new Set([...familyMembers1,...familyMembers2]);
+   familyMembers.forEach(key=>{
+    const info=familyAdj.get(key);if(!info)return;
+    let node=nodes.get(key);
+    if(!node){node={key,first:info.first,last:info.last,parents:new Set(),acts:[],mentions:[]};nodes.set(key,node)}
+    (actsByPerson.get(key)||[]).forEach(entry=>{
+     if(!node.acts.some(a=>String(a.id)===String(entry.act.id)))node.acts.push(entry.act);
+    });
+   });
+   window.__adfFamilyNetworks={person1:[...familyMembers1],person2:[...familyMembers2]};
+   if(!start1.length||!start2.length){result.innerHTML='<div class="family-outcome"><h3>Aucune relation familiale n’a encore été trouvée.</h3></div>';bar.style.width='100%';percent.textContent='100 %';count.textContent=familyMembers.size.toLocaleString('fr-FR')+' personnes trouvées';return}
    let familyScans=0,familyPeople=0,lastFamilyProgress=20;
    const branchDiagnostics={};
    const yieldFrame=()=>new Promise(resolve=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>resolve());else setTimeout(resolve,16)});

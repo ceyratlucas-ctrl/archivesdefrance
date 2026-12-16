@@ -1426,10 +1426,13 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
       if(isSpouse){addParent(act.ep_prenom_pere,act.ep_nom_pere,act);addParent(act.ep_prenom_mere,act.ep_nom_mere,act)}
       if((isSubject||isSpouse)&&!person.acts.some(x=>String(x.id)===String(act.id)))person.acts.push(act);
       familyScans++;
-      if(index%40===39||index===rows.length-1){
-       const pct=Math.min(94,30+Math.floor(64*(familyScans/(Math.max(1,familyPeople*rows.length*2)))));
+      if(index%20===19||index===rows.length-1){
+       // La barre représente le balayage complet de l'ancêtre actuellement étudié.
+       // Dès qu'un parent est découvert, il entre dans la file et déclenche à son tour
+       // un nouveau passage sur la totalité des actes.
+       const pct=rows.length?Math.round(((index+1)/rows.length)*100):100;
        bar.style.width=pct+'%';percent.textContent=pct+' %';
-       count.textContent=branchLabel+' · génération '+(current.depth+1)+' · '+(index+1).toLocaleString('fr-FR')+' / '+rows.length.toLocaleString('fr-FR')+' actes vérifiés · '+familyPeople+' personnes explorées';
+       count.textContent=branchLabel+' · ancêtre n°'+familyPeople+' · génération '+(current.depth+1)+' · '+(index+1).toLocaleString('fr-FR')+' / '+rows.length.toLocaleString('fr-FR')+' actes revérifiés';
        await yieldFrame();
       }
      }
@@ -1439,7 +1442,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    };
    // Chaque personne possède désormais sa propre ascendance complète, calculée séparément.
    const anc1=await buildPersonLineage(start1,'Première personne'),anc2=await buildPersonLineage(start2,'Deuxième personne');
-   bar.style.width='96%';percent.textContent='96 %';count.textContent='Comparaison des deux arbres généalogiques…';await yieldFrame();
+   bar.style.width='99%';percent.textContent='99 %';count.textContent='Tous les ancêtres trouvés ont été recherchés dans tous les actes. Comparaison des deux arbres…';await yieldFrame();
    const k1=start1[0],k2=start2[0];
    // On mémorise chaque ancêtre séparément pour les deux personnes :
    // identité, actes propres (date/lieu de naissance), profondeur et chemin.
@@ -1472,7 +1475,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const allAncestorKeys=[...new Set([...anc1.keys(),...anc2.keys()])].filter(k=>!start1.includes(k)&&!start2.includes(k)),ordered=allAncestorKeys.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});
    let html='<div class="family-outcome"><h3>Lien familial possible retrouvé</h3><div class="family-person-pair"><div class="family-person-card">'+escHtml(p2name)+'</div><div class="family-relationship">'+escHtml(rel)+'</div><div class="family-person-card">'+escHtml(p1name)+'</div></div><p>Un ancêtre commun a été retrouvé : <b>'+escHtml(label(ancestor))+'</b>. Le résultat est établi à partir des filiations renseignées dans les actes indexés. Comme la recherche se fait par nom et prénom, vérifiez les actes pour écarter les homonymes.</p><div class="family-actions"><button type="button" class="btn" id="family-download-tree">Créer et télécharger l’arbre (PNG)</button><button type="button" class="btn sec" id="family-show-list">Voir la liste des ancêtres et leurs actes</button></div><p id="family-tree-status" class="family-muted" role="status" aria-live="polite"></p><div id="family-tree-preview" class="family-tree-preview hidden"></div><div id="family-ancestor-list" class="hidden"><h3>Ancêtres et actes correspondants</h3><p class="family-muted">Toutes les branches paternelles et maternelles retrouvées pour les deux personnes, classées chronologiquement lorsque les dates sont connues.</p>';
    ordered.forEach(n=>{const acts=[...n.acts,...n.mentions].filter((a,i,arr)=>arr.findIndex(x=>String(x.id)===String(a.id))===i).sort((a,b)=>(Number(a.year)||99999)-(Number(b.year)||99999));html+='<div class="family-ancestor"><h4>'+escHtml(label(n))+'</h4><p class="family-muted">'+(n.key===best.key?'Ancêtre commun': 'Ancêtre de l’une des deux branches')+'</p>'+(acts.length?acts.map(personActHtml).join(''):'<p class="family-muted">Aucun acte individuel retrouvé ; cette personne est mentionnée dans la filiation d’un autre acte.</p>')+'</div>'});
-   html+='</div></div>';result.innerHTML=html;
+   html+='</div></div>';result.innerHTML=html;bar.style.width='100%';percent.textContent='100 %';count.textContent='Recherche terminée · '+familyPeople.toLocaleString('fr-FR')+' personnes explorées · '+familyScans.toLocaleString('fr-FR')+' vérifications d’actes effectuées';
    $('family-download-tree').onclick=()=>treePng(p1,p2,best.key,best.a.path,best.b.path,rel);
    $('family-show-list').onclick=()=>{$('family-ancestor-list').classList.toggle('hidden');$('family-show-list').textContent=$('family-ancestor-list').classList.contains('hidden')?'Voir la liste des ancêtres et leurs actes':'Masquer la liste des ancêtres'};
    result.querySelectorAll('[data-family-act]').forEach(b=>b.onclick=()=>{const a=rows.find(x=>String(x.id)===String(b.dataset.familyAct));if(a)openAct(a,false)});

@@ -1386,12 +1386,31 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const start1=findRoots(p1),start2=findRoots(p2);
    if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';return}
    const buildPersonLineage=roots=>{
-    const lineage=new Map();
-    for(const root of roots){
-     const branch=walkAncestors(nodes,root);
-     for(const [key,entry] of branch){
-      const previous=lineage.get(key);
-      if(!previous||entry.depth<previous.depth)lineage.set(key,entry);
+    // Pour chaque génération, on reparcourt directement TOUS les actes.
+    // On ne dépend donc pas uniquement des liens préconstruits dans le graphe.
+    const lineage=new Map(),queue=roots.map(key=>({key,depth:0,path:[key]})),best=new Map();
+    while(queue.length){
+     const current=queue.shift(),known=best.get(current.key);
+     if(known!==undefined&&known<=current.depth)continue;
+     best.set(current.key,current.depth);
+     const person=nodes.get(current.key);if(!person)continue;
+     lineage.set(current.key,{key:current.key,depth:current.depth,path:current.path});
+     const parents=new Set();
+     for(const act of rows){
+      const subject=nameKey(act.prenom)===nameKey(person.first)&&nameKey(act.nom)===nameKey(person.last);
+      const spouse=nameKey(act.epPre)===nameKey(person.first)&&nameKey(act.epoux)===nameKey(person.last);
+      if(subject){
+       if(String(act.prenom_pere||'').trim()&&String(act.nom_pere||'').trim())parents.add(keyOf(act.prenom_pere,act.nom_pere));
+       if(String(act.prenom_mere||'').trim()&&String(act.nom_mere||'').trim())parents.add(keyOf(act.prenom_mere,act.nom_mere));
+      }
+      if(spouse){
+       if(String(act.ep_prenom_pere||'').trim()&&String(act.ep_nom_pere||'').trim())parents.add(keyOf(act.ep_prenom_pere,act.ep_nom_pere));
+       if(String(act.ep_prenom_mere||'').trim()&&String(act.ep_nom_mere||'').trim())parents.add(keyOf(act.ep_prenom_mere,act.ep_nom_mere));
+      }
+     }
+     for(const parentKey of parents){
+      if(!nodes.has(parentKey)||current.path.includes(parentKey))continue;
+      queue.push({key:parentKey,depth:current.depth+1,path:[...current.path,parentKey]});
      }
     }
     return lineage;

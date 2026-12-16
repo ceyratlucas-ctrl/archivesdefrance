@@ -1301,7 +1301,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
   if(diff)text+=' avec '+diff+' génération(s) d’écart';
   return text;
  }
- function progressUpdate(done,total){const p=total?Math.min(100,Math.round(done/total*100)):100;bar.style.width=p+'%';percent.textContent=p+' %';count.textContent=done.toLocaleString('fr-FR')+' acte'+(done>1?'s':'')+' vérifié'+(done>1?'s':'')+' sur '+total.toLocaleString('fr-FR')}
+ function progressUpdate(done,total){const p=total?Math.min(100,Math.round(done/total*100)):0;bar.style.width=p+'%';percent.textContent=p+' %';count.textContent=done.toLocaleString('fr-FR')+' acte'+(done>1?'s':'')+' vérifié'+(done>1?'s':'')+' sur '+total.toLocaleString('fr-FR')}
  function personActHtml(a){return '<button type="button" class="family-act-link" data-family-act="'+escHtml(a.id)+'"><b>'+escHtml(a.type||'Acte')+'</b> · '+escHtml(a.commune||'Commune non renseignée')+' · '+escHtml(a.year||actYear(a)||'Date inconnue')+' <span class="family-muted">— n° '+escHtml(String(a.id).padStart(5,'0'))+'</span></button>'}
  function treeSvg(person1,person2,common,path1,path2,relationText){
   const nodes=window.__adfFamilyNodes;
@@ -1374,8 +1374,8 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    progress.classList.add('family-progress-loading');count.textContent='Chargement des actes depuis les archives…';percent.textContent='…';bar.style.width='28%';
    const allRows=await cloudActes(true,(loaded,total)=>{count.textContent='Chargement des actes : '+loaded.toLocaleString('fr-FR')+' reçus'+(total!=null?' sur '+total.toLocaleString('fr-FR'):'');percent.textContent='Chargement'});
    const rows=allRows.filter(a=>{const t=String(a.type||'').trim().toLocaleLowerCase('fr');return !t.startsWith('photo')&&!t.startsWith('photographie')});
-   const total=rows.length;progress.classList.remove('family-progress-loading');progressUpdate(0,total);
-   const nodes=await buildGraph(rows,progressUpdate);window.__adfFamilyNodes=nodes;
+   const total=rows.length;progress.classList.remove('family-progress-loading');bar.style.width='10%';percent.textContent='10 %';count.textContent=total.toLocaleString('fr-FR')+' actes à analyser';
+   const nodes=await buildGraph(rows,(done,all)=>{const p=10+(all?Math.round(done/all*10):10);bar.style.width=p+'%';percent.textContent=p+' %';count.textContent='Préparation de l’index des personnes : '+done.toLocaleString('fr-FR')+' / '+all.toLocaleString('fr-FR')+' actes';});window.__adfFamilyNodes=nodes;
    const findRoots=person=>{
     const wanted={first:person.first,last:person.last};
     const matches=[...nodes.values()].filter(n=>compatibleIdentity(n,wanted)).map(n=>n.key);
@@ -1398,9 +1398,18 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     indexAct(act.prenom,act.nom,act,'subject');
     indexAct(act.epPre,act.epoux,act,'spouse');
    });
-   if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';return}
-   let familyScans=0,familyPeople=0;
-   const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+   if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';bar.style.width='100%';percent.textContent='100 %';count.textContent='Recherche terminée';return}
+   let familyScans=0,familyPeople=0,lastFamilyProgress=20;
+   const yieldFrame=()=>new Promise(resolve=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>resolve());else setTimeout(resolve,16)});
+   const updateFamilyProgress=(branchLabel,current,index)=>{
+    // Progression globale strictement croissante sur les deux arbres, sans retour à zéro
+    // quand un nouvel ancêtre déclenche son propre balayage complet.
+    const ratio=familyScans/(familyScans+Math.max(1,rows.length*2));
+    const next=Math.min(96,20+Math.floor(76*ratio));
+    lastFamilyProgress=Math.max(lastFamilyProgress,next);
+    bar.style.width=lastFamilyProgress+'%';percent.textContent=lastFamilyProgress+'%';
+    count.textContent=branchLabel+' · ancêtre n°'+familyPeople+' · génération '+(current.depth+1)+' · '+(index+1).toLocaleString('fr-FR')+' / '+rows.length.toLocaleString('fr-FR')+' actes revérifiés de A à Z · '+familyScans.toLocaleString('fr-FR')+' vérifications';
+   };
    const buildPersonLineage=async(roots,branchLabel)=>{
     // Parcours exhaustif : chaque ancêtre déclenche une nouvelle lecture complète des actes.
     const lineage=new Map(),queue=roots.map(key=>({key,depth:0,path:[key]})),best=new Map();
@@ -1426,15 +1435,10 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
       if(isSpouse){addParent(act.ep_prenom_pere,act.ep_nom_pere,act);addParent(act.ep_prenom_mere,act.ep_nom_mere,act)}
       if((isSubject||isSpouse)&&!person.acts.some(x=>String(x.id)===String(act.id)))person.acts.push(act);
       familyScans++;
-      if(index%20===19||index===rows.length-1){
-       // La barre représente le balayage complet de l'ancêtre actuellement étudié.
-       // Dès qu'un parent est découvert, il entre dans la file et déclenche à son tour
-       // un nouveau passage sur la totalité des actes.
-       const pct=rows.length?Math.round(((index+1)/rows.length)*100):100;
-       bar.style.width=pct+'%';percent.textContent=pct+' %';
-       count.textContent=branchLabel+' · ancêtre n°'+familyPeople+' · génération '+(current.depth+1)+' · '+(index+1).toLocaleString('fr-FR')+' / '+rows.length.toLocaleString('fr-FR')+' actes revérifiés';
-       await yieldFrame();
-      }
+      updateFamilyProgress(branchLabel,current,index);
+      // On laisse le navigateur afficher chaque étape : chaque ligne de l'archive
+      // est réellement relue, dans l'ordre, pour chaque ancêtre et pour les deux personnes.
+      await yieldFrame();
      }
      for(const parent of parents.values())if(!current.path.includes(parent.key))queue.push({key:parent.key,depth:current.depth+1,path:[...current.path,parent.key]});
     }
@@ -1442,7 +1446,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    };
    // Chaque personne possède désormais sa propre ascendance complète, calculée séparément.
    const anc1=await buildPersonLineage(start1,'Première personne'),anc2=await buildPersonLineage(start2,'Deuxième personne');
-   bar.style.width='99%';percent.textContent='99 %';count.textContent='Tous les ancêtres trouvés ont été recherchés dans tous les actes. Comparaison des deux arbres…';await yieldFrame();
+   bar.style.width='98%';percent.textContent='98 %';count.textContent='Balayages terminés pour les deux personnes. Comparaison des arbres généalogiques…';await yieldFrame();
    const k1=start1[0],k2=start2[0];
    // On mémorise chaque ancêtre séparément pour les deux personnes :
    // identité, actes propres (date/lieu de naissance), profondeur et chemin.
@@ -1470,7 +1474,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    };
    // L'ancêtre commun né le plus récemment est le plus proche dans le temps.
    common.sort((x,y)=>birthYear(y.key)-birthYear(x.key)||(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth)||(Number(y.exact)-Number(x.exact)));
-   if(!common.length){const links=[...nodes.values()].reduce((n,x)=>n+x.parents.size,0),parentActs=rows.filter(a=>[a.prenom_pere,a.nom_pere,a.prenom_mere,a.nom_mere,a.ep_prenom_pere,a.ep_nom_pere,a.ep_prenom_mere,a.ep_nom_mere].some(v=>String(v||'').trim())).length;result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Les deux personnes sont présentes dans les actes indexés, mais aucune filiation commune n’a pu être établie.</p><p class="family-muted">Diagnostic : '+total.toLocaleString('fr-FR')+' actes analysés · '+nodes.size.toLocaleString('fr-FR')+' personnes · '+links.toLocaleString('fr-FR')+' liens parent-enfant · '+parentActs.toLocaleString('fr-FR')+' actes avec filiation.</p><p class="family-muted">Première personne : '+start1.length+' correspondance(s), '+anc1.size+' ancêtre(s) parcouru(s). Deuxième personne : '+start2.length+' correspondance(s), '+anc2.size+' ancêtre(s) parcouru(s).</p><p>Ces chiffres permettent de repérer à quelle étape la recherche bloque, sans afficher les noms saisis.</p></div>';return}
+   if(!common.length){const links=[...nodes.values()].reduce((n,x)=>n+x.parents.size,0),parentActs=rows.filter(a=>[a.prenom_pere,a.nom_pere,a.prenom_mere,a.nom_mere,a.ep_prenom_pere,a.ep_nom_pere,a.ep_prenom_mere,a.ep_nom_mere].some(v=>String(v||'').trim())).length;result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Les deux personnes sont présentes dans les actes indexés, mais aucune filiation commune n’a pu être établie.</p><p class="family-muted">Diagnostic : '+total.toLocaleString('fr-FR')+' actes analysés · '+nodes.size.toLocaleString('fr-FR')+' personnes · '+links.toLocaleString('fr-FR')+' liens parent-enfant · '+parentActs.toLocaleString('fr-FR')+' actes avec filiation.</p><p class="family-muted">Première personne : '+start1.length+' correspondance(s), '+anc1.size+' ancêtre(s) parcouru(s). Deuxième personne : '+start2.length+' correspondance(s), '+anc2.size+' ancêtre(s) parcouru(s).</p><p>Ces chiffres permettent de repérer à quelle étape la recherche bloque, sans afficher les noms saisis.</p></div>';bar.style.width='100%';percent.textContent='100 %';count.textContent='Recherche terminée · '+familyScans.toLocaleString('fr-FR')+' vérifications d’actes';return}
    const best=common[0],rel=relation(best.a.depth,best.b.depth),ancestor=nodes.get(best.key),p1name=label({first:p1.first,last:p1.last}),p2name=label({first:p2.first,last:p2.last});
    const allAncestorKeys=[...new Set([...anc1.keys(),...anc2.keys()])].filter(k=>!start1.includes(k)&&!start2.includes(k)),ordered=allAncestorKeys.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});
    let html='<div class="family-outcome"><h3>Lien familial possible retrouvé</h3><div class="family-person-pair"><div class="family-person-card">'+escHtml(p2name)+'</div><div class="family-relationship">'+escHtml(rel)+'</div><div class="family-person-card">'+escHtml(p1name)+'</div></div><p>Un ancêtre commun a été retrouvé : <b>'+escHtml(label(ancestor))+'</b>. Le résultat est établi à partir des filiations renseignées dans les actes indexés. Comme la recherche se fait par nom et prénom, vérifiez les actes pour écarter les homonymes.</p><div class="family-actions"><button type="button" class="btn" id="family-download-tree">Créer et télécharger l’arbre (PNG)</button><button type="button" class="btn sec" id="family-show-list">Voir la liste des ancêtres et leurs actes</button></div><p id="family-tree-status" class="family-muted" role="status" aria-live="polite"></p><div id="family-tree-preview" class="family-tree-preview hidden"></div><div id="family-ancestor-list" class="hidden"><h3>Ancêtres et actes correspondants</h3><p class="family-muted">Toutes les branches paternelles et maternelles retrouvées pour les deux personnes, classées chronologiquement lorsque les dates sont connues.</p>';

@@ -1215,7 +1215,8 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  const progress=$('family-progress'),bar=$('family-progress-bar'),count=$('family-progress-count'),percent=$('family-progress-percent'),result=$('family-result'),submit=$('family-search-submit');
  const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const firstTokens=v=>clean(v).split(' ').filter(Boolean);
- const nameKey=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');\n const keyOf=(first,last)=>nameKey(first)+'|'+nameKey(last);
+ const nameKey=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+ const keyOf=(first,last)=>nameKey(first)+'|'+nameKey(last);
  const editDistance=(a,b)=>{
   const x=clean(a),y=clean(b);if(x===y)return 0;
   if(Math.abs(x.length-y.length)>2)return 3;

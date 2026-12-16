@@ -1259,7 +1259,24 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  }
  function walkAncestors(nodes,start){
   const found=new Map(),queue=[{key:start,depth:0,path:[start]}],best=new Map();
-  while(queue.length){const cur=queue.shift();if(best.has(cur.key)&&best.get(cur.key)<=cur.depth)continue;best.set(cur.key,cur.depth);found.set(cur.key,cur);const node=nodes.get(cur.key);if(!node)continue;for(const p of node.parents){if(cur.path.includes(p))continue;queue.push({key:p,depth:cur.depth+1,path:[...cur.path,p]})}}
+  while(queue.length){
+   const cur=queue.shift();
+   if(best.has(cur.key)&&best.get(cur.key)<=cur.depth)continue;
+   best.set(cur.key,cur.depth);found.set(cur.key,cur);
+   const node=nodes.get(cur.key);if(!node)continue;
+   // Un même individu peut être écrit avec un prénom complet ou abrégé selon les actes.
+   // On récupère donc aussi les filiations de ses autres graphies compatibles.
+   const parentKeys=new Set(node.parents);
+   for(const alias of nodes.values()){
+    if(alias.key!==node.key&&compatibleIdentity(alias,node)){
+     for(const parentKey of alias.parents)parentKeys.add(parentKey);
+    }
+   }
+   for(const p of parentKeys){
+    if(cur.path.includes(p))continue;
+    queue.push({key:p,depth:cur.depth+1,path:[...cur.path,p]});
+   }
+  }
   return found;
  }
  function relation(d1,d2){
@@ -1349,10 +1366,11 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const total=rows.length;progress.classList.remove('family-progress-loading');progressUpdate(0,total);
    const nodes=await buildGraph(rows,progressUpdate);window.__adfFamilyNodes=nodes;
    const findRoots=person=>{
-    const exact=keyOf(person.first,person.last);
-    if(nodes.has(exact))return [exact];
     const wanted={first:person.first,last:person.last};
-    return [...nodes.values()].filter(n=>compatibleIdentity(n,wanted)).map(n=>n.key);
+    const matches=[...nodes.values()].filter(n=>compatibleIdentity(n,wanted)).map(n=>n.key);
+    const exact=keyOf(person.first,person.last);
+    if(nodes.has(exact)&&!matches.includes(exact))matches.unshift(exact);
+    return matches;
    };
    const start1=findRoots(p1),start2=findRoots(p2);
    if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';return}

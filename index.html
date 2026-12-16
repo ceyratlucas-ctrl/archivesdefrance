@@ -1215,7 +1215,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  const progress=$('family-progress'),bar=$('family-progress-bar'),count=$('family-progress-count'),percent=$('family-progress-percent'),result=$('family-result'),submit=$('family-search-submit');
  const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const firstTokens=v=>clean(v).split(' ').filter(Boolean);
- const keyOf=(first,last)=>clean(first)+'|'+clean(last);
+ const nameKey=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');\n const keyOf=(first,last)=>nameKey(first)+'|'+nameKey(last);
  const editDistance=(a,b)=>{
   const x=clean(a),y=clean(b);if(x===y)return 0;
   if(Math.abs(x.length-y.length)>2)return 3;
@@ -1230,11 +1230,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  };
  const compatibleIdentity=(a,b)=>{
   if(!a||!b)return false;
-  const la=firstTokens(a.last),lb=firstTokens(b.last),fa=firstTokens(a.first),fb=firstTokens(b.first);
-  if(!la.length||!lb.length||!fa.length||!fb.length)return false;
-  const surnameMatch=la.length===lb.length&&la.every((x,i)=>lb.some(y=>tokenMatch(x,y)));
-  const firstMatch=fa.some(x=>fb.some(y=>tokenMatch(x,y)));
-  return surnameMatch&&firstMatch;
+  return !!nameKey(a.first)&&!!nameKey(a.last)&&nameKey(a.first)===nameKey(b.first)&&nameKey(a.last)===nameKey(b.last);
  };
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const actYear=a=>{const m=String(a.naiss||'').match(/(?:^|\D)(\d{4})(?:\D|$)/)||String(a.year||'').match(/(\d{4})/);return m?Number(m[1]):null};
@@ -1413,13 +1409,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const memory1=ancestorMemory(anc1),memory2=ancestorMemory(anc2),common=[];
    const sameAncestor=(a,b)=>{
     if(!compatibleIdentity(a,b))return false;
-    const sharedDates=a.dates.filter(x=>b.dates.includes(x));
-    const placesAgree=(pa,pb)=>{const tokens=v=>v.flatMap(x=>Array.isArray(x)?x:String(x||'').split(' ')).map(clean).filter(t=>t.length>2);const aa=tokens(pa),bb=tokens(pb);return aa.some(x=>bb.includes(x))};
-    const sharedPlaces=a.places.filter(x=>b.places.some(y=>placesAgree([x],[y])));
-    const datesConflict=a.dates.length&&b.dates.length&&!sharedDates.length;
-    const placesConflict=a.places.length&&b.places.length&&!sharedPlaces.length;
-    if(datesConflict||placesConflict)return false;
-    // Si les deux branches ont au moins une donnée biographique, elle doit concorder.
+    // Seuls le prénom et le nom comptent ; les accents sont ignorés.
     return true;
    };
    for(const a of memory1)for(const b of memory2){

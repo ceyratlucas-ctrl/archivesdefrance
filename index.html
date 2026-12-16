@@ -1384,6 +1384,20 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     return matches;
    };
    const start1=findRoots(p1),start2=findRoots(p2);
+   // Indexer une seule fois tous les actes par personne, qu'elle soit sujet ou conjoint.
+   // Chaque ancêtre pourra ensuite retrouver immédiatement ses actes de naissance, mariage et décès.
+   const actsByPerson=new Map();
+   const indexAct=(first,last,act,role)=>{
+    if(!first||!last)return;
+    const key=keyOf(first,last);
+    if(!actsByPerson.has(key))actsByPerson.set(key,[]);
+    const list=actsByPerson.get(key);
+    if(!list.some(x=>String(x.act.id)===String(act.id)&&x.role===role))list.push({act,role});
+   };
+   rows.forEach(act=>{
+    indexAct(act.prenom,act.nom,act,'subject');
+    indexAct(act.epPre,act.epoux,act,'spouse');
+   });
    if(!start1.length||!start2.length){const missing=[!start1.length?'la première personne':'',!start2.length?'la deuxième personne':''].filter(Boolean).join(' et ');result.innerHTML='<div class="family-outcome"><h3>Aucun lien familial retrouvé</h3><p>Nous n’avons pas trouvé '+missing+' dans les actes actuellement indexés. De nouveaux actes seront ajoutés progressivement aux archives : vous pourrez relancer cette recherche plus tard.</p></div>';return}
    const buildPersonLineage=roots=>{
     // Pour chaque personne : rechercher tous ses actes (naissance, mariage, décès),
@@ -1403,11 +1417,11 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
       let parent=nodes.get(key);if(!parent){parent={key,first,last,parents:new Set(),acts:[],mentions:[]};nodes.set(key,parent)}
       if(!parent.mentions.some(x=>String(x.id)===String(act.id)))parent.mentions.push(act);
      };
-     for(const act of rows){
-      const subject=nameKey(act.prenom)===nameKey(person.first)&&nameKey(act.nom)===nameKey(person.last);
-      const spouse=nameKey(act.epPre)===nameKey(person.first)&&nameKey(act.epoux)===nameKey(person.last);
-      if(subject){addParent(act.prenom_pere,act.nom_pere,act);addParent(act.prenom_mere,act.nom_mere,act);if(!person.acts.some(x=>String(x.id)===String(act.id)))person.acts.push(act)}
-      if(spouse){addParent(act.ep_prenom_pere,act.ep_nom_pere,act);addParent(act.ep_prenom_mere,act.ep_nom_mere,act);if(!person.acts.some(x=>String(x.id)===String(act.id)))person.acts.push(act)}
+     for(const record of actsByPerson.get(current.key)||[]){
+      const act=record.act;
+      if(record.role==='subject'){addParent(act.prenom_pere,act.nom_pere,act);addParent(act.prenom_mere,act.nom_mere,act)}
+      if(record.role==='spouse'){addParent(act.ep_prenom_pere,act.ep_nom_pere,act);addParent(act.ep_prenom_mere,act.ep_nom_mere,act)}
+      if(!person.acts.some(x=>String(x.id)===String(act.id)))person.acts.push(act);
      }
      for(const parent of parents.values()){if(!current.path.includes(parent.key))queue.push({key:parent.key,depth:current.depth+1,path:[...current.path,parent.key]})}
     }

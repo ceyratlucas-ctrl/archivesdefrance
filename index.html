@@ -1216,12 +1216,25 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’‘`´]/g,"'").replace(/\?/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
  const firstTokens=v=>clean(v).split(' ').filter(Boolean);
  const keyOf=(first,last)=>clean(first)+'|'+clean(last);
+ const editDistance=(a,b)=>{
+  const x=clean(a),y=clean(b);if(x===y)return 0;
+  if(Math.abs(x.length-y.length)>2)return 3;
+  let prev=Array.from({length:y.length+1},(_,i)=>i);
+  for(let i=1;i<=x.length;i++){const cur=[i];for(let j=1;j<=y.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));prev=cur}
+  return prev[y.length];
+ };
+ const tokenMatch=(a,b)=>{
+  const x=clean(a),y=clean(b);if(!x||!y)return false;if(x===y)return true;
+  if(Math.min(x.length,y.length)>=5&&(x.startsWith(y)||y.startsWith(x)))return true;
+  return editDistance(x,y)<=1&&Math.min(x.length,y.length)>=4;
+ };
  const compatibleIdentity=(a,b)=>{
-  if(!a||!b||clean(a.last)!==clean(b.last))return false;
-  const ta=firstTokens(a.first),tb=firstTokens(b.first);
-  if(!ta.length||!tb.length)return false;
-  if(ta.some(x=>tb.includes(x)))return true;
-  return ta.some(x=>tb.some(y=>x.length>=5&&y.length>=5&&(x.startsWith(y)||y.startsWith(x))));
+  if(!a||!b)return false;
+  const la=firstTokens(a.last),lb=firstTokens(b.last),fa=firstTokens(a.first),fb=firstTokens(b.first);
+  if(!la.length||!lb.length||!fa.length||!fb.length)return false;
+  const surnameMatch=la.length===lb.length&&la.every((x,i)=>lb.some(y=>tokenMatch(x,y)));
+  const firstMatch=fa.some(x=>fb.some(y=>tokenMatch(x,y)));
+  return surnameMatch&&firstMatch;
  };
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const actYear=a=>{const m=String(a.naiss||'').match(/(?:^|\D)(\d{4})(?:\D|$)/)||String(a.year||'').match(/(\d{4})/);return m?Number(m[1]):null};
@@ -1393,15 +1406,16 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    // identité, actes propres (date/lieu de naissance), profondeur et chemin.
    const ancestorMemory=lineage=>[...lineage.entries()].map(([key,entry])=>{
     const node=nodes.get(key),acts=node?.acts||[];
-    const dates=acts.map(a=>a.naiss||a.epNaiss).filter(Boolean).map(v=>clean(v));
-    const places=acts.map(a=>[a.lieu||a.ep_lieu,a.lieu_dept||a.ep_lieu_dept,a.lieu_pays||a.ep_lieu_pays].filter(Boolean).map(clean).join('|')).filter(Boolean);
+    const dates=acts.map(a=>a.naiss||a.epNaiss).filter(Boolean).map(v=>{const m=String(v).match(/(?:^|\\D)(\\d{4})(?:\\D|$)/);return m?m[1]:clean(v)});
+    const places=acts.map(a=>[a.lieu||a.ep_lieu,a.lieu_dept||a.ep_lieu_dept,a.lieu_pays||a.ep_lieu_pays].filter(Boolean).map(clean).filter(Boolean));
     return {key,first:node?.first||'',last:node?.last||'',dates:[...new Set(dates)],places:[...new Set(places)],entry};
    });
    const memory1=ancestorMemory(anc1),memory2=ancestorMemory(anc2),common=[];
    const sameAncestor=(a,b)=>{
     if(!compatibleIdentity(a,b))return false;
     const sharedDates=a.dates.filter(x=>b.dates.includes(x));
-    const sharedPlaces=a.places.filter(x=>b.places.includes(x));
+    const placesAgree=(pa,pb)=>pa.some(x=>pb.some(y=>x===y||x.includes(y)||y.includes(x)||x.split(' ').some(t=>t.length>3&&y.split(' ').includes(t))));
+    const sharedPlaces=a.places.filter(x=>b.places.some(y=>placesAgree([x],[y])));
     const datesConflict=a.dates.length&&b.dates.length&&!sharedDates.length;
     const placesConflict=a.places.length&&b.places.length&&!sharedPlaces.length;
     if(datesConflict||placesConflict)return false;

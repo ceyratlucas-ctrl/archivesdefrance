@@ -1437,16 +1437,19 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    const connectFamily=(a,b)=>{if(a&&b&&a!==b){familyAdj.get(a)?.neighbors.add(b);familyAdj.get(b)?.neighbors.add(a)}};
    const isBirthAct=act=>/naissance/i.test(String(act.type||''));
    const isMarriageAct=act=>/mariage/i.test(String(act.type||''));
-   // Un enfant est rattaché à ses parents uniquement à partir de sa fiche de naissance.
-   // Un seul parent commun suffit à repérer une fratrie possible ; deux parents renforcent le lien.
-   rows.forEach(act=>{
-    if(!isBirthAct(act))return;
-    const child=addFamilyPerson(act.prenom,act.nom);
-    const father=addFamilyPerson(act.prenom_pere,act.nom_pere);
-    const mother=addFamilyPerson(act.prenom_mere,act.nom_mere);
+   // Toute filiation renseignée dans un acte peut relier un enfant à ses parents.
+   // On vérifie le sujet ET le conjoint : leurs fratries et leurs branches sont donc explorées.
+   const linkParents=(childFirst,childLast,fatherFirst,fatherLast,motherFirst,motherLast)=>{
+    const child=addFamilyPerson(childFirst,childLast);
+    const father=addFamilyPerson(fatherFirst,fatherLast);
+    const mother=addFamilyPerson(motherFirst,motherLast);
     if(child&&father){connectFamily(child,father);familyAdj.get(child).parents.add(father);familyAdj.get(father).children.add(child)}
     if(child&&mother){connectFamily(child,mother);familyAdj.get(child).parents.add(mother);familyAdj.get(mother).children.add(child)}
     if(father&&mother)connectFamily(father,mother);
+   };
+   rows.forEach(act=>{
+    linkParents(act.prenom,act.nom,act.prenom_pere,act.nom_pere,act.prenom_mere,act.nom_mere);
+    linkParents(act.epPre,act.epoux,act.ep_prenom_pere,act.ep_nom_pere,act.ep_prenom_mere,act.ep_nom_mere);
    });
    // Les conjoints sont reliés à partir des actes de mariage, sans inventer de filiation.
    rows.forEach(act=>{

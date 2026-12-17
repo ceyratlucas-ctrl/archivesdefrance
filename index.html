@@ -1639,11 +1639,11 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 (function(){
   var notes=window.ADF_RELEASE_NOTES||{
     enabled:true,
-    version:"2026-12-17-reouverture-v5",
-    intro:"Archives de France est de nouveau accessible. Voici ce qui accompagne cette remise en ligne.",
+    version:"2026-12-17-corrections-recherches-v6",
+    intro:"Cette mise à jour apporte plusieurs corrections pour rendre les recherches plus fiables et plus agréables à utiliser.",
     items:[
-      {icon:"01",title:"Réouverture du site",text:"La période de maintenance est terminée : vous pouvez retrouver les recherches et les fonctionnalités habituelles d’Archives de France."},
-      {icon:"02",title:"Un récapitulatif des nouveautés",text:"Une nouvelle présentation illustrée permet désormais de découvrir les principales nouveautés après les mises à jour du site."}
+      {icon:"01",title:"Recherche d’actes",text:"Correction de plusieurs bugs pouvant perturber la recherche et l’affichage des résultats d’actes."},
+      {icon:"02",title:"Recherche familiale",text:"Correction de plusieurs bugs dans l’analyse des actes et la recherche de liens familiaux entre deux personnes."}
     ]
   };
   if(!notes.enabled||!notes.version||!Array.isArray(notes.items)||!notes.items.length)return;

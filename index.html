@@ -1554,23 +1554,23 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 })();
 </script><!-- Récapitulatif des nouveautés : activable à chaque mise à jour -->
 <style>
-#adf-release-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(35,25,17,.58);backdrop-filter:blur(6px)}
+#adf-release-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(39,29,20,.48);backdrop-filter:blur(3px)}
 #adf-release-overlay.adf-release-open{display:flex}
-#adf-release-card{position:relative;width:min(520px,100%);max-height:min(78vh,680px);overflow:auto;background:#fbf7ef;color:#30251b;border:1px solid #c6a875;border-radius:16px;box-shadow:0 22px 65px rgba(27,18,11,.32);font-family:Georgia,'Times New Roman',serif}
-#adf-release-top{position:relative;padding:26px 30px 22px;background:linear-gradient(145deg,#493222,#715137);color:#f8f0df;text-align:center;border-bottom:3px solid #c6a875}
-.adf-release-illustration{width:68px;height:68px;margin:0 auto 13px;border:1px solid rgba(217,189,136,.7);border-radius:18px;display:grid;place-items:center;background:rgba(248,240,223,.1);color:#e8cf9f;box-shadow:inset 0 0 0 4px rgba(248,240,223,.035)}
+#adf-release-card{position:relative;width:min(510px,100%);max-height:min(78vh,680px);overflow:auto;background:#f3ead8;color:#35271b;border:1px solid #aa8758;border-radius:5px;box-shadow:0 18px 55px rgba(27,18,11,.28);font-family:Georgia,'Times New Roman',serif}
+#adf-release-top{position:relative;padding:25px 30px 22px;background:#e8dcc5;color:#493523;text-align:center;border-bottom:1px solid #b8945e}
+.adf-release-illustration{width:64px;height:64px;margin:0 auto 13px;border:1px solid #b8945e;border-radius:50%;display:grid;place-items:center;background:#f5eddf;color:#795735;box-shadow:inset 0 0 0 4px #eee2cd}
 .adf-release-illustration svg{width:43px;height:43px;display:block}
-#adf-release-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#d9bd88}
-#adf-release-title{margin:10px 0 8px;font-size:clamp(25px,5vw,36px);line-height:1.15;font-weight:600}
-#adf-release-intro{margin:0 auto;max-width:510px;color:#eadcc4;font:14px/1.65 Arial,sans-serif}
-#adf-release-content{padding:22px 28px 26px}
+#adf-release-kicker{font:700 10px/1.4 Arial,sans-serif;letter-spacing:2.2px;text-transform:uppercase;color:#80613e}
+#adf-release-title{margin:9px 0 8px;font-size:clamp(25px,5vw,34px);line-height:1.15;font-weight:600;color:#4b3422}
+#adf-release-intro{margin:0 auto;max-width:450px;color:#66533e;font:13px/1.65 Arial,sans-serif}
+#adf-release-content{padding:21px 27px 25px;background:#f8f3e9}
 #adf-release-items{display:grid;gap:13px}
-.adf-release-item{display:flex;gap:13px;align-items:flex-start;padding:14px 15px;background:#fffdf8;border:1px solid #e8dcc8;border-left:3px solid #b8945e;border-radius:10px;box-shadow:0 3px 10px rgba(65,45,27,.045)}
-.adf-release-icon{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#efe4d1;color:#684a2e;font:700 16px Arial,sans-serif}
+.adf-release-item{display:flex;gap:13px;align-items:flex-start;padding:14px 15px;background:#fdfaf4;border:1px solid #d8c6a8;border-left:2px solid #9a7448;border-radius:3px;box-shadow:none}
+.adf-release-icon{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:2px;background:#eee3d0;color:#745536;font:700 12px Georgia,serif;letter-spacing:.5px}
 .adf-release-item h3{margin:1px 0 5px;color:#4a3423;font:700 15px/1.35 Arial,sans-serif}
 .adf-release-item p{margin:0;color:#665746;font:13px/1.55 Arial,sans-serif}
 #adf-release-footer{display:flex;justify-content:center;padding-top:22px}
-#adf-release-close{border:1px solid #6c4d34;border-radius:8px;padding:12px 26px;background:#60452f;color:#fff8e9;font:700 13px Arial,sans-serif;letter-spacing:.2px;cursor:pointer;transition:background .2s,transform .2s}
+#adf-release-close{border:1px solid #795a3a;border-radius:3px;padding:12px 27px;background:#60452f;color:#f8f0df;font:700 12px Arial,sans-serif;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;transition:background .2s}
 #adf-release-close:hover{background:#795a3c;transform:translateY(-1px)}
 #adf-release-x{position:absolute;top:13px;right:15px;border:0;background:transparent;color:#f8f0df;font:26px/1 Arial,sans-serif;cursor:pointer}
 @media(max-width:520px){#adf-release-overlay{padding:12px}#adf-release-top{padding:27px 22px 20px}#adf-release-content{padding:20px 18px 24px}.adf-release-item{padding:13px}}
@@ -1584,7 +1584,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
         <path d="M16 17.5c5.8-2.8 11.2-2.5 16 1.2v24c-4.8-3.7-10.2-4-16-1.2v-24Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
         <path d="M48 17.5c-5.8-2.8-11.2-2.5-16 1.2v24c4.8-3.7 10.2-4 16-1.2v-24Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
         <path d="M21 25h7M21 30h7M37 25h7M37 30h7M32 18.5v24" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-        <path d="m9 10 1.8 3.2L14 15l-3.2 1.8L9 20l-1.8-3.2L4 15l3.2-1.8L9 10ZM53 8l1.2 2.3L57 11.5l-2.8 1.2L53 15l-1.2-2.3L49 11.5l2.8-1.2L53 8Z" fill="currentColor"/>
+        <path d="M7 52h50" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65"/>
       </svg>
     </div>
     <div id="adf-release-kicker">Archives de France · Nouveautés</div>
@@ -1605,12 +1605,14 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     version:"2026-12-17-reouverture-v2",
     intro:"Archives de France est de nouveau accessible. Voici ce qui accompagne cette remise en ligne.",
     items:[
-      {icon:"↗",title:"Réouverture du site",text:"La période de maintenance est terminée : vous pouvez retrouver les recherches et les fonctionnalités habituelles d’Archives de France."},
-      {icon:"✦",title:"Un récapitulatif des nouveautés",text:"Une nouvelle présentation illustrée permet désormais de découvrir les principales nouveautés après les mises à jour du site."}
+      {icon:"01",title:"Réouverture du site",text:"La période de maintenance est terminée : vous pouvez retrouver les recherches et les fonctionnalités habituelles d’Archives de France."},
+      {icon:"02",title:"Un récapitulatif des nouveautés",text:"Une nouvelle présentation illustrée permet désormais de découvrir les principales nouveautés après les mises à jour du site."}
     ]
   };
   if(!notes.enabled||!notes.version||!Array.isArray(notes.items)||!notes.items.length)return;
-  var key="adf-release-seen-"+String(notes.version);
+  var fingerprint=JSON.stringify({version:notes.version,intro:notes.intro,items:notes.items});
+  var hash=0;for(var hi=0;hi<fingerprint.length;hi++){hash=((hash<<5)-hash+fingerprint.charCodeAt(hi))|0;}
+  var key="adf-release-seen-"+String(notes.version)+"-"+String(hash);
   try{if(localStorage.getItem(key)==="1")return;}catch(e){}
   var overlay=document.getElementById("adf-release-overlay");
   var intro=document.getElementById("adf-release-intro");
@@ -1619,7 +1621,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
   intro.textContent=notes.intro||"Voici les principales nouveautés de cette mise à jour.";
   notes.items.forEach(function(item){
     var row=document.createElement("article");row.className="adf-release-item";
-    var icon=document.createElement("div");icon.className="adf-release-icon";icon.textContent=item.icon||"✦";
+    var icon=document.createElement("div");icon.className="adf-release-icon";icon.textContent=item.icon||"—";
     var copy=document.createElement("div");
     var heading=document.createElement("h3");heading.textContent=item.title||"Nouveauté";
     var detail=document.createElement("p");detail.textContent=item.text||"";

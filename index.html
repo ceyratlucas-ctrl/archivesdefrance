@@ -39,7 +39,8 @@ p{font:15px/1.7 Arial,sans-serif;color:var(--muted);margin:0 auto;max-width:420p
   <h1>Site en maintenance</h1>
   <p>Nous effectuons une courte intervention pour améliorer le site. Archives de France sera de nouveau accessible dans quelques instants.</p>
   <div class="rule"></div>
-  <div class="label">Réouverture dans</div>
+  <div class="label">Réouverture prévue à 16 h 30</div>
+  <div class="label" style="margin-top:8px">Temps restant</div>
   <div class="timer" role="timer" aria-live="off">
     <div class="unit"><span class="number" id="hours">00</span><small>Heures</small></div>
     <div class="unit"><span class="number" id="minutes">30</span><small>Minutes</small></div>
@@ -49,7 +50,7 @@ p{font:15px/1.7 Arial,sans-serif;color:var(--muted);margin:0 auto;max-width:420p
 </main>
 <script>
 (function(){
-  var deadline = new Date('2026-12-17T16:28:41+01:00').getTime();
+  var deadline = new Date('2026-12-17T16:30:00+01:00').getTime();
   var backupUrl = '/index-avant-maintenance-30min.html';
   var restoring = false;
   function restore(){

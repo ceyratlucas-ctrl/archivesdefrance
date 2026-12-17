@@ -1454,18 +1454,24 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     const person=addFamilyPerson(act.prenom,act.nom),spouse=addFamilyPerson(act.epPre,act.epoux);
     connectFamily(person,spouse);
    });
+   // Parcours des liens de sang dans les deux sens : parents, enfants et fratries.
+   // En passant par un parent commun, on retrouve aussi les frères/sœurs, puis leurs propres branches.
    const exploreFamily=roots=>{
-    const seen=new Set(),queue=roots.map(key=>({key,depth:0}));
+    const found=new Map(),queue=roots.map(key=>({key,depth:0,path:[key]}));
     while(queue.length){
-     const current=queue.shift();
-     if(seen.has(current.key)||current.depth>8)continue;
-     seen.add(current.key);
+     const current=queue.shift(),known=found.get(current.key);
+     if(known&&known.depth<=current.depth)continue;
+     if(current.depth>16)continue;
+     found.set(current.key,current);
      const info=familyAdj.get(current.key);
-     if(info)info.neighbors.forEach(key=>{if(!seen.has(key))queue.push({key,depth:current.depth+1})});
+     if(!info)continue;
+     const relatives=[...info.parents,...info.children];
+     relatives.forEach(key=>{if(!current.path.includes(key))queue.push({key,depth:current.depth+1,path:[...current.path,key]})});
     }
-    return seen;
+    return found;
    };
-   const familyMembers1=exploreFamily(start1),familyMembers2=exploreFamily(start2);
+   const familyPaths1=exploreFamily(start1),familyPaths2=exploreFamily(start2);
+   const familyMembers1=new Set(familyPaths1.keys()),familyMembers2=new Set(familyPaths2.keys());
    const familyMembers=new Set([...familyMembers1,...familyMembers2]);
    familyMembers.forEach(key=>{
     const info=familyAdj.get(key);if(!info)return;
@@ -1555,9 +1561,18 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    };
    // L'ancêtre commun né le plus récemment est le plus proche dans le temps.
    common.sort((x,y)=>birthYear(y.key)-birthYear(x.key)||(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth)||(Number(y.exact)-Number(x.exact)));
-   if(!common.length){const sharedFamily=[...familyMembers1].filter(key=>familyMembers2.has(key));if(sharedFamily.length){const shared=sharedFamily.map(key=>nodes.get(key)).filter(Boolean).sort((a,b)=>(b.acts||[]).length-(a.acts||[]).length)[0];result.innerHTML='<div class="family-outcome"><h3>Un lien entre les deux familles a été repéré.</h3><p>Les deux réseaux familiaux se rejoignent autour de <b>'+escHtml(label(shared))+'</b>. Ce rapprochement peut passer par une parenté ou une alliance ; les actes permettent de vérifier le lien exact.</p></div>';}else{result.innerHTML='<div class="family-outcome"><h3>Aucune relation familiale n’a encore été trouvée.</h3></div>';}bar.style.width='100%';percent.textContent='100 %';count.textContent=familyMembers.size.toLocaleString('fr-FR')+' personnes trouvées';return}
-   const best=common[0],rel=relation(best.a.depth,best.b.depth),ancestor=nodes.get(best.key),p1name=label({first:p1.first,last:p1.last}),p2name=label({first:p2.first,last:p2.last});
-   const allAncestorKeys=[...new Set([...anc1.keys(),...anc2.keys()])].filter(k=>!start1.includes(k)&&!start2.includes(k)),ordered=allAncestorKeys.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});
+   if(!common.length){
+    // Si les ascendants directs ne se croisent pas, comparer les réseaux élargis,
+    // qui comprennent les frères/sœurs et toutes les branches connues de leur famille.
+    const sharedFamily=[...familyMembers1].filter(key=>familyMembers2.has(key)).map(key=>({key,a:familyPaths1.get(key),b:familyPaths2.get(key)})).filter(x=>x.a&&x.b).sort((x,y)=>(x.a.depth+x.b.depth)-(y.a.depth+y.b.depth));
+    if(sharedFamily.length){
+     const shared=sharedFamily[0];
+     common.push({key:shared.key,a:{depth:shared.a.depth,path:shared.a.path},b:{depth:shared.b.depth,path:shared.b.path},exact:true,collateral:true});
+    }
+   }
+   if(!common.length){result.innerHTML='<div class="family-outcome"><h3>Aucune relation familiale n’a encore été trouvée.</h3><p>La recherche a aussi exploré les fratries et leurs branches lorsque les filiations étaient renseignées.</p></div>';bar.style.width='100%';percent.textContent='100 %';count.textContent=familyMembers.size.toLocaleString('fr-FR')+' personnes trouvées';return}
+   const best=common[0],rel=best.collateral?'un lien familial possible par une branche collatérale (fratrie ou parenté élargie)':relation(best.a.depth,best.b.depth),ancestor=nodes.get(best.key),p1name=label({first:p1.first,last:p1.last}),p2name=label({first:p2.first,last:p2.last});
+   const allAncestorKeys=[...new Set([...anc1.keys(),...anc2.keys(),...familyMembers])].filter(k=>!start1.includes(k)&&!start2.includes(k)),ordered=allAncestorKeys.map(k=>nodes.get(k)).filter(Boolean).sort((a,b)=>{const ya=a.acts.map(actYear).filter(Boolean),yb=b.acts.map(actYear).filter(Boolean);return (ya.length?Math.min(...ya):99999)-(yb.length?Math.min(...yb):99999)});
    let html='<div class="family-outcome"><h3>Lien familial possible retrouvé</h3><div class="family-person-pair"><div class="family-person-card">'+escHtml(p2name)+'</div><div class="family-relationship">'+escHtml(rel)+'</div><div class="family-person-card">'+escHtml(p1name)+'</div></div><p>Un ancêtre commun a été retrouvé : <b>'+escHtml(label(ancestor))+'</b>. Le résultat est établi à partir des filiations renseignées dans les actes indexés. Comme la recherche se fait par nom et prénom, vérifiez les actes pour écarter les homonymes.</p><div class="family-actions"><button type="button" class="btn" id="family-download-tree">Créer et télécharger l’arbre (PNG)</button><button type="button" class="btn sec" id="family-show-list">Voir la liste des ancêtres et leurs actes</button></div><p id="family-tree-status" class="family-muted" role="status" aria-live="polite"></p><div id="family-tree-preview" class="family-tree-preview hidden"></div><div id="family-ancestor-list" class="hidden"><h3>Ancêtres et actes correspondants</h3><p class="family-muted">Toutes les branches paternelles et maternelles retrouvées pour les deux personnes, classées chronologiquement lorsque les dates sont connues.</p>';
    ordered.forEach(n=>{const acts=[...n.acts,...n.mentions].filter((a,i,arr)=>arr.findIndex(x=>String(x.id)===String(a.id))===i).sort((a,b)=>(Number(a.year)||99999)-(Number(b.year)||99999));html+='<div class="family-ancestor"><h4>'+escHtml(label(n))+'</h4><p class="family-muted">'+(n.key===best.key?'Ancêtre commun': 'Ancêtre de l’une des deux branches')+'</p>'+(acts.length?acts.map(personActHtml).join(''):'<p class="family-muted">Aucun acte individuel retrouvé ; cette personne est mentionnée dans la filiation d’un autre acte.</p>')+'</div>'});
    html+='</div></div>';result.innerHTML=html;bar.style.width='100%';percent.textContent='100 %';count.textContent=familyMembers.size.toLocaleString('fr-FR')+' personnes trouvées';

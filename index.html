@@ -1244,6 +1244,8 @@ async function adfMapDrawAllCommunes(){
   if(!visible.length){status.textContent='Aucun département dans cette zone de la carte.';return;}
   const counts=adfMapCounts(),codes=visible.map(f=>String(f.properties.code));
   if(!adfMapLayers.communesByDept)adfMapLayers.communesByDept={};
+  const hasVisibleCommunes=Object.values(adfMapLayers.communesByDept).some(layer=>layer&&adfMap.hasLayer(layer));
+  if(!hasVisibleCommunes&&(!adfMapLayers.departments||!adfMap.hasLayer(adfMapLayers.departments)))adfMapDrawDepartments();
   Object.keys(adfMapLayers.communesByDept).forEach(code=>{if(!codes.includes(code)){const layer=adfMapLayers.communesByDept[code];if(layer&&adfMap.hasLayer(layer))adfMap.removeLayer(layer);delete adfMapLayers.communesByDept[code];}});
   // On conserve les départements tant que les premières communes ne sont pas réellement dessinées.
   Object.entries(adfMapLayers).forEach(([key,layer])=>{if(key!=='communesByDept'&&key!=='departments'&&layer&&adfMap.hasLayer(layer))adfMap.removeLayer(layer);});

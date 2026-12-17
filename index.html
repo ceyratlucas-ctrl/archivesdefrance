@@ -61,41 +61,11 @@ html.adf-act-loading,html.adf-act-loading body{overflow:hidden!important}
 html.adf-act-loading #adf-act-loader{display:block}
 html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 </style><style> .adf-commune-label{font-size:8px;font-weight:600;color:#263746;background:rgba(255,255,255,.72);border:0;box-shadow:none;padding:0 2px;white-space:nowrap}.adf-commune-label:before{display:none}</style>
-<!-- Google Analytics est chargé uniquement après consentement aux statistiques. -->
 <script>try{if(new URLSearchParams(location.search).has('act'))document.documentElement.classList.add('adf-act-loading')}catch(e){}</script>
 
-<style id="adf-cookie-styles">
-#adf-cookie-banner{position:fixed;z-index:100001;left:24px;right:24px;bottom:18px;max-width:620px;margin:0 auto;background:var(--panel,#f7f0de);color:var(--ink,#2a1f16);border:1px solid var(--line,#d5c6a5);border-radius:11px;box-shadow:0 5px 22px rgba(35,22,12,.16);padding:15px 17px;font:inherit}
-#adf-cookie-banner[hidden],#adf-cookie-settings[hidden],#adf-cookie-manage[hidden]{display:none!important}
-#adf-cookie-banner h2{font-size:16px;font-weight:700;margin:0 0 5px;color:var(--ink,#2a1f16)}
-#adf-cookie-banner p{font-size:12px;line-height:1.5;margin:0 0 11px;color:var(--mut,#6e6252)}
-#adf-cookie-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px}
-#adf-cookie-actions button,#adf-cookie-settings button{border:1px solid var(--line,#c8b78f);border-radius:7px;padding:7px 11px;font:600 12px inherit;cursor:pointer;transition:background .15s,border-color .15s}
-#adf-cookie-accept{background:var(--acc2,#6e3b2a);border-color:var(--acc2,#6e3b2a);color:#fff}
-#adf-cookie-refuse{background:transparent;color:var(--ink,#2a1f16)}
-#adf-cookie-custom{background:transparent;color:var(--acc2,#6e3b2a)}
-#adf-cookie-settings{margin-top:11px;padding-top:10px;border-top:1px solid var(--line,#c8b78f)}
-#adf-cookie-settings label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;margin:7px 0}
-#adf-cookie-settings input{accent-color:var(--acc2,#6e3b2a);margin-top:3px}
-#adf-cookie-manage{position:fixed;z-index:99990;bottom:12px;left:12px;border:1px solid var(--line,#c8b78f);border-radius:6px;background:var(--panel,#f7f0de);color:var(--mut,#6e6252);padding:5px 9px;font:500 11px inherit;box-shadow:0 1px 5px rgba(0,0,0,.08);cursor:pointer}
-@media(max-width:600px){#adf-cookie-banner{left:10px;right:10px;bottom:10px;padding:13px;border-radius:9px}#adf-cookie-actions{display:grid;grid-template-columns:1fr 1fr}#adf-cookie-actions button{width:100%;padding:8px 6px}#adf-cookie-custom{grid-column:1/-1}}
-</style></head><body>
+</head><body>
 <div id="adf-act-loader" aria-hidden="true"></div>
-<div id="adf-cookie-banner" role="dialog" aria-modal="false" aria-labelledby="adf-cookie-title" hidden>
-  <h2 id="adf-cookie-title">Votre choix concernant les cookies</h2>
-  <p>Archives de France utilise des cookies et technologies similaires nécessaires au fonctionnement du site. Avec votre accord, nous utilisons aussi Google Analytics pour mesurer la fréquentation et améliorer le site. Vous pouvez accepter, refuser ou personnaliser votre choix.</p>
-  <div id="adf-cookie-actions">
-    <button id="adf-cookie-accept" type="button">Tout accepter</button>
-    <button id="adf-cookie-refuse" type="button">Tout refuser</button>
-    <button id="adf-cookie-custom" type="button">Personnaliser</button>
-  </div>
-  <div id="adf-cookie-settings" hidden>
-    <label><input type="checkbox" checked disabled> Cookies nécessaires au fonctionnement (toujours actifs)</label>
-    <label><input id="adf-cookie-analytics" type="checkbox"> Statistiques de fréquentation (Google Analytics)</label>
-    <div id="adf-cookie-actions" style="margin-top:10px"><button id="adf-cookie-save" type="button">Enregistrer mon choix</button></div>
-  </div>
-</div>
-<button id="adf-cookie-manage" type="button" hidden>Gérer les cookies</button>
+
 
 <header><div class="wrap hd"><nav><button data-go="home">Accueil</button><button data-go="history">Histoire des communes</button><button data-go="map">Carte</button><button data-go="family">Recherche familiale</button><button data-go="contact">Contact</button><span id="account-menu-wrap" style="position:relative;display:inline-block"><button id="account-nav" type="button">Se connecter</button><div id="account-menu" class="account-dropdown hidden"><div class="account-dropdown-head">MON ESPACE</div><button class="account-menu-item" type="button" data-account-view="acts"><span><b>Mes actes</b><small>Vos actes favoris</small></span></button><button class="account-menu-item" type="button" data-account-view="photos"><span><b>Mes photos</b><small>Vos photos favorites</small></span></button><button class="account-menu-item" type="button" data-account-view="alerts"><span><b>Mes alertes</b><small>Familles et communes suivies</small></span></button><div class="account-menu-divider"></div><button class="account-menu-item account-menu-logout" type="button" id="account-menu-logout"><span><b>Se déconnecter</b></span></button></div></span></nav></div></header>
 <section class="hero"><svg id="logo" class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b86c"/><stop offset="1" stop-color="#b9803f"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#2a1a10cc" stroke="url(#lg)" stroke-width="2.5"/><g transform="translate(0 5)"><path d="M14 41c7-3 12-3 18 1V24c-6-4-11-4-18-1z" fill="url(#lg)"/><path d="M50 41c-7-3-12-3-18 1V24c6-4 11-4 18-1z" fill="url(#lg)" opacity=".8"/></g><path d="M32 9l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#f4ead2"/></svg><a href="#" id="home"><h1>Archives de France</h1></a><div class="rule"></div><p>Retrouvez vos ancêtres dans les registres d’état civil de chaque commune de France, année par année.</p></section>
@@ -1696,45 +1666,5 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 })();
 </script>
 
-<script id="adf-cookie-consent">
-(function(){
-  var KEY="adf-cookie-consent-v1";
-  var banner=document.getElementById("adf-cookie-banner");
-  var settings=document.getElementById("adf-cookie-settings");
-  var analytics=document.getElementById("adf-cookie-analytics");
-  var manage=document.getElementById("adf-cookie-manage");
-  if(!banner||!settings||!analytics||!manage)return;
-  function read(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null;}catch(e){return null;}}
-  function loadAnalytics(){
-    if(window.adfAnalyticsLoaded)return;
-    window.adfAnalyticsLoaded=true;
-    window.dataLayer=window.dataLayer||[];
-    window.gtag=function(){window.dataLayer.push(arguments);};
-    window.gtag("js",new Date());
-    window.gtag("config","G-KJ46D19MCH");
-    var tag=document.createElement("script");
-    tag.async=true;tag.src="https://www.googletagmanager.com/gtag/js?id=G-KJ46D19MCH";
-    document.head.appendChild(tag);
-  }
-  function save(allowAnalytics){
-    var choice={necessary:true,analytics:!!allowAnalytics,updatedAt:new Date().toISOString()};
-    try{localStorage.setItem(KEY,JSON.stringify(choice));}catch(e){}
-    if(choice.analytics)loadAnalytics();
-    banner.hidden=true;settings.hidden=true;manage.hidden=false;
-  }
-  function open(){
-    var choice=read();
-    analytics.checked=!!(choice&&choice.analytics);
-    settings.hidden=true;banner.hidden=false;manage.hidden=true;
-  }
-  var existing=read();
-  if(existing){if(existing.analytics)loadAnalytics();manage.hidden=false;}
-  else{banner.hidden=false;}
-  document.getElementById("adf-cookie-accept").addEventListener("click",function(){save(true);});
-  document.getElementById("adf-cookie-refuse").addEventListener("click",function(){save(false);});
-  document.getElementById("adf-cookie-custom").addEventListener("click",function(){settings.hidden=false;});
-  document.getElementById("adf-cookie-save").addEventListener("click",function(){save(analytics.checked);});
-  manage.addEventListener("click",open);
-})();
-</script></body></html>
+</body></html>
 <!-- restore working version after cancelled map change -->

@@ -830,6 +830,8 @@ function viewerHTML(a,canEdit=false,returnToHistory=false,navIds=[]){
 #adf-release-overlay.adf-release-open{display:flex}
 #adf-release-card{position:relative;width:min(680px,100%);max-height:min(86vh,850px);overflow:auto;background:#f5efe3;color:#30251b;border:1px solid #b8945e;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.38);font-family:Georgia,'Times New Roman',serif}
 #adf-release-top{padding:30px 34px 22px;background:linear-gradient(135deg,#3b2a1e,#60452f);color:#f8f0df;text-align:center}
+.adf-release-illustration{width:76px;height:76px;margin:0 auto 15px;border:1px solid rgba(217,189,136,.55);border-radius:50%;display:grid;place-items:center;background:rgba(248,240,223,.09);color:#e4c995}
+.adf-release-illustration svg{width:43px;height:43px;display:block}
 #adf-release-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#d9bd88}
 #adf-release-title{margin:10px 0 8px;font-size:clamp(25px,5vw,36px);line-height:1.15;font-weight:600}
 #adf-release-intro{margin:0 auto;max-width:510px;color:#eadcc4;font:14px/1.65 Arial,sans-serif}
@@ -848,7 +850,16 @@ function viewerHTML(a,canEdit=false,returnToHistory=false,navIds=[]){
 <div id="adf-release-overlay" aria-hidden="true">
   <section id="adf-release-card" role="dialog" aria-modal="true" aria-labelledby="adf-release-title">
     <div id="adf-release-top">
-      <div id="adf-release-kicker">Archives de France · Nouveautés</div>
+      <div class="adf-release-illustration" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 48.5h48M13 44.5h38" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M16 17.5c5.8-2.8 11.2-2.5 16 1.2v24c-4.8-3.7-10.2-4-16-1.2v-24Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M48 17.5c-5.8-2.8-11.2-2.5-16 1.2v24c4.8-3.7 10.2-4 16-1.2v-24Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M21 25h7M21 30h7M37 25h7M37 30h7M32 18.5v24" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="m9 10 1.8 3.2L14 15l-3.2 1.8L9 20l-1.8-3.2L4 15l3.2-1.8L9 10ZM53 8l1.2 2.3L57 11.5l-2.8 1.2L53 15l-1.2-2.3L49 11.5l2.8-1.2L53 8Z" fill="currentColor"/>
+      </svg>
+    </div>
+    <div id="adf-release-kicker">Archives de France · Nouveautés</div>
       <h2 id="adf-release-title">Le site a évolué !</h2>
       <p id="adf-release-intro"></p>
       <button id="adf-release-x" type="button" aria-label="Fermer">×</button>

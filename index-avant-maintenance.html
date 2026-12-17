@@ -823,7 +823,76 @@ function viewerHTML(a,canEdit=false,returnToHistory=false,navIds=[]){
 <div class="photo-heading" style="${isPhoto?'':'display:none'}"><h1>${esc(a.nom||a.type||'Photographie')}</h1></div><div class="photo-meta" id="photo-meta" data-deptcode="${esc(a.dept||'')}" data-region="${esc(a.region||a.regionName||'')}" style="${isPhoto?'':'display:none'}"><span><b>Région</b><i id="photo-region">${esc(a.region||a.regionName||'Chargement…')}</i></span><span><b>Département</b><i>${esc(a.deptName||a.dept||'')}</i></span><span><b>Commune</b><i>${esc(a.commune||'')}</i></span></div><div class="main"><aside class="fiche"><h2>Informations sur le document</h2>${canEdit?'<div class="edit-fields"><div class="edit-field"><label>ID de l’acte</label><input value="'+esc(formatActId(a.id))+'" readonly></div>'+EDIT_FIELDS.map(([key,label])=>key==="__section"?'<div class="full index-section"><b>'+esc(label)+'</b></div>':'<div class="edit-field"><label>'+esc(label)+'</label><input type="text" data-edit-field="'+esc(key)+'" data-original="'+esc(a[key]??'')+'" value="'+esc(a[key]??'')+'"></div>').join('')+'<div class="edit-actions"><button type="button" id="cancel-act-changes">Annuler les modifications</button><button type="button" id="save-act-changes">Sauvegarder les modifications</button><span id="edit-act-status" role="status"></span></div></div>': '<dl>'+rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl>'}</aside>
 <div id="stage"><button id="favorite-act" class="favorite-heart" type="button" aria-label="Ajouter aux favoris" title="Ajouter aux favoris">♡</button>${a.image?`<img id="im" crossorigin="anonymous" src="${a.image}" alt="Document" draggable="false">`:'<div class="none">Aucune image n’est associée à ce document. Le bouton « Télécharger » enregistre la fiche en PNG.</div>'}</div></div>
 <div id="result-nav" style="display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:20;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100% - 20px);margin:0;padding:3px 6px;background:#2a1a10eF;border:1px solid #d9b86c;border-radius:999px;box-shadow:0 3px 12px #0006"><button type="button" id="result-prev" aria-label="Résultat précédent" style="font:normal 25px/1 Georgia,serif;color:#f4ead2;background:transparent;border:0;border-radius:999px;width:36px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer">‹</button><span id="result-position" style="font:12px Arial,sans-serif;letter-spacing:.4px;color:#f4ead2;min-width:54px;text-align:center;font-variant-numeric:tabular-nums"></span><button type="button" id="result-next" aria-label="Résultat suivant" style="font:normal 25px/1 Georgia,serif;color:#f4ead2;background:transparent;border:0;border-radius:999px;width:36px;height:32px;padding:0;display:grid;place-items:center;cursor:pointer">›</button></div>
-<script>(${viewerMain.toString()})()<\/script><script>(${viewerEnq.toString()})()<\/script><script>(function(){const ids=JSON.parse(document.body.dataset.nav||'[]'),id=document.body.dataset.actid,i=ids.indexOf(id),box=document.getElementById('result-nav'),stage=document.getElementById('stage');if(ids.length<2||i<0)return;box.style.display='flex';document.getElementById('result-position').textContent=(i+1)+' / '+ids.length;function center(){if(!stage)return;const r=stage.getBoundingClientRect();box.style.left=(r.left+r.width/2)+'px'}center();addEventListener('resize',center);document.getElementById('result-prev').style.visibility=i===0?'hidden':'visible';document.getElementById('result-next').style.visibility=i===ids.length-1?'hidden':'visible';function go(n){if(n<0||n>=ids.length)return;const q=new URLSearchParams(location.search);q.set('act',ids[n]);const frame=document.createElement('iframe');frame.title='Chargement du document suivant';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;visibility:hidden;background:transparent';document.body.appendChild(frame);let elapsed=0;const timer=setInterval(()=>{elapsed+=60;try{const d=frame.contentDocument;if(d&&d.body&&String(d.body.dataset.actid||'')===String(ids[n])){clearInterval(timer);frame.style.visibility='visible';return}}catch(e){}if(elapsed>30000){clearInterval(timer);frame.remove();alert('Impossible de charger cet acte. Réessaie.')}},60);frame.src=location.pathname+'?'+q.toString()}document.getElementById('result-prev').onclick=()=>go(i-1);document.getElementById('result-next').onclick=()=>go(i+1)})()<\/script></body></html>`}
+<script>(${viewerMain.toString()})()<\/script><script>(${viewerEnq.toString()})()<\/script><script>(function(){const ids=JSON.parse(document.body.dataset.nav||'[]'),id=document.body.dataset.actid,i=ids.indexOf(id),box=document.getElementById('result-nav'),stage=document.getElementById('stage');if(ids.length<2||i<0)return;box.style.display='flex';document.getElementById('result-position').textContent=(i+1)+' / '+ids.length;function center(){if(!stage)return;const r=stage.getBoundingClientRect();box.style.left=(r.left+r.width/2)+'px'}center();addEventListener('resize',center);document.getElementById('result-prev').style.visibility=i===0?'hidden':'visible';document.getElementById('result-next').style.visibility=i===ids.length-1?'hidden':'visible';function go(n){if(n<0||n>=ids.length)return;const q=new URLSearchParams(location.search);q.set('act',ids[n]);const frame=document.createElement('iframe');frame.title='Chargement du document suivant';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;visibility:hidden;background:transparent';document.body.appendChild(frame);let elapsed=0;const timer=setInterval(()=>{elapsed+=60;try{const d=frame.contentDocument;if(d&&d.body&&String(d.body.dataset.actid||'')===String(ids[n])){clearInterval(timer);frame.style.visibility='visible';return}}catch(e){}if(elapsed>30000){clearInterval(timer);frame.remove();alert('Impossible de charger cet acte. Réessaie.')}},60);frame.src=location.pathname+'?'+q.toString()}document.getElementById('result-prev').onclick=()=>go(i-1);document.getElementById('result-next').onclick=()=>go(i+1)})()<\/script>
+<!-- Récapitulatif des nouveautés : activable à chaque mise à jour -->
+<style>
+#adf-release-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(35,25,17,.72);backdrop-filter:blur(4px)}
+#adf-release-overlay.adf-release-open{display:flex}
+#adf-release-card{position:relative;width:min(680px,100%);max-height:min(86vh,850px);overflow:auto;background:#f5efe3;color:#30251b;border:1px solid #b8945e;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.38);font-family:Georgia,'Times New Roman',serif}
+#adf-release-top{padding:30px 34px 22px;background:linear-gradient(135deg,#3b2a1e,#60452f);color:#f8f0df;text-align:center}
+#adf-release-kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#d9bd88}
+#adf-release-title{margin:10px 0 8px;font-size:clamp(25px,5vw,36px);line-height:1.15;font-weight:600}
+#adf-release-intro{margin:0 auto;max-width:510px;color:#eadcc4;font:14px/1.65 Arial,sans-serif}
+#adf-release-content{padding:25px 34px 30px}
+#adf-release-items{display:grid;gap:13px}
+.adf-release-item{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;background:#fffaf1;border:1px solid #e4d6bd;border-radius:12px}
+.adf-release-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#eadcc4;color:#684a2e;font:700 17px Arial,sans-serif}
+.adf-release-item h3{margin:1px 0 5px;color:#4a3423;font:700 15px/1.35 Arial,sans-serif}
+.adf-release-item p{margin:0;color:#665746;font:13px/1.55 Arial,sans-serif}
+#adf-release-footer{display:flex;justify-content:center;padding-top:22px}
+#adf-release-close{border:0;border-radius:999px;padding:12px 25px;background:#60452f;color:#fff8e9;font:700 13px Arial,sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+#adf-release-close:hover{background:#795a3c;transform:translateY(-1px)}
+#adf-release-x{position:absolute;top:13px;right:15px;border:0;background:transparent;color:#f8f0df;font:26px/1 Arial,sans-serif;cursor:pointer}
+@media(max-width:520px){#adf-release-overlay{padding:12px}#adf-release-top{padding:27px 22px 20px}#adf-release-content{padding:20px 18px 24px}.adf-release-item{padding:13px}}
+</style>
+<div id="adf-release-overlay" aria-hidden="true">
+  <section id="adf-release-card" role="dialog" aria-modal="true" aria-labelledby="adf-release-title">
+    <div id="adf-release-top">
+      <div id="adf-release-kicker">Archives de France · Nouveautés</div>
+      <h2 id="adf-release-title">Le site a évolué !</h2>
+      <p id="adf-release-intro"></p>
+      <button id="adf-release-x" type="button" aria-label="Fermer">×</button>
+    </div>
+    <div id="adf-release-content">
+      <div id="adf-release-items"></div>
+      <div id="adf-release-footer"><button id="adf-release-close" type="button">Découvrir le site</button></div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  var notes=window.ADF_RELEASE_NOTES||{
+    enabled:false,
+    version:"",
+    intro:"",
+    items:[]
+  };
+  if(!notes.enabled||!notes.version||!Array.isArray(notes.items)||!notes.items.length)return;
+  var key="adf-release-seen-"+String(notes.version);
+  try{if(localStorage.getItem(key)==="1")return;}catch(e){}
+  var overlay=document.getElementById("adf-release-overlay");
+  var intro=document.getElementById("adf-release-intro");
+  var list=document.getElementById("adf-release-items");
+  if(!overlay||!intro||!list)return;
+  intro.textContent=notes.intro||"Voici les principales nouveautés de cette mise à jour.";
+  notes.items.forEach(function(item){
+    var row=document.createElement("article");row.className="adf-release-item";
+    var icon=document.createElement("div");icon.className="adf-release-icon";icon.textContent=item.icon||"✦";
+    var copy=document.createElement("div");
+    var heading=document.createElement("h3");heading.textContent=item.title||"Nouveauté";
+    var detail=document.createElement("p");detail.textContent=item.text||"";
+    copy.appendChild(heading);copy.appendChild(detail);row.appendChild(icon);row.appendChild(copy);list.appendChild(row);
+  });
+  function close(){overlay.classList.remove("adf-release-open");overlay.setAttribute("aria-hidden","true");document.body.style.overflow="";}
+  document.getElementById("adf-release-close").addEventListener("click",close);
+  document.getElementById("adf-release-x").addEventListener("click",close);
+  overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
+  try{localStorage.setItem(key,"1");}catch(e){}
+  overlay.classList.add("adf-release-open");overlay.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+})();
+</script>
+
+</body></html>`}
 function anchorSave(b,fn){const u=URL.createObjectURL(b),el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();setTimeout(()=>{el.remove();URL.revokeObjectURL(u)},4000)}
 async function saveFile(data,fn){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});return}}catch(e){if(e&&e.code==='declined')return}anchorSave(data instanceof Blob?data:new Blob([data]),fn)}
 addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='adf-dl'||!(m.blob instanceof Blob))return;try{e.source.postMessage({t:'adf-ack'},'*')}catch{}saveFile(m.blob,String(m.fn||'acte.png'))});

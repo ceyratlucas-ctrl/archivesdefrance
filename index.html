@@ -1464,7 +1464,6 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
     while(queue.length){
      const current=queue.shift(),known=found.get(current.key);
      if(known&&known.depth<=current.depth)continue;
-     if(current.depth>16)continue;
      found.set(current.key,current);
      const info=familyAdj.get(current.key);
      if(!info)continue;

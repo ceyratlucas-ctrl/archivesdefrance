@@ -65,20 +65,20 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 <script>try{if(new URLSearchParams(location.search).has('act'))document.documentElement.classList.add('adf-act-loading')}catch(e){}</script>
 
 <style id="adf-cookie-styles">
-#adf-cookie-banner{position:fixed;z-index:100001;left:20px;right:20px;bottom:20px;max-width:760px;margin:0 auto;background:#f7f0de;color:#2a1f16;border:2px solid #8a5a2b;border-radius:16px;box-shadow:0 12px 40px rgba(35,22,12,.28);padding:20px;font:inherit}
+#adf-cookie-banner{position:fixed;z-index:100001;left:24px;right:24px;bottom:18px;max-width:620px;margin:0 auto;background:var(--panel,#f7f0de);color:var(--ink,#2a1f16);border:1px solid var(--line,#d5c6a5);border-radius:11px;box-shadow:0 5px 22px rgba(35,22,12,.16);padding:15px 17px;font:inherit}
 #adf-cookie-banner[hidden],#adf-cookie-settings[hidden],#adf-cookie-manage[hidden]{display:none!important}
-#adf-cookie-banner h2{font-size:20px;margin:0 0 8px;color:#2a1f16}
-#adf-cookie-banner p{font-size:14px;line-height:1.5;margin:0 0 14px;color:#4e4031}
-#adf-cookie-actions{display:flex;flex-wrap:wrap;gap:9px}
-#adf-cookie-actions button,#adf-cookie-settings button{border:1px solid #8a5a2b;border-radius:9px;padding:10px 15px;font:600 14px inherit;cursor:pointer}
-#adf-cookie-accept{background:#6e3b2a;color:#fff}
-#adf-cookie-refuse{background:#fffaf0;color:#2a1f16}
-#adf-cookie-custom{background:#e8dcc2;color:#2a1f16}
-#adf-cookie-settings{margin-top:14px;padding-top:13px;border-top:1px solid #c8b78f}
-#adf-cookie-settings label{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;margin:8px 0}
-#adf-cookie-settings input{accent-color:#6e3b2a;margin-top:3px}
-#adf-cookie-manage{position:fixed;z-index:99990;bottom:12px;left:12px;border:1px solid #8a5a2b;border-radius:20px;background:#f7f0de;color:#2a1f16;padding:7px 12px;font:600 12px inherit;box-shadow:0 2px 8px #0002;cursor:pointer}
-@media(max-width:600px){#adf-cookie-banner{left:10px;right:10px;bottom:10px;padding:16px}#adf-cookie-actions{display:grid;grid-template-columns:1fr}#adf-cookie-actions button{width:100%}}
+#adf-cookie-banner h2{font-size:16px;font-weight:700;margin:0 0 5px;color:var(--ink,#2a1f16)}
+#adf-cookie-banner p{font-size:12px;line-height:1.5;margin:0 0 11px;color:var(--mut,#6e6252)}
+#adf-cookie-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px}
+#adf-cookie-actions button,#adf-cookie-settings button{border:1px solid var(--line,#c8b78f);border-radius:7px;padding:7px 11px;font:600 12px inherit;cursor:pointer;transition:background .15s,border-color .15s}
+#adf-cookie-accept{background:var(--acc2,#6e3b2a);border-color:var(--acc2,#6e3b2a);color:#fff}
+#adf-cookie-refuse{background:transparent;color:var(--ink,#2a1f16)}
+#adf-cookie-custom{background:transparent;color:var(--acc2,#6e3b2a)}
+#adf-cookie-settings{margin-top:11px;padding-top:10px;border-top:1px solid var(--line,#c8b78f)}
+#adf-cookie-settings label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.45;margin:7px 0}
+#adf-cookie-settings input{accent-color:var(--acc2,#6e3b2a);margin-top:3px}
+#adf-cookie-manage{position:fixed;z-index:99990;bottom:12px;left:12px;border:1px solid var(--line,#c8b78f);border-radius:6px;background:var(--panel,#f7f0de);color:var(--mut,#6e6252);padding:5px 9px;font:500 11px inherit;box-shadow:0 1px 5px rgba(0,0,0,.08);cursor:pointer}
+@media(max-width:600px){#adf-cookie-banner{left:10px;right:10px;bottom:10px;padding:13px;border-radius:9px}#adf-cookie-actions{display:grid;grid-template-columns:1fr 1fr}#adf-cookie-actions button{width:100%;padding:8px 6px}#adf-cookie-custom{grid-column:1/-1}}
 </style></head><body>
 <div id="adf-act-loader" aria-hidden="true"></div>
 <div id="adf-cookie-banner" role="dialog" aria-modal="false" aria-labelledby="adf-cookie-title" hidden>

@@ -1243,11 +1243,22 @@ async function adfMapDrawAllCommunes(){
   if(adfMapSelectedDept){const selected=all.find(f=>String(f.properties.code)===String(adfMapSelectedDept));if(selected&&!visible.some(f=>String(f.properties.code)===String(adfMapSelectedDept)))visible.push(selected);}
   if(!visible.length){status.textContent='Aucun département dans cette zone de la carte.';return;}
   const codes=visible.map(f=>String(f.properties.code));
-  status.textContent='Chargement des communes…';
-  const datasets=await Promise.all(codes.map(code=>adfMapEnsureCommunes(code)));
+  status.textContent='Chargement des communes ('+codes.length+' départements)…';
+  const datasets=[],failed=[];
+  // Chargement par petits groupes : une panne ne bloque jamais les autres départements.
+  for(let i=0;i<codes.length;i+=4){
+   if(token!==adfMapDrawToken)return;
+   const batch=codes.slice(i,i+4),settled=await Promise.allSettled(batch.map(code=>adfMapEnsureCommunes(code)));
+   settled.forEach((result,j)=>{
+    if(result.status==='fulfilled'){
+     const code=batch[j],normalized=(result.value.features||[]).map(feature=>{feature.properties=feature.properties||{};if(!feature.properties.codeDepartement)feature.properties.codeDepartement=code;return feature;});
+     datasets.push({code,features:normalized});
+    }else failed.push(batch[j]);
+   });
+  }
   if(token!==adfMapDrawToken||adfMap.getZoom()<8.1)return;
   const features=datasets.flatMap(d=>d.features||[]);
-  if(!features.length)throw new Error('Aucun contour communal reçu.');
+  if(!features.length)throw new Error('Aucun contour communal reçu. Vérifie la connexion puis réessaie.');
   const dataCommunes={type:'FeatureCollection',features},counts=adfMapCounts();
   const vals=features.map(f=>{const p=f.properties||{},d=String(p.codeDepartement||'');return counts.commune[d+'|'+adfMapNorm(p.nom)]||0;}),max=Math.max(1,...vals);
   Object.values(adfMapLayers).forEach(layer=>{if(layer&&adfMap.hasLayer(layer))adfMap.removeLayer(layer)});
@@ -1255,7 +1266,8 @@ async function adfMapDrawAllCommunes(){
   adfMapLegend(max);
   adfMapLayers.communes=L.geoJSON(dataCommunes,{style:f=>{const p=f.properties||{},d=String(p.codeDepartement||'');return adfMapStyle(counts.commune[d+'|'+adfMapNorm(p.nom)]||0,max);},onEachFeature:(f,l)=>{const p=f.properties||{},dept=String(p.codeDepartement||''),name=p.nom||'Commune',c=counts.commune[dept+'|'+adfMapNorm(name)]||0;l.bindTooltip(name,{permanent:adfMap.getZoom()>=10.5,direction:'center',className:'adf-commune-label',opacity:.9});l.bindPopup('<b>'+esc(name)+'</b><br>'+c+' acte(s) indexé(s)<br><small>Cliquer pour consulter les actes</small>');l.on('click',()=>adfMapSelectCommune(dept,name));}}).addTo(adfMap);
   adfMapLayers.deptBorders=L.geoJSON({type:'FeatureCollection',features:visible},{style:()=>({color:'#111',weight:2.4,opacity:1,fill:false,fillOpacity:0,interactive:false})}).addTo(adfMap);
-  status.textContent='Communes affichées pour '+codes.length+' département(s). Zoome davantage pour mieux les distinguer.';
+  status.textContent='Communes affichées pour '+datasets.length+'/'+codes.length+' département(s).'+(failed.length?' Chargement à relancer pour : '+failed.join(', ')+'.':'');
+  if(failed.length)setTimeout(()=>{if(adfMap&&adfMap.getZoom()>=8.1){failed.forEach(code=>adfMapEnsureCommunes(code).catch(()=>{}));adfMapDrawAllCommunes();}},1800);
  }catch(e){if(token===adfMapDrawToken)status.textContent='Impossible de charger les communes : '+e.message;}
 }
 async function adfMapDrawWorld(){if(!adfMapWorld){try{adfMapWorld=await adfMapJson('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson');}catch(e){$('adf-map-status').textContent='Carte du monde indisponible : '+e.message;return;}}if(adfMap.getZoom()>=3.5)return;const total=adfMapCounts().total;adfMapLayers.world=L.geoJSON(adfMapWorld,{style:f=>{const p=f.properties||{},iso=p.ISO_A3||p.ADM0_A3||p.iso_a3;const isFrance=iso==='FRA'||p.ADMIN==='France'||p.name==='France';return {color:'#fff',weight:.6,fillColor:isFrance?adfMapColor(total,total):'#dce2e6',fillOpacity:.85}},onEachFeature:(f,l)=>{const p=f.properties||{},iso=p.ISO_A3||p.ADM0_A3||p.iso_a3,name=p.ADMIN||p.name||p.NAME||'Pays';l.bindTooltip(name);l.on('click',()=>{if(!iso||iso==='-99')return;adfMapSelectedCountry=iso;adfMapSelectedDept=null;adfMap.fitBounds(l.getBounds(),{maxZoom:5.8});adfMapRefreshLevel();});}}).addTo(adfMap);}

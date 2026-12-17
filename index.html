@@ -1243,35 +1243,35 @@ async function adfMapDrawAllCommunes(){
   if(adfMapSelectedDept){const selected=all.find(f=>String(f.properties.code)===String(adfMapSelectedDept));if(selected&&!visible.some(f=>String(f.properties.code)===String(adfMapSelectedDept)))visible.push(selected);}
   if(!visible.length){status.textContent='Aucun département dans cette zone de la carte.';return;}
   const counts=adfMapCounts(),codes=visible.map(f=>String(f.properties.code));
-  // En zoom communal, on retire immédiatement les anciennes couches départementales.
-  Object.values(adfMapLayers).forEach(layer=>{if(layer&&layer!==adfMapLayers.communesByDept&&adfMap.hasLayer(layer))adfMap.removeLayer(layer)});
   if(!adfMapLayers.communesByDept)adfMapLayers.communesByDept={};
   Object.keys(adfMapLayers.communesByDept).forEach(code=>{if(!codes.includes(code)){const layer=adfMapLayers.communesByDept[code];if(layer&&adfMap.hasLayer(layer))adfMap.removeLayer(layer);delete adfMapLayers.communesByDept[code];}});
-  const missing=codes.filter(code=>!adfMapCommuneCache[code]&&!adfMapCommunePromises[code]);
+  // On conserve les départements tant que les premières communes ne sont pas réellement dessinées.
+  Object.entries(adfMapLayers).forEach(([key,layer])=>{if(key!=='communesByDept'&&key!=='departments'&&layer&&adfMap.hasLayer(layer))adfMap.removeLayer(layer);});
   status.textContent='Chargement des communes de '+codes.length+' département(s)…';
   let completed=0,failed=[];
   const drawDept=(code,data)=>{
-   if(token!==adfMapDrawToken||!adfMap||adfMap.getZoom()<8.1)return;
-   const source=(data.features||[]).map(feature=>{feature.properties=feature.properties||{};if(!feature.properties.codeDepartement)feature.properties.codeDepartement=code;return feature;});
-   if(!source.length){failed.push(code);return;}
-   const old=adfMapLayers.communesByDept[code];if(old&&adfMap.hasLayer(old))adfMap.removeLayer(old);
+   if(token!==adfMapDrawToken||!adfMap||adfMap.getZoom()<8.1)return false;
+   const source=(data.features||[]).filter(f=>f&&f.geometry).map(feature=>{feature.properties=feature.properties||{};if(!feature.properties.codeDepartement)feature.properties.codeDepartement=code;return feature;});
+   if(!source.length){failed.push(code);return false;}
    const max=Math.max(1,...source.map(f=>{const p=f.properties||{};return counts.commune[code+'|'+adfMapNorm(p.nom)]||0;}));
-   adfMapLayers.communesByDept[code]=L.geoJSON({type:'FeatureCollection',features:source},{style:f=>{const p=f.properties||{};return adfMapStyle(counts.commune[code+'|'+adfMapNorm(p.nom)]||0,max);},onEachFeature:(f,l)=>{const p=f.properties||{},name=p.nom||'Commune',c=counts.commune[code+'|'+adfMapNorm(name)]||0;l.bindTooltip(name,{permanent:adfMap.getZoom()>=10.5,direction:'center',className:'adf-commune-label',opacity:.9});l.bindPopup('<b>'+esc(name)+'</b><br>'+c+' acte(s) indexé(s)<br><small>Cliquer pour consulter les actes</small>');l.on('click',()=>adfMapSelectCommune(code,name));}}).addTo(adfMap);
-   // Dès que les premières communes sont visibles, les anciens polygones départementaux ne doivent plus les recouvrir.
-   if(adfMapLayers.departments&&adfMap.hasLayer(adfMapLayers.departments))adfMap.removeLayer(adfMapLayers.departments);
+   const next=L.geoJSON({type:'FeatureCollection',features:source},{style:f=>{const p=f.properties||{};return adfMapStyle(counts.commune[code+'|'+adfMapNorm(p.nom)]||0,max);},onEachFeature:(f,l)=>{const p=f.properties||{},name=p.nom||'Commune',c=counts.commune[code+'|'+adfMapNorm(name)]||0;l.bindTooltip(name,{permanent:adfMap.getZoom()>=10.5,direction:'center',className:'adf-commune-label',opacity:.9});l.bindPopup('<b>'+esc(name)+'</b><br>'+c+' acte(s) indexé(s)<br><small>Cliquer pour consulter les actes</small>');l.on('click',()=>adfMapSelectCommune(code,name));}});
+   next.addTo(adfMap);
+   const old=adfMapLayers.communesByDept[code];if(old&&adfMap.hasLayer(old))adfMap.removeLayer(old);
+   adfMapLayers.communesByDept[code]=next;
    completed++;
+   // Le fond départemental ne disparaît qu'après l'arrivée d'au moins une vraie couche communale.
+   if(adfMapLayers.departments&&adfMap.hasLayer(adfMapLayers.departments))adfMap.removeLayer(adfMapLayers.departments);
    status.textContent='Communes chargées : '+completed+'/'+codes.length+' départements.'+(failed.length?' Échec pour : '+failed.join(', '):'');
+   return true;
   };
-  // Chaque département est téléchargé et dessiné dès sa réponse : aucun département lent ne bloque les autres.
   await Promise.all(codes.map(async code=>{
    try{
     const data=await adfMapEnsureCommunes(code);
-    if(token!==adfMapDrawToken)return;
-    drawDept(code,data);
-   }catch(e){if(token===adfMapDrawToken){failed.push(code);status.textContent='Communes chargées : '+completed+'/'+codes.length+' départements. En attente : '+failed.join(', ');}}
+    if(token===adfMapDrawToken)drawDept(code,data);
+   }catch(e){if(token===adfMapDrawToken){failed.push(code);status.textContent='Communes chargées : '+completed+'/'+codes.length+' départements. Échec : '+failed.join(', ');}}
   }));
   if(token!==adfMapDrawToken)return;
-  if(completed===0)throw new Error('Aucun contour communal reçu pour cette zone.');
+  if(completed===0){status.textContent='Les contours communaux ne sont pas encore disponibles. Les départements restent affichés ; déplacez légèrement la carte ou réessayez.';return;}
   status.textContent='Communes affichées pour '+completed+'/'+codes.length+' département(s).'+(failed.length?' Départements à réessayer : '+failed.join(', '):'');
  }catch(e){if(token===adfMapDrawToken)status.textContent='Impossible de charger les communes : '+e.message;}
 }

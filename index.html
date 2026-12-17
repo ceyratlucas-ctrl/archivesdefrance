@@ -829,11 +829,15 @@ function anchorSave(b,fn){const u=URL.createObjectURL(b),el=document.createEleme
 async function saveFile(data,fn){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});return}}catch(e){if(e&&e.code==='declined')return}anchorSave(data instanceof Blob?data:new Blob([data]),fn)}
 addEventListener('message',e=>{const m=e.data;if(!m||m.t!=='adf-dl'||!(m.blob instanceof Blob))return;try{e.source.postMessage({t:'adf-ack'},'*')}catch{}saveFile(m.blob,String(m.fn||'acte.png'))});
 addEventListener('message',async e=>{const m=e.data;if(!m||m.t!=='adf-save-edit'||!m.id||!m.fields)return;const reply=(ok,error)=>{try{e.source?.postMessage({t:'adf-save-edit-result',id:m.id,ok,error:error||''},e.origin||'*')}catch{}};if(!session){reply(false,'Connecte-toi avec un compte autorisé pour modifier un acte.');return}try{const rows=await all('actes');const current=rows.find(x=>String(x.id)===String(m.id));if(!current)throw new Error('Acte introuvable.');const updated={...current,...m.fields};await cloudUpdate(m.id,updated);reply(true);await adminList().catch(()=>{});await cnt().catch(()=>{});}catch(err){reply(false,err?.message||'Erreur lors de la sauvegarde.')}});
-async function openAct(a,canEdit=false,returnToHistory=false){
+function openAct(a,canEdit=false,returnToHistory=false){
  let w=null;try{w=window.open('about:blank','_blank')}catch{}
  if(!w){alert('Autorise les fenêtres pop-up pour ouvrir la fiche de l’acte.');return}
  const params=new URLSearchParams({act:String(a.id),edit:canEdit?'1':'0',fromHistory:returnToHistory?'1':'0'});
- w.location.href=new URL('/?'+params.toString(),location.origin).href;
+ try{
+  // Affiche directement la fiche : évite de recharger toute l’application puis de remplacer le document après coup.
+  w.document.open();w.document.write(viewerHTML(a,canEdit,returnToHistory));w.document.close();
+  try{w.history.replaceState(null,'',new URL('/?'+params.toString(),location.origin).href)}catch(e){}
+ }catch(err){try{w.close()}catch(e){}alert('Impossible d’ouvrir la fiche de cet acte : '+(err.message||err))}
  }
  window.adfOpenCommunePhoto=function(photo,historyWindow){
  window.__adfHistoryWindow=historyWindow||null;

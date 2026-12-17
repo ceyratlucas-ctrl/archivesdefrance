@@ -1217,18 +1217,21 @@ async function initArchiveMap(){if(adfMapReady){setTimeout(()=>{if(adfMap){adfMa
  if(z<6.2){adfMapDrawRegions();return;}
  adfMapDrawDepartments();
 }
+function adfMapEnsureCommunes(code){
+ code=String(code);
+ if(adfMapCommuneCache[code])return Promise.resolve(adfMapCommuneCache[code]);
+ if(adfMapCommunePromises[code])return adfMapCommunePromises[code];
+ const primary='https://geo.api.gouv.fr/departements/'+encodeURIComponent(code)+'/communes?fields=nom,code,codeDepartement&format=geojson&geometry=contour';
+ const fallback='https://geo.api.gouv.fr/communes?codeDepartement='+encodeURIComponent(code)+'&fields=nom,code,codeDepartement&format=geojson&geometry=contour';
+ adfMapCommunePromises[code]=(async()=>{let data;try{data=await adfMapJson(primary)}catch(e){data=await adfMapJson(fallback)}if(!data||!Array.isArray(data.features)||!data.features.length)throw new Error('Contours communaux indisponibles pour le département '+code);adfMapCommuneCache[code]=data;return data})().catch(e=>{delete adfMapCommunePromises[code];throw e;});
+ return adfMapCommunePromises[code];
+}
 function adfMapPreloadVisibleCommunes(){
  if(!adfMapDeptFeatures||!adfMap)return;
- const bounds=adfMap.getBounds(),all=adfMapDeptFeatures.features||[];
+ const bounds=adfMap.getBounds().pad(0.65),all=adfMapDeptFeatures.features||[];
  let visible=all.filter(f=>{const b=L.geoJSON(f).getBounds();return b.isValid()&&bounds.intersects(b);});
  if(adfMapSelectedDept){const selected=all.find(f=>String(f.properties.code)===String(adfMapSelectedDept));if(selected&&!visible.some(f=>String(f.properties.code)===String(adfMapSelectedDept)))visible.push(selected);}
- visible.forEach(f=>{
-  const code=String(f.properties.code);
-  if(adfMapCommuneCache[code]||adfMapCommunePromises[code])return;
-  const primary='https://geo.api.gouv.fr/departements/'+encodeURIComponent(code)+'/communes?fields=nom,code,codeDepartement&format=geojson&geometry=contour';
-  const fallback='https://geo.api.gouv.fr/communes?codeDepartement='+encodeURIComponent(code)+'&fields=nom,code,codeDepartement&format=geojson&geometry=contour';
-  adfMapCommunePromises[code]=(async()=>{let data;try{data=await adfMapJson(primary)}catch(e){data=await adfMapJson(fallback)}if(!data||!Array.isArray(data.features))throw new Error('Contours communaux indisponibles pour le département '+code);adfMapCommuneCache[code]=data;return data})().catch(e=>{delete adfMapCommunePromises[code];return null;});
- });
+ visible.forEach(f=>adfMapEnsureCommunes(f.properties.code).catch(()=>{}));
 }
 function adfMapDrawRegions(){if(!adfMapRegions)return;const counts=adfMapCounts(),deptByRegion={};for(const d in counts.dept){const r=adfMapDeptRegionMap?.[d];if(r)deptByRegion[r]=(deptByRegion[r]||0)+counts.dept[d];}const max=Math.max(1,...Object.values(deptByRegion));adfMapLegend(max);adfMapLayers.regions=L.geoJSON(adfMapRegions,{style:f=>adfMapStyle(deptByRegion[f.properties.code]||0,max),onEachFeature:(f,l)=>{const c=deptByRegion[f.properties.code]||0;l.bindTooltip(f.properties.nom+' : '+c+' acte(s)');l.bindPopup('<b>'+f.properties.nom+'</b><br>'+c+' acte(s) indexé(s)');l.on('click',()=>{adfMapSelectedCountry='FRA';adfMapSelectedDept=null;adfMap.fitBounds(l.getBounds(),{maxZoom:8.2});});}}).addTo(adfMap);}
 function adfMapDrawDepartments(){const counts=adfMapCounts(),max=Math.max(1,...Object.values(counts.dept));adfMapLegend(max);adfMapLayers.departments=L.geoJSON(adfMapDeptFeatures,{style:f=>adfMapStyle(counts.dept[f.properties.code]||0,max),onEachFeature:(f,l)=>{const p=f.properties,c=counts.dept[p.code]||0;l.bindTooltip(p.nom+' ('+p.code+') : '+c+' acte(s)');l.bindPopup('<b>'+p.nom+' ('+p.code+')</b><br>'+c+' acte(s) indexé(s)');l.on('click',()=>{adfMapSelectedCountry='FRA';adfMapSelectedDept=p.code;adfMap.fitBounds(l.getBounds(),{maxZoom:9.2});setTimeout(()=>{if(adfMap.getZoom()<8.7)adfMap.setZoom(8.7);adfMapRefreshLevel()},120);});}}).addTo(adfMap);}
@@ -1241,7 +1244,7 @@ async function adfMapDrawAllCommunes(){
   if(!visible.length){status.textContent='Aucun département dans cette zone de la carte.';return;}
   const codes=visible.map(f=>String(f.properties.code));
   status.textContent='Chargement des communes…';
-  const datasets=await Promise.all(codes.map(code=>adfMapCommuneCache[code]||adfMapCommunePromises[code]));
+  const datasets=await Promise.all(codes.map(code=>adfMapEnsureCommunes(code)));
   if(token!==adfMapDrawToken||adfMap.getZoom()<8.1)return;
   const features=datasets.flatMap(d=>d.features||[]);
   if(!features.length)throw new Error('Aucun contour communal reçu.');

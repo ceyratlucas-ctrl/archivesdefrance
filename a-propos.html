@@ -39,11 +39,25 @@ h1{font:400 clamp(42px,5.4vw,76px)/1.04 Georgia,'Times New Roman',serif;letter-s
 .stamp{position:absolute;right:9%;bottom:13%;width:92px;height:92px;border:2px solid rgba(139,65,48,.65);border-radius:50%;display:grid;place-items:center;color:rgba(139,65,48,.75);font:italic 11px Georgia,serif;text-align:center;transform:rotate(-13deg)}
 .portrait{position:absolute;width:34%;height:49%;right:8%;bottom:9%;background:#9d896b;border:10px solid #e8d8b9;box-shadow:0 18px 48px #0006;transform:rotate(5deg);overflow:hidden}
 .portrait svg{width:100%;height:100%;display:block}
+.archive-visual:before,.archive-visual:after{display:none}
+.register-card{position:absolute;left:13%;top:9%;width:61%;height:76%;padding:28px 25px;background:#f8f0df;border:1px solid #c7b28d;box-shadow:0 16px 35px rgba(73,51,27,.16);transform:rotate(-3deg);color:#69563d}
+.register-head{text-align:center;font-family:Georgia,serif;letter-spacing:.13em;font-size:9px}
+.register-head b{display:block;font-size:25px;font-weight:400;letter-spacing:.08em;margin:19px 0 5px}
+.register-head small{font-size:8px;letter-spacing:.2em}
+.register-rule{height:1px;background:#b9a17a;margin:22px 0}
+.register-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font:9px Georgia,serif;letter-spacing:.12em}
+.register-meta strong{font-weight:400;letter-spacing:.16em}
+.register-lines{margin-top:20px;display:grid;gap:18px}
+.register-lines i{height:1px;background:#c9b99d;display:block}
+.register-foot{position:absolute;bottom:22px;left:0;right:0;text-align:center;font:9px Georgia,serif;letter-spacing:.2em;color:#8b7657}
+.index-slip{position:absolute;right:8%;top:23%;width:25%;height:55%;background:#dfcda9;border:1px solid #bca47a;box-shadow:0 12px 28px #5b472526;transform:rotate(7deg);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;color:#765a37;font:13px Georgia,serif}
+.index-slip span{font-size:9px;letter-spacing:.2em;border-bottom:1px solid #ad936a;padding-bottom:8px}
+.index-slip b{font-weight:400;border-bottom:1px solid #b9a17a;width:65%;text-align:center;padding-bottom:4px}
+.archive-seal{position:absolute;right:10%;bottom:12%;width:86px;height:86px;border:2px solid #9a6d4c;border-radius:50%;display:grid;place-items:center;text-align:center;color:#9a6d4c;font:italic 11px Georgia,serif;transform:rotate(-12deg);background:#eee3cfaa}
 .visual-label{position:absolute;bottom:2%;left:5%;font:italic 14px Georgia,serif;color:#d4bd98;letter-spacing:.03em}
 .light .visual-label{color:#80623d}
 .light .visual:before,.light .visual:after{border-color:rgba(116,82,43,.22)}
-.light .archive-sheet{background:#fff8e9;box-shadow:0 24px 70px rgba(89,61,31,.18)}
-.light .portrait{border-color:#fff8e9}
+
 .scroll-note{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.45;white-space:nowrap}
 .third{align-items:center;justify-content:center;text-align:center;background:#211811}
 .third h2{font:400 clamp(40px,6vw,76px) Georgia,serif;color:#e8dcc7}
@@ -57,25 +71,18 @@ h1{font-size:clamp(40px,11vw,58px);margin-bottom:20px}
 .copy p{font-size:15px;line-height:1.8}
 .facts{margin-top:27px}
 .visual{height:390px;min-height:0;margin:0 -5px}
-.archive-sheet{height:78%;width:58%;left:12%}
-.portrait{right:7%;width:34%;height:46%}
+.register-card{height:76%;width:63%;left:8%;padding:22px 17px}.index-slip{right:4%;width:27%}.archive-seal{right:5%;width:70px;height:70px}
 .scroll-note{display:none}
 }
 @media(max-height:720px) and (min-width:761px){.topbar{height:88px}.content{padding:24px 0 42px}.visual{height:55vh;min-height:280px}.copy p{line-height:1.7}.facts{margin-top:25px}}
 </style></head><body>
-<section class="sequence dark">
+<section class="sequence light">
 <header class="topbar"><a class="back" href="/"><i>‹</i> Retour au site</a><div class="brand" aria-label="Archives de France">
-<svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d69a"/><stop offset=".55" stop-color="#c99a55"/><stop offset="1" stop-color="#8f5c2c"/></linearGradient></defs><circle cx="36" cy="36" r="32" fill="#21170f" stroke="url(#gold)" stroke-width="2"/><circle cx="36" cy="36" r="27" fill="none" stroke="#9c713e"/><path d="M19 29c6-2 11-1 17 3v19c-6-4-11-5-17-3V29Z" fill="#f0dfbf"/><path d="M53 29c-6-2-11-1-17 3v19c6-4 11-5 17-3V29Z" fill="#c99a55"/><path d="M36 32v19" stroke="#70451f" stroke-width="1.3"/><path d="m36 13 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L36 13Z" fill="#f2dfb6"/></svg>
+<svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" fill="#21170f" stroke="#c99a55" stroke-width="2"/><circle cx="36" cy="36" r="27" fill="none" stroke="#9c713e"/><path d="M19 29c6-2 11-1 17 3v19c-6-4-11-5-17-3V29Z" fill="#f0dfbf"/><path d="M53 29c-6-2-11-1-17 3v19c6-4 11-5 17-3V29Z" fill="#c99a55"/><path d="M36 32v19" stroke="#70451f" stroke-width="1.3"/><path d="m36 13 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L36 13Z" fill="#f2dfb6"/></svg>
 <strong>Archives <span>de</span> France</strong></div></header>
 <div class="content">
-<div class="copy"><div class="kicker">À l’origine du projet · 01 / 03</div><h1>Qui<br>sommes-nous&nbsp;?</h1><p>Je suis un adolescent passionné de généalogie. Avec un ami qui partage cette passion, nous avons décidé de nous lancer dans une aventure commune : créer une plateforme pour rendre les recherches généalogiques plus simples et les archives plus accessibles à tous.</p><div class="facts"><div class="fact"><b>02</b><span>Fondateurs</span></div><div class="fact"><b>01</b><span>Projet commun</span></div></div></div>
-<div class="visual"><div class="archive-sheet"><div class="sheet-top">Registre des familles</div><div class="handwriting"><span>Nom et prénoms ................................</span><span>Lieu de naissance ............................</span><span>Parents ...........................................</span><span>Date de l'acte ...................................</span><span>Observations ...................................</span><span>Signature .........................................</span><span>Archives communales ........................</span></div><div class="stamp">Archives<br>historiques</div></div><div class="portrait"><svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="photo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6a181"/><stop offset="1" stop-color="#594b39"/></linearGradient></defs><rect width="180" height="260" fill="url(#photo)"/><path d="M0 185Q90 130 180 185V260H0Z" fill="#44392e"/><ellipse cx="90" cy="94" rx="38" ry="51" fill="#d2bd9a"/><path d="M50 90Q46 25 95 28Q142 28 130 95Q118 65 93 66Q68 67 50 90" fill="#514332"/><path d="M53 185Q90 143 127 185L145 260H35Z" fill="#78664c"/><path d="M15 20h150M15 235h150" stroke="#ead9b9" opacity=".22"/></svg></div><div class="visual-label">Une passion, une idée, un projet.</div></div>
-</div><div class="scroll-note">Défiler pour découvrir la suite ↓</div>
-</section>
-<section class="sequence light">
-<div class="content">
-<div class="copy"><div class="kicker">Notre ambition · 02 / 03</div><h1>Quel est le but<br>de ce projet&nbsp;?</h1><p>Archives de France a été imaginé pour aider chacun à retrouver ses ancêtres plus facilement. Notre ambition est de réunir gratuitement des outils et des fonctionnalités que l’on retrouve parfois derrière un abonnement sur d’autres sites. Les documents présentés sont issus des fonds des archives départementales françaises : nous voulons les rendre plus faciles à explorer, sans remplacer les sources originales.</p><div class="facts"><div class="fact"><b>100 %</b><span>Gratuit</span></div><div class="fact"><b>France</b><span>Archives départementales</span></div></div></div>
-<div class="visual"><div class="archive-sheet"><div class="sheet-top">Archives départementales</div><div class="handwriting"><span>État civil — registre de naissance</span><span>Commune : ......................................</span><span>Année : ............................................</span><span>Acte numéro : ..................................</span><span>Nom : ..............................................</span><span>Prénoms : .........................................</span><span>Référence du registre .........................</span></div><div class="stamp">Source<br>publique</div></div><div class="portrait"><svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg"><rect width="180" height="260" fill="#b9a17c"/><path d="M0 180 55 95 90 140 125 70 180 155V260H0Z" fill="#74634a"/><path d="M0 198 65 145 105 175 150 125 180 160V260H0Z" fill="#4d4937"/><path d="M20 20h140M20 238h140" stroke="#f3e5c9" opacity=".5"/><circle cx="90" cy="86" r="27" fill="#d8c6a4" opacity=".8"/><path d="M60 130q30-30 60 0v42H60Z" fill="#d8c6a4" opacity=".65"/></svg></div><div class="visual-label">Des documents issus des fonds départementaux.</div></div>
+<div class="copy"><div class="kicker">Notre ambition · 01 / 02</div><h1>Quel est le but<br>de ce projet&nbsp;?</h1><p>Archives de France a été imaginé pour aider chacun à retrouver ses ancêtres plus facilement. Notre ambition est de réunir gratuitement des outils et des fonctionnalités que l’on retrouve parfois derrière un abonnement sur d’autres sites. Les documents présentés sont issus des fonds des archives départementales françaises : nous voulons les rendre plus faciles à explorer, sans remplacer les sources originales.</p><div class="facts"><div class="fact"><b>100 %</b><span>Gratuit</span></div><div class="fact"><b>France</b><span>Archives départementales</span></div></div></div>
+<div class="visual archive-visual"><div class="register-card"><div class="register-head"><span>RÉPUBLIQUE FRANÇAISE</span><b>ÉTAT CIVIL</b><small>REGISTRE DES NAISSANCES</small></div><div class="register-rule"></div><div class="register-meta"><span>COMMUNE</span><strong>— — — — — — —</strong><span>ANNÉE</span><strong>18— —</strong></div><div class="register-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="register-foot">ARCHIVES DÉPARTEMENTALES</div></div><div class="index-slip"><span>INDEX</span><b>A</b><b>B</b><b>C</b><b>D</b><b>E</b><b>F</b><b>G</b></div><div class="archive-seal">FONDS<br>PUBLICS</div><div class="visual-label">Explorer les sources, retrouver les histoires.</div></div>
 </div><div class="scroll-note">Défiler pour découvrir la suite ↓</div>
 </section>
 <section class="sequence third"><h2>Et la suite s’écrit ensemble.</h2></section>

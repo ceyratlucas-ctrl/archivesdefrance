@@ -1,65 +1,82 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À propos – Archives de France</title><meta name="theme-color" content="#21170f">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À propos – Archives de France</title><meta name="theme-color" content="#201710">
 <style>
 *{box-sizing:border-box}
-html{margin:0;scroll-behavior:smooth;scroll-snap-type:y mandatory}
-body{margin:0;min-height:100%;font-family:Arial,sans-serif;overflow-x:hidden;background:#21170f}
-.sequence{position:relative;min-height:100svh;height:100svh;padding:0 clamp(22px,6vw,88px);scroll-snap-align:start;isolation:isolate;overflow:hidden;display:flex;flex-direction:column}
-.sequence:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:linear-gradient(rgba(225,190,126,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(225,190,126,.055) 1px,transparent 1px);background-size:74px 74px;mask-image:linear-gradient(to bottom,#000,transparent 82%)}
-.sequence.dark{background:radial-gradient(ellipse at 75% 48%,rgba(151,103,49,.24),transparent 42%),linear-gradient(145deg,#302116 0%,#1d1510 55%,#120e0b 100%);color:#f3e8d4}
-.sequence.light{background:radial-gradient(ellipse at 78% 45%,rgba(255,255,255,.48),transparent 40%),linear-gradient(145deg,#f2e7d2 0%,#e7d5b7 58%,#d9c19a 100%);color:#382719}
-.topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:112px;flex:none;border-bottom:1px solid rgba(211,174,111,.18);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
-.brand{display:flex;align-items:center;justify-content:center;gap:15px;color:#f4ead6}
-.brand-mark{width:55px;height:55px;flex:none;filter:drop-shadow(0 5px 16px rgba(0,0,0,.4))}
-.brand strong{font-family:Georgia,'Times New Roman',serif;font-size:clamp(23px,2.7vw,33px);font-weight:400;letter-spacing:.025em;white-space:nowrap;text-shadow:0 3px 20px #0008}
-.brand strong span{color:#d5ad68}
-.back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:11px;padding:10px 14px;border:1px solid rgba(213,173,104,.38);border-radius:11px;background:rgba(255,255,255,.045);color:#e9d8b8;text-decoration:none;font:600 12px Arial,sans-serif;letter-spacing:.035em;transition:background .2s,border-color .2s}
-.back .arrow{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(213,173,104,.12);color:#d8b477;font-size:17px}
-.back:hover{background:rgba(213,173,104,.12);border-color:#d5ad68}
-.sequence-heading{display:flex;align-items:center;gap:16px;margin-bottom:clamp(22px,4vh,42px)}
-.sequence-heading h1{margin:0;font:400 clamp(29px,4vw,49px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:.005em}
-.sequence-heading .number{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.65;white-space:nowrap}
-.sequence-rule{width:72px;height:2px;margin-top:16px;background:linear-gradient(90deg,#c99a55,transparent)}
-.content{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(32px,6vw,90px);padding:clamp(22px,4vh,48px) 0}
-.copy{max-width:620px}
-.eyebrow{display:block;margin-bottom:18px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#c99a55}
-.light .eyebrow{color:#8b612f}
-.copy h2{margin:0 0 22px;font:400 clamp(34px,4.7vw,62px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.025em}
-.copy p{margin:0;color:#aaa39a;font-size:clamp(15px,1.35vw,18px);line-height:1.85;max-width:570px}
-.light .copy p{color:#716555}
-.visual{position:relative;min-width:0;width:100%;height:min(62vh,570px);display:flex;align-items:center;justify-content:center}
-.visual-frame{position:relative;width:min(100%,650px);height:100%;border:1px solid rgba(213,173,104,.28);border-radius:24px;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.015));box-shadow:0 30px 90px rgba(0,0,0,.23)}
-.light .visual-frame{border-color:rgba(100,68,35,.2);background:linear-gradient(145deg,rgba(255,255,255,.56),rgba(255,255,255,.13));box-shadow:0 30px 90px rgba(90,60,30,.13)}
-.visual-frame svg{width:100%;height:100%;display:block}
-.visual-caption{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border:1px solid rgba(213,173,104,.22);border-radius:13px;background:rgba(23,16,11,.76);backdrop-filter:blur(12px);color:#ead9bb;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.light .visual-caption{background:rgba(53,38,24,.82);color:#f4e7d0}
-.visual-caption b{font-weight:600;color:#d9b477}
-.statline{display:flex;gap:28px;margin-top:30px;padding-top:20px;border-top:1px solid currentColor;opacity:.78}
-.statline strong{display:block;font:400 25px Georgia,serif;color:#d8b477}
-.statline span{display:block;margin-top:5px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:inherit;opacity:.75}
-.scroll-hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:inherit;opacity:.5;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
-.scroll-hint:after{content:"";display:block;width:34px;height:1px;background:currentColor}
-.third-inner{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
-.third-inner h2{font:400 clamp(34px,5vw,60px) Georgia,serif;opacity:.75}
-@media(max-width:760px){.sequence{height:auto;min-height:100svh;padding:0 20px}.topbar{min-height:105px}.brand{gap:9px}.brand-mark{width:43px;height:43px}.brand strong{font-size:clamp(19px,5vw,25px)}.back{top:10px;left:0;transform:none;padding:5px 8px;gap:6px;font-size:10px}.back .arrow{width:19px;height:19px}.topbar{padding-top:38px}.content{grid-template-columns:1fr;gap:25px;padding:34px 0 55px}.sequence-heading{margin-bottom:0}.copy h2{font-size:39px}.copy p{font-size:15px}.visual{height:42vh;min-height:260px;max-height:390px}.statline{margin-top:22px}.scroll-hint{display:none}.third-inner{min-height:70vh}}
-@media(max-height:700px) and (min-width:761px){.topbar{min-height:88px}.content{padding:18px 0}.visual{height:56vh}.copy h2{font-size:clamp(30px,4vw,48px)}.copy p{font-size:15px}}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{margin:0;background:#201710;font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+.sequence{position:relative;min-height:100svh;height:100svh;scroll-snap-align:start;overflow:hidden;padding:0 clamp(24px,7vw,112px);display:flex;flex-direction:column}
+.dark{background:#211811;color:#f1e7d5}
+.light{background:#eee3cf;color:#342719}
+.topbar{height:112px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(218,184,126,.18)}
+.brand{display:flex;align-items:center;gap:13px;color:#f5ead7}
+.brand-mark{width:48px;height:48px;filter:drop-shadow(0 3px 12px #0005)}
+.brand strong{font:400 27px Georgia,serif;letter-spacing:.01em}
+.brand strong span{color:#c99c5c}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;color:#d9c6a5;text-decoration:none;font-size:12px;letter-spacing:.04em}
+.back i{font-style:normal;width:30px;height:30px;border:1px solid #8e7048;border-radius:50%;display:grid;place-items:center;font-size:18px;transition:.2s}
+.back:hover i{background:#c99c5c;color:#211811}
+.content{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(35px,8vw,130px);padding:48px 0 66px}
+.copy{position:relative;z-index:2;max-width:570px}
+.kicker{display:flex;align-items:center;gap:13px;margin-bottom:26px;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#c49a60}
+.kicker:before{content:"";width:34px;height:1px;background:currentColor}
+h1{font:400 clamp(42px,5.4vw,76px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.035em;margin:0 0 28px}
+.copy p{max-width:500px;margin:0;color:#aaa39a;font-size:clamp(15px,1.25vw,17px);line-height:1.9}
+.light .copy p{color:#766b5b}
+.facts{display:flex;gap:0;margin-top:42px;border-top:1px solid rgba(201,156,92,.35);padding-top:19px;max-width:440px}
+.fact{padding-right:26px;margin-right:26px;border-right:1px solid rgba(201,156,92,.28)}
+.fact:last-child{border:0;margin:0;padding:0}
+.fact b{display:block;color:#d2aa70;font:400 25px Georgia,serif;margin-bottom:5px}
+.fact span{font-size:9px;letter-spacing:.15em;text-transform:uppercase;opacity:.65}
+.light .fact b{color:#8e6335}
+.visual{height:min(62vh,560px);min-height:340px;position:relative;display:flex;align-items:center;justify-content:center}
+.visual:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid rgba(201,156,92,.24);border-radius:50%;right:3%;top:9%}
+.visual:after{content:"";position:absolute;width:58%;aspect-ratio:1;border:1px solid rgba(201,156,92,.18);border-radius:50%;right:13%;top:19%}
+.archive-sheet{position:absolute;width:54%;height:78%;left:18%;top:8%;background:#e8d8b9;color:#58432d;box-shadow:0 24px 70px #0005;transform:rotate(-5deg);padding:8% 7%;overflow:hidden}
+.archive-sheet:before{content:"";position:absolute;inset:12px;border:1px solid rgba(112,78,43,.32)}
+.sheet-top{font:italic 17px Georgia,serif;text-align:center;border-bottom:1px solid #ad9168;padding-bottom:15px;margin-bottom:18px}
+.handwriting{font:italic 13px/2 Georgia,serif;opacity:.72;white-space:nowrap}
+.handwriting span{display:block;border-bottom:1px solid rgba(99,73,46,.24);height:26px}
+.stamp{position:absolute;right:9%;bottom:13%;width:92px;height:92px;border:2px solid rgba(139,65,48,.65);border-radius:50%;display:grid;place-items:center;color:rgba(139,65,48,.75);font:italic 11px Georgia,serif;text-align:center;transform:rotate(-13deg)}
+.portrait{position:absolute;width:34%;height:49%;right:8%;bottom:9%;background:#9d896b;border:10px solid #e8d8b9;box-shadow:0 18px 48px #0006;transform:rotate(5deg);overflow:hidden}
+.portrait svg{width:100%;height:100%;display:block}
+.visual-label{position:absolute;bottom:2%;left:5%;font:italic 14px Georgia,serif;color:#d4bd98;letter-spacing:.03em}
+.light .visual-label{color:#80623d}
+.light .visual:before,.light .visual:after{border-color:rgba(116,82,43,.22)}
+.light .archive-sheet{background:#fff8e9;box-shadow:0 24px 70px rgba(89,61,31,.18)}
+.light .portrait{border-color:#fff8e9}
+.scroll-note{position:absolute;bottom:23px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.45;white-space:nowrap}
+.third{align-items:center;justify-content:center;text-align:center;background:#211811}
+.third h2{font:400 clamp(40px,6vw,76px) Georgia,serif;color:#e8dcc7}
+@media(max-width:760px){
+.sequence{height:auto;min-height:100svh;padding:0 22px}
+.topbar{height:100px;margin-top:38px}
+.brand-mark{width:40px;height:40px}.brand strong{font-size:22px}
+.back{top:-29px;transform:none;font-size:11px}
+.content{grid-template-columns:1fr;gap:22px;padding:48px 0 55px}
+h1{font-size:clamp(40px,11vw,58px);margin-bottom:20px}
+.copy p{font-size:15px;line-height:1.8}
+.facts{margin-top:27px}
+.visual{height:390px;min-height:0;margin:0 -5px}
+.archive-sheet{height:78%;width:58%;left:12%}
+.portrait{right:7%;width:34%;height:46%}
+.scroll-note{display:none}
+}
+@media(max-height:720px) and (min-width:761px){.topbar{height:88px}.content{padding:24px 0 42px}.visual{height:55vh;min-height:280px}.copy p{line-height:1.7}.facts{margin-top:25px}}
 </style></head><body>
 <section class="sequence dark">
-<header class="topbar">
-<a class="back" href="/"><span class="arrow" aria-hidden="true">‹</span><span>Retour au site</span></a>
-<div class="brand" aria-label="Archives de France">
-<svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d69a"/><stop offset=".52" stop-color="#c99a55"/><stop offset="1" stop-color="#8f5c2c"/></linearGradient><linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset="1" stop-color="#c99a55"/></linearGradient></defs><circle cx="36" cy="36" r="32" fill="#21170f" stroke="url(#gold)" stroke-width="2"/><circle cx="36" cy="36" r="27" fill="none" stroke="#9c713e" stroke-opacity=".65"/><path d="M19 29c6-2 11-1 17 3v19c-6-4-11-5-17-3V29Z" fill="url(#page)"/><path d="M53 29c-6-2-11-1-17 3v19c6-4 11-5 17-3V29Z" fill="#d3a45f"/><path d="M36 32v19" stroke="#70451f" stroke-width="1.3"/><path d="m36 13 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L36 13Z" fill="#f2dfb6"/></svg>
+<header class="topbar"><a class="back" href="/"><i>‹</i> Retour au site</a><div class="brand" aria-label="Archives de France">
+<svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d69a"/><stop offset=".55" stop-color="#c99a55"/><stop offset="1" stop-color="#8f5c2c"/></linearGradient></defs><circle cx="36" cy="36" r="32" fill="#21170f" stroke="url(#gold)" stroke-width="2"/><circle cx="36" cy="36" r="27" fill="none" stroke="#9c713e"/><path d="M19 29c6-2 11-1 17 3v19c-6-4-11-5-17-3V29Z" fill="#f0dfbf"/><path d="M53 29c-6-2-11-1-17 3v19c6-4 11-5 17-3V29Z" fill="#c99a55"/><path d="M36 32v19" stroke="#70451f" stroke-width="1.3"/><path d="m36 13 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L36 13Z" fill="#f2dfb6"/></svg>
 <strong>Archives <span>de</span> France</strong></div></header>
 <div class="content">
-<div class="copy"><span class="eyebrow">À l’origine du projet · 01 / 03</span><h2>Qui sommes-nous ?</h2><div class="sequence-rule"></div><p>Je suis un adolescent passionné de généalogie. Avec un ami qui partage cette envie, nous avons décidé de nous lancer dans ce projet : créer une plateforme qui puisse faciliter les recherches et rendre les archives plus accessibles à tous.</p><div class="statline"><div><strong>2</strong><span>Passionnés à l'origine</span></div><div><strong>1</strong><span>Projet commun</span></div></div></div>
-<div class="visual"><div class="visual-frame"><svg viewBox="0 0 700 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration d'un arbre généalogique ancien"><defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1dfbd"/><stop offset="1" stop-color="#b88c56"/></linearGradient><linearGradient id="book" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#80532e"/><stop offset="1" stop-color="#2b1b12"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter></defs><circle cx="355" cy="270" r="220" fill="#c69b5d" opacity=".08"/><ellipse cx="355" cy="520" rx="220" ry="28" fill="#000" opacity=".25" filter="url(#shadow)"/><path d="M350 485V190M350 245 220 145M350 245 480 145M220 145V95M480 145V95" fill="none" stroke="#d4ad70" stroke-width="5" stroke-linecap="round"/><g fill="#302116" stroke="#d9b779" stroke-width="3"><circle cx="350" cy="285" r="53"/><circle cx="220" cy="145" r="43"/><circle cx="480" cy="145" r="43"/><circle cx="220" cy="75" r="33"/><circle cx="480" cy="75" r="33"/></g><g fill="#e8d4ad" opacity=".9"><circle cx="350" cy="270" r="13"/><path d="M326 306q24-29 48 0v12h-48z"/><circle cx="220" cy="134" r="10"/><path d="M201 161q19-22 38 0v9h-38z"/><circle cx="480" cy="134" r="10"/><path d="M461 161q19-22 38 0v9h-38z"/><circle cx="220" cy="67" r="8"/><path d="M205 89q15-18 30 0v6h-30z"/><circle cx="480" cy="67" r="8"/><path d="M465 89q15-18 30 0v6h-30z"/></g><g transform="translate(95 365) rotate(-8)"><rect width="190" height="135" rx="5" fill="url(#paper)" stroke="#d8b77e" stroke-width="2"/><path d="M20 27h145M20 42h130M20 57h142M20 72h105M20 95h140M20 110h88" stroke="#775638" stroke-width="3" opacity=".48"/><path d="M145 0v135" stroke="#9d7548" stroke-width="1" opacity=".4"/></g><g transform="translate(405 370) rotate(7)"><rect width="190" height="135" rx="5" fill="#e8d4ad" stroke="#c49a5d" stroke-width="2"/><path d="M20 27h145M20 42h130M20 57h142M20 72h105M20 95h140M20 110h88" stroke="#775638" stroke-width="3" opacity=".48"/><path d="M155 8v118" stroke="#9d7548" stroke-width="1" opacity=".4"/></g><path d="M350 342v42" stroke="#d8b77e" stroke-width="3" stroke-dasharray="4 7"/></svg><div class="visual-caption"><span>Les histoires se transmettent</span><b>Depuis toujours</b></div></div></div>
-</div><div class="scroll-hint">Faire défiler</div>
+<div class="copy"><div class="kicker">À l’origine du projet · 01 / 03</div><h1>Qui<br>sommes-nous&nbsp;?</h1><p>Je suis un adolescent passionné de généalogie. Avec un ami qui partage cette passion, nous avons décidé de nous lancer dans une aventure commune : créer une plateforme pour rendre les recherches généalogiques plus simples et les archives plus accessibles à tous.</p><div class="facts"><div class="fact"><b>02</b><span>Fondateurs</span></div><div class="fact"><b>01</b><span>Projet commun</span></div></div></div>
+<div class="visual"><div class="archive-sheet"><div class="sheet-top">Registre des familles</div><div class="handwriting"><span>Nom et prénoms ................................</span><span>Lieu de naissance ............................</span><span>Parents ...........................................</span><span>Date de l'acte ...................................</span><span>Observations ...................................</span><span>Signature .........................................</span><span>Archives communales ........................</span></div><div class="stamp">Archives<br>historiques</div></div><div class="portrait"><svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="photo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6a181"/><stop offset="1" stop-color="#594b39"/></linearGradient></defs><rect width="180" height="260" fill="url(#photo)"/><path d="M0 185Q90 130 180 185V260H0Z" fill="#44392e"/><ellipse cx="90" cy="94" rx="38" ry="51" fill="#d2bd9a"/><path d="M50 90Q46 25 95 28Q142 28 130 95Q118 65 93 66Q68 67 50 90" fill="#514332"/><path d="M53 185Q90 143 127 185L145 260H35Z" fill="#78664c"/><path d="M15 20h150M15 235h150" stroke="#ead9b9" opacity=".22"/></svg></div><div class="visual-label">Une passion, une idée, un projet.</div></div>
+</div><div class="scroll-note">Défiler pour découvrir la suite ↓</div>
 </section>
 <section class="sequence light">
 <div class="content">
-<div class="copy"><span class="eyebrow">Notre ambition · 02 / 03</span><h2>Quel est le but de ce projet ?</h2><div class="sequence-rule"></div><p>L’objectif d’Archives de France est de simplifier les recherches généalogiques et de permettre à chacun de retrouver plus facilement ses ancêtres. Nous souhaitons réunir au même endroit des outils et des fonctionnalités parfois payants sur d’autres plateformes, tout en les proposant gratuitement. Les documents référencés sur le site proviennent directement des fonds des archives départementales françaises.</p><div class="statline"><div><strong>100 %</strong><span>Accès gratuit</span></div><div><strong>France</strong><span>Archives départementales</span></div></div></div>
-<div class="visual"><div class="visual-frame"><svg viewBox="0 0 700 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration de registres et documents d'archives"><defs><linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6c4528"/><stop offset="1" stop-color="#24170f"/></linearGradient><linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4d9"/><stop offset="1" stop-color="#d7bd91"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="16"/></filter></defs><circle cx="350" cy="290" r="220" fill="#8d6336" opacity=".13"/><ellipse cx="360" cy="520" rx="225" ry="26" fill="#5b3c1f" opacity=".18" filter="url(#soft)"/><g transform="translate(130 95) rotate(-8 180 190)"><rect x="18" y="12" width="360" height="410" rx="12" fill="#5a3921" opacity=".3"/><rect x="0" y="0" width="360" height="410" rx="10" fill="url(#cover)" stroke="#9d7548" stroke-width="3"/><rect x="20" y="20" width="320" height="370" rx="4" fill="none" stroke="#d3ad72" stroke-width="2" opacity=".75"/><path d="M42 70h276M42 340h276" stroke="#d3ad72" stroke-width="2" opacity=".7"/><text x="180" y="145" text-anchor="middle" fill="#ead6ad" font-family="Georgia" font-size="28">REGISTRE</text><text x="180" y="185" text-anchor="middle" fill="#d9b779" font-family="Georgia" font-size="19">D'ÉTAT CIVIL</text><path d="M120 235q60-50 120 0M180 205v65" fill="none" stroke="#d9b779" stroke-width="3"/><text x="180" y="310" text-anchor="middle" fill="#ead6ad" font-family="Georgia" font-size="16">Archives départementales</text></g><g transform="translate(350 220) rotate(9)"><rect width="205" height="260" rx="5" fill="url(#sheet)" stroke="#b48b56" stroke-width="2"/><path d="M22 35h160M22 54h160M22 73h145M22 108h160M22 127h150M22 146h160M22 165h130M22 199h160M22 218h140" stroke="#8c7151" stroke-width="3" opacity=".55"/><path d="M25 25q70-18 150 0" fill="none" stroke="#9d7548" stroke-width="2"/><circle cx="165" cy="205" r="17" fill="none" stroke="#a35b43" stroke-width="3" opacity=".7"/></g><g transform="translate(75 455)"><rect width="175" height="48" rx="24" fill="#f1e4ca" stroke="#9c7548"/><circle cx="26" cy="24" r="9" fill="#a16f3c"/><path d="M22 24h8M26 20v8" stroke="#fff1d2" stroke-width="2"/><text x="48" y="29" fill="#513820" font-family="Arial" font-size="13" letter-spacing="1">CONSULTATION</text></g></svg><div class="visual-caption"><span>Des sources authentiques</span><b>Archives publiques</b></div></div></div>
-</div><div class="scroll-hint">Faire défiler</div>
+<div class="copy"><div class="kicker">Notre ambition · 02 / 03</div><h1>Quel est le but<br>de ce projet&nbsp;?</h1><p>Archives de France a été imaginé pour aider chacun à retrouver ses ancêtres plus facilement. Notre ambition est de réunir gratuitement des outils et des fonctionnalités que l’on retrouve parfois derrière un abonnement sur d’autres sites. Les documents présentés sont issus des fonds des archives départementales françaises : nous voulons les rendre plus faciles à explorer, sans remplacer les sources originales.</p><div class="facts"><div class="fact"><b>100 %</b><span>Gratuit</span></div><div class="fact"><b>France</b><span>Archives départementales</span></div></div></div>
+<div class="visual"><div class="archive-sheet"><div class="sheet-top">Archives départementales</div><div class="handwriting"><span>État civil — registre de naissance</span><span>Commune : ......................................</span><span>Année : ............................................</span><span>Acte numéro : ..................................</span><span>Nom : ..............................................</span><span>Prénoms : .........................................</span><span>Référence du registre .........................</span></div><div class="stamp">Source<br>publique</div></div><div class="portrait"><svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg"><rect width="180" height="260" fill="#b9a17c"/><path d="M0 180 55 95 90 140 125 70 180 155V260H0Z" fill="#74634a"/><path d="M0 198 65 145 105 175 150 125 180 160V260H0Z" fill="#4d4937"/><path d="M20 20h140M20 238h140" stroke="#f3e5c9" opacity=".5"/><circle cx="90" cy="86" r="27" fill="#d8c6a4" opacity=".8"/><path d="M60 130q30-30 60 0v42H60Z" fill="#d8c6a4" opacity=".65"/></svg></div><div class="visual-label">Des documents issus des fonds départementaux.</div></div>
+</div><div class="scroll-note">Défiler pour découvrir la suite ↓</div>
 </section>
-<section class="sequence dark"><div class="third-inner"><h2>Séquence 03</h2></div></section>
+<section class="sequence third"><h2>Et la suite s’écrit ensemble.</h2></section>
 </body></html>

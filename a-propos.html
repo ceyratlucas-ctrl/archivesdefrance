@@ -25,23 +25,16 @@ h1{font:400 clamp(30px,4vw,48px)/1.1 Georgia,serif;margin:0 0 12px;color:#f2e7d4
 .node .generation{display:block;color:#c99c5c;font-size:9px;letter-spacing:.19em;text-transform:uppercase;margin-bottom:11px}
 .node .question{display:block;font:400 16px/1.3 Georgia,serif}
 .node .hint{display:block;color:#a99a85;font-size:10px;margin-top:10px}
-.you{grid-column:2/4;grid-row:1;max-width:280px;text-align:center;background:linear-gradient(145deg,#594128,#392719);border-color:#c99c5c}
+.you{grid-column:2/4;grid-row:5;max-width:280px;text-align:center;background:linear-gradient(145deg,#594128,#392719);border-color:#c99c5c}
 .you .question{font-size:19px}
 .parents{grid-row:3}
 .parents.one{grid-column:1/3}.parents.two{grid-column:3/5}
-.grand{grid-row:5}
+.grand{grid-row:1}
 .grand.one{grid-column:1}.grand.two{grid-column:2}.grand.three{grid-column:3}.grand.four{grid-column:4}
-.connector{position:relative;width:100%;height:54px;grid-row:2;grid-column:1/5}
-.connector:before{content:"";position:absolute;left:25%;right:25%;top:0;height:1px;background:#927047}
-.connector:after{content:"";position:absolute;left:50%;top:0;height:27px;border-left:1px solid #927047}
-.connector.parents{grid-row:4}
-.connector.parents:before{left:12.5%;right:12.5%;top:0}
-.connector.parents:after{top:0;height:27px}
-.connector.parents .drop{position:absolute;top:0;left:12.5%;right:12.5%;height:27px;border-left:1px solid #927047;border-right:1px solid #927047}
-.connector.parents .mid{position:absolute;left:50%;top:0;height:27px;border-left:1px solid #927047}
-.connector.parents .drop:before,.connector.parents .drop:after{content:"";position:absolute;top:0;height:27px;border-left:1px solid #927047}
-.connector.parents .drop:before{left:33.33%}.connector.parents .drop:after{left:66.66%}
-.connector.parents{background:linear-gradient(#927047,#927047) 12.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 37.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 62.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 87.5% 0/1px 27px no-repeat}
+.connector{position:relative;width:100%;height:54px;grid-row:2;grid-column:1/5;background:linear-gradient(#927047,#927047) 12.5% 100%/25% 1px no-repeat,linear-gradient(#927047,#927047) 62.5% 100%/25% 1px no-repeat,linear-gradient(#927047,#927047) 12.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 37.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 62.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 87.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 25% 27px/1px 27px no-repeat,linear-gradient(#927047,#927047) 75% 27px/1px 27px no-repeat}
+.connector:before,.connector:after{content:none}
+.connector.parents{grid-row:4;background:linear-gradient(#927047,#927047) 25% 0/50% 1px no-repeat,linear-gradient(#927047,#927047) 25% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 75% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 50% 27px/1px 27px no-repeat}
+.connector.parents .drop,.connector.parents .mid{display:none}
 .modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:rgba(12,8,5,.82);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;perspective:1400px}
 .modal.open{opacity:1;visibility:visible}
 .modal-panel{position:relative;width:min(620px,100%);padding:clamp(28px,5vw,52px);background:#eee3cf;color:#342719;border:1px solid #c99c5c;box-shadow:0 30px 90px #0009;transform:rotateY(-18deg) scale(.72) translateY(35px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
@@ -57,8 +50,7 @@ h1{font:400 clamp(30px,4vw,48px)/1.1 Georgia,serif;margin:0 0 12px;color:#f2e7d4
  .tree{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:6px;grid-template-rows:auto 35px auto 35px auto}
  .node{min-height:102px;padding:12px 7px;max-width:none}.node .generation{font-size:7px;letter-spacing:.1em;margin-bottom:8px}.node .question{font-size:11px;line-height:1.25}.node .hint{font-size:8px;margin-top:7px}
  .you{grid-column:2/4;max-width:190px}.you .question{font-size:15px}
- .connector,.connector.parents{height:35px}.connector:after{height:18px}.connector.parents:before{left:12.5%;right:12.5%}.connector.parents:after{height:18px}
- .connector.parents{background:linear-gradient(#927047,#927047) 12.5% 0/1px 18px no-repeat,linear-gradient(#927047,#927047) 37.5% 0/1px 18px no-repeat,linear-gradient(#927047,#927047) 62.5% 0/1px 18px no-repeat,linear-gradient(#927047,#927047) 87.5% 0/1px 18px no-repeat}
+ .connector,.connector.parents{height:35px;background-size:25% 1px,25% 1px,1px 18px,1px 18px,1px 18px,1px 18px,1px 17px,1px 17px}.connector.parents{background-size:50% 1px,1px 18px,1px 18px,1px 17px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>

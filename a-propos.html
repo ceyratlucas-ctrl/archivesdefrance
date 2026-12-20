@@ -53,6 +53,43 @@ h1{font:400 clamp(30px,4vw,48px)/1.1 Georgia,serif;margin:0 0 12px;color:#f2e7d4
  .connector,.connector.parents{height:35px;background-size:25% 1px,25% 1px,1px 18px,1px 18px,1px 18px,1px 18px,1px 17px,1px 17px}.connector.parents{background-size:50% 1px,1px 18px,1px 18px,1px 17px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Nouvelle direction visuelle : forêt, archives et profondeur */
+html,body{background:#101d15;color:#ecebd0}
+.topbar{border-bottom-color:rgba(193,190,112,.22);background:linear-gradient(90deg,transparent,rgba(49,77,49,.18),transparent)}
+.brand{color:#efefd9}.brand strong span{color:#c6bd70}
+.back{color:#c8c8a4}.back i{border-color:#90935e}.back:hover i{background:#c6bd70;color:#142017}
+main{max-width:1240px;padding-top:42px}
+.eyebrow{color:#c6bd70;letter-spacing:.27em}
+h1{font-size:clamp(34px,4.4vw,54px);color:#f0efd9;letter-spacing:-.025em}
+.intro p{color:#aab39c}
+.tree-wrap{padding:36px 20px 48px;border:1px solid rgba(157,166,100,.2);border-radius:26px;background:radial-gradient(ellipse at 50% 30%,rgba(62,95,58,.28),transparent 65%),linear-gradient(155deg,rgba(27,48,32,.78),rgba(12,27,19,.78));box-shadow:inset 0 1px rgba(255,255,255,.035),0 25px 65px #050d09a6;overflow:hidden}
+.tree-wrap:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(185,190,119,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(185,190,119,.035) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 20%,#000 85%,transparent);pointer-events:none}
+.tree{position:relative;z-index:1;max-width:1080px;grid-template-rows:auto 66px auto 66px auto;column-gap:22px;transform:rotateX(3deg);transform-style:preserve-3d}
+.node{max-width:235px;min-height:124px;padding:18px 16px 16px;border:1px solid rgba(173,177,104,.58);border-radius:13px;background:linear-gradient(145deg,rgba(60,91,59,.96),rgba(28,53,36,.96));color:#e9e9ce;box-shadow:0 14px 30px #050d098c,inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.node:hover{transform:translateY(-8px) translateZ(24px) rotateX(2deg);border-color:#d2cf79;background:linear-gradient(145deg,#55764c,#294c35);box-shadow:0 23px 42px #050d09b8,0 0 0 1px rgba(206,202,117,.12)}
+.node .generation{color:#c9c77a}
+.node .question{font-size:17px;color:#f0efd5}
+.node .hint{color:#b6c0a5}
+.you{background:linear-gradient(145deg,#687344,#354c32);border-color:#d0c978;box-shadow:0 18px 42px #050d09b8,0 0 35px rgba(191,188,104,.1)}
+.you .question{font-size:21px}
+.connector{height:66px}
+.connector.parents{height:66px}
+.modal{background:rgba(5,13,8,.8);backdrop-filter:blur(9px);perspective:1600px}
+.modal-panel{width:min(680px,100%);background:linear-gradient(145deg,rgba(65,96,61,.99),rgba(25,49,33,.99));color:#eeeecf;border:1px solid #b9b66d;border-radius:17px;box-shadow:0 35px 110px #000b,0 0 45px rgba(180,184,102,.12);transform:translateY(60px) rotateX(22deg) rotateY(-12deg) scale(.55);transform-origin:center;transition:transform .7s cubic-bezier(.16,.84,.22,1),opacity .35s}
+.modal.open .modal-panel{transform:translateY(0) rotateX(0) rotateY(0) scale(1)}
+.modal-kicker{color:#d2ce7a}
+.modal h2{color:#f2f0d2;font-size:clamp(29px,4vw,45px)}
+.modal-answer{color:#d6dec1}
+.modal-note{border-top-color:rgba(198,196,121,.35);color:#b7bd91}
+.close{border-color:#aeb06c;background:rgba(12,30,18,.3);color:#f0efd5}
+@media(max-width:680px){
+ main{padding:30px 13px 50px}
+ .tree-wrap{padding:24px 7px 30px;border-radius:17px}
+ .tree{grid-template-rows:auto 35px auto 35px auto;column-gap:6px;transform:none}
+ .node{min-height:108px;padding:12px 7px;border-radius:9px}
+}
+
 </style></head><body>
 <header class="topbar"><a class="back" href="/"><i>‹</i> Retour au site</a><div class="brand" aria-label="Archives de France">
 <svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" fill="#21170f" stroke="#c99a55" stroke-width="2"/><circle cx="36" cy="36" r="27" fill="none" stroke="#9c713e"/><path d="M19 29c6-2 11-1 17 3v19c-6-4-11-5-17-3V29Z" fill="#f0dfbf"/><path d="M53 29c-6-2-11-1-17 3v19c6-4 11-5 17-3V29Z" fill="#c99a55"/><path d="M36 32v19" stroke="#70451f" stroke-width="1.3"/><path d="m36 13 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L36 13Z" fill="#f2dfb6"/></svg>

@@ -4,43 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>À propos – Archives de France</title>
-<meta name="description" content="Découvrez Archives de France, une plateforme gratuite et collaborative pour explorer les archives généalogiques des communes françaises.">
-<meta name="theme-color" content="#2a1a10">
+<meta name="theme-color" content="#24170f">
 <style>
-:root{--night:#24170f;--night2:#382417;--paper:#f1e6ce;--paper2:#e5d5b5;--gold:#d4ad65;--gold2:#a9793e;--ink:#302116;--muted:#79664d;--line:#c8b58f}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--night);color:var(--paper);font-family:Georgia,'Times New Roman',serif}
-a{color:inherit;text-decoration:none}.top{height:74px;padding:0 clamp(20px,6vw,90px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d4ad6533;background:#24170feF;position:relative;z-index:2}
-.brand{display:flex;align-items:center;gap:12px;font:12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}.seal{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font:20px Georgia}
-.back{font:11px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ead8b5;border:1px solid #d4ad6577;border-radius:99px;padding:12px 18px;transition:.2s}.back:hover{background:var(--gold);color:var(--night)}
-.hero{min-height:570px;padding:100px 22px 110px;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#76502c55,transparent 58%),linear-gradient(145deg,#382417,#21150e 72%);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.hero:before,.hero:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #d4ad6522;border-radius:50%;pointer-events:none}.hero:before{left:-230px;top:15px;box-shadow:0 0 0 35px #d4ad6508,0 0 0 70px #d4ad6506}.hero:after{right:-230px;bottom:-170px;box-shadow:0 0 0 35px #d4ad6508,0 0 0 70px #d4ad6506}
-.kicker{font:11px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:26px}.hero h1{font-size:clamp(43px,8vw,92px);font-weight:normal;line-height:.98;letter-spacing:-2px;margin:0;max-width:950px}.hero h1 em{color:var(--gold);font-weight:normal}.ornament{display:flex;align-items:center;gap:14px;margin:30px auto 24px;color:var(--gold)}.ornament:before,.ornament:after{content:"";width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.ornament:after{transform:rotate(180deg)}.hero p{max-width:650px;font-size:clamp(17px,2vw,21px);line-height:1.7;color:#e3d4b8;margin:0}
-.scroll{margin-top:42px;font:10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#cbb58e}
-.paper{background:var(--paper);color:var(--ink);padding:90px 22px 100px}.inner{max-width:1080px;margin:auto}.eyebrow{font:10px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--gold2);margin:0 0 18px}.intro{display:grid;grid-template-columns:1fr 1.15fr;gap:70px;align-items:start}.intro h2,.section-title{font-size:clamp(32px,4.5vw,54px);font-weight:normal;line-height:1.08;margin:0}.intro-copy{font-size:18px;line-height:1.85;color:#62513e}.intro-copy p:first-child{margin-top:0}.intro-copy strong{color:#402a18}
-.values{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:72px}.value{padding:30px 26px 32px;border:1px solid var(--line);border-radius:18px;background:#f8f1e2;min-height:220px}.num{font:11px Arial,sans-serif;letter-spacing:2px;color:var(--gold2)}.value h3{font-size:23px;font-weight:normal;margin:26px 0 12px}.value p{font:14px/1.75 Arial,sans-serif;color:var(--muted);margin:0}
-.dark-section{padding:90px 22px 100px;background:linear-gradient(135deg,#382417,#21150e);}.dark-inner{max-width:1080px;margin:auto}.dark-section .section-title{max-width:700px;color:var(--paper)}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:52px}.step{border-top:1px solid #d4ad6577;padding-top:22px}.step b{font:11px Arial,sans-serif;letter-spacing:2px;color:var(--gold)}.step h3{font-size:24px;font-weight:normal;margin:18px 0 10px}.step p{font:14px/1.8 Arial,sans-serif;color:#c8b99f;margin:0}
-.closing{background:var(--paper2);color:var(--ink);text-align:center;padding:80px 22px}.closing h2{font-size:clamp(32px,5vw,56px);font-weight:normal;margin:0 0 18px}.closing p{font:15px/1.8 Arial,sans-serif;color:#65523c;max-width:620px;margin:0 auto 30px}.cta{display:inline-block;background:#382417;color:var(--paper);border-radius:99px;padding:16px 27px;font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;transition:.2s}.cta:hover{background:#80552d}
-footer{padding:28px 22px;text-align:center;background:#1b110b;color:#a99470;font:10px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
-@media(max-width:700px){.top{height:66px}.brand{font-size:10px;letter-spacing:1px}.back{font-size:9px;padding:10px 12px}.hero{min-height:500px;padding:80px 22px}.intro{grid-template-columns:1fr;gap:25px}.values,.steps{grid-template-columns:1fr}.value{min-height:0}.paper,.dark-section{padding:68px 22px}.values{margin-top:45px}.steps{gap:28px}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#24170f}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#382417 0%,#24170f 65%)}
 </style>
 </head>
-<body>
-<header class="top"><a class="brand" href="index.html"><span class="seal">A</span><span>Archives de France</span></a><a class="back" href="index.html">← Retour au site</a></header>
-<main>
-<section class="hero"><div class="kicker">Un patrimoine · Des milliers d’histoires</div><h1>Chaque famille<br>a une <em>histoire.</em></h1><div class="ornament">✦</div><p>Archives de France est un projet indépendant qui veut rendre la recherche généalogique plus simple, plus accessible et gratuite, partout en France.</p><div class="scroll">Découvrir le projet&nbsp; ↓</div></section>
-<section class="paper"><div class="inner">
-<div class="intro"><div><p class="eyebrow">Notre ambition</p><h2>Rendre les archives accessibles à tous.</h2></div><div class="intro-copy"><p>Retrouver un ancêtre ne devrait pas nécessiter de multiplier les sites, les démarches et les recherches. L’ambition d’<strong>Archives de France</strong> est de réunir progressivement, dans un même espace, des informations généalogiques issues des communes françaises.</p><p>Le site rassemble des actes indexés et des ressources autour des communes afin d’aider chacun à avancer dans ses recherches, qu’il débute ou qu’il explore déjà son histoire familiale.</p></div></div>
-<div class="values">
-<article class="value"><span class="num">01 — ACCESSIBLE</span><h3>Gratuitement</h3><p>La consultation et la recherche sont pensées pour rester accessibles à tous, sans abonnement payant.</p></article>
-<article class="value"><span class="num">02 — COLLECTIF</span><h3>Ensemble</h3><p>Le projet s’enrichit grâce aux contributions et au travail d’indexation de celles et ceux qui participent.</p></article>
-<article class="value"><span class="num">03 — NATIONAL</span><h3>Partout en France</h3><p>Une ambition à l’échelle du pays : organiser les ressources commune par commune et département par département.</p></article>
-</div></div></section>
-<section class="dark-section"><div class="dark-inner"><p class="eyebrow">Explorer les mémoires</p><h2 class="section-title">Un point de départ pour remonter le fil de votre histoire.</h2><div class="steps">
-<article class="step"><b>01 / RECHERCHER</b><h3>Retrouvez des actes</h3><p>Explorez les actes indexés et recherchez des personnes à partir des informations que vous connaissez déjà.</p></article>
-<article class="step"><b>02 / EXPLORER</b><h3>Découvrez les communes</h3><p>Parcourez les communes, leur histoire et les ressources disponibles pour replacer vos recherches dans leur contexte.</p></article>
-<article class="step"><b>03 / CONTRIBUER</b><h3>Faites avancer le projet</h3><p>Chaque contribution utile peut aider d’autres personnes à retrouver une trace de leur histoire familiale.</p></article>
-</div></div></section>
-<section class="closing"><h2>Votre histoire commence quelque part.</h2><p>Parcourez les archives, explorez les communes et partez à la rencontre de celles et ceux qui vous ont précédé.</p><a class="cta" href="index.html">Entrer dans les archives&nbsp; →</a></section>
-</main>
-<footer>Archives de France · Un projet ouvert et collaboratif</footer>
-</body></html>
+<body></body>
+</html>

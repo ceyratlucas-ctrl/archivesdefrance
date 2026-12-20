@@ -1,118 +1,96 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À propos – Archives de France</title><meta name="theme-color" content="#201710">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>À propos – Archives de France</title><meta name="theme-color" content="#211811">
 <style>
+:root{--ink:#241a13;--ink2:#302219;--paper:#e9dfca;--paper2:#d9c9aa;--gold:#bd965e;--gold2:#dfbd82;--muted:#a99b84}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#211811;color:#f1e7d5;font-family:Arial,Helvetica,sans-serif}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 40%,#493523 0,#2b2018 47%,#1b140f 100%);color:var(--paper);font-family:Arial,Helvetica,sans-serif}
 body{overflow-x:hidden}
-.topbar{height:112px;margin:0 clamp(22px,7vw,112px);display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(218,184,126,.2)}
-.brand{display:flex;align-items:center;gap:13px;color:#f5ead7}
-.brand-mark{width:48px;height:48px;filter:drop-shadow(0 3px 12px #0005)}
-.brand strong{font:400 27px Georgia,serif;letter-spacing:.01em}
-.brand strong span{color:#c99c5c}
-.back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;color:#d9c6a5;text-decoration:none;font-size:12px;letter-spacing:.04em}
-.back i{font-style:normal;width:30px;height:30px;border:1px solid #8e7048;border-radius:50%;display:grid;place-items:center;font-size:18px;transition:.2s}
-.back:hover i{background:#c99c5c;color:#211811}
-main{max-width:1180px;margin:0 auto;padding:36px 24px 70px}
-.intro{text-align:center;margin:0 auto 34px}
-.eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#c99c5c;margin-bottom:12px}
-h1{font:400 clamp(30px,4vw,48px)/1.1 Georgia,serif;margin:0 0 12px;color:#f2e7d4}
-.intro p{color:#b7aa98;font-size:14px;line-height:1.6;margin:0}
-.tree-wrap{position:relative;perspective:1200px}
-.tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 54px auto 54px auto;align-items:center;justify-items:center;gap:0 18px;max-width:1050px;margin:0 auto}
-.node{position:relative;z-index:1;width:100%;max-width:225px;min-height:116px;padding:17px 14px 15px;border:1px solid #80613d;background:linear-gradient(145deg,#39291d,#2b1e15);color:#f1e4ce;text-align:left;cursor:pointer;box-shadow:0 10px 24px #100b0780;transition:transform .28s,border-color .28s,box-shadow .28s;transform-style:preserve-3d}
-.node:hover{transform:translateY(-5px) rotateX(3deg);border-color:#d0a76d;box-shadow:0 16px 30px #100b078c}
-.node:focus-visible{outline:2px solid #e0b875;outline-offset:4px}
-.node .generation{display:block;color:#c99c5c;font-size:9px;letter-spacing:.19em;text-transform:uppercase;margin-bottom:11px}
-.node .question{display:block;font:400 16px/1.3 Georgia,serif}
-.node .hint{display:block;color:#a99a85;font-size:10px;margin-top:10px}
-.you{grid-column:2/4;grid-row:5;max-width:280px;text-align:center;background:linear-gradient(145deg,#594128,#392719);border-color:#c99c5c}
-.you .question{font-size:19px}
-.parents{grid-row:3}
-.parents.one{grid-column:1/3}.parents.two{grid-column:3/5}
-.grand{grid-row:1}
-.grand.one{grid-column:1}.grand.two{grid-column:2}.grand.three{grid-column:3}.grand.four{grid-column:4}
-.connector{position:relative;width:100%;height:54px;grid-row:2;grid-column:1/5;background:linear-gradient(#927047,#927047) 12.5% 100%/25% 1px no-repeat,linear-gradient(#927047,#927047) 62.5% 100%/25% 1px no-repeat,linear-gradient(#927047,#927047) 12.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 37.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 62.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 87.5% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 25% 27px/1px 27px no-repeat,linear-gradient(#927047,#927047) 75% 27px/1px 27px no-repeat}
-.connector:before,.connector:after{content:none}
-.connector.parents{grid-row:4;background:linear-gradient(#927047,#927047) 25% 0/50% 1px no-repeat,linear-gradient(#927047,#927047) 25% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 75% 0/1px 27px no-repeat,linear-gradient(#927047,#927047) 50% 27px/1px 27px no-repeat}
-.connector.parents .drop,.connector.parents .mid{display:none}
-.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:22px;background:rgba(12,8,5,.82);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;perspective:1400px}
-.modal.open{opacity:1;visibility:visible}
-.modal-panel{position:relative;width:min(620px,100%);padding:clamp(28px,5vw,52px);background:#eee3cf;color:#342719;border:1px solid #c99c5c;box-shadow:0 30px 90px #0009;transform:rotateY(-18deg) scale(.72) translateY(35px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
-.modal.open .modal-panel{transform:rotateY(0) scale(1) translateY(0);opacity:1}
-.modal-kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#956c3e;margin-bottom:20px}
-.modal h2{font:400 clamp(27px,4vw,42px)/1.12 Georgia,serif;margin:0 0 22px;color:#39291c}
-.modal-answer{font:16px/1.8 Georgia,serif;color:#65533d;margin:0}
-.modal-note{margin-top:24px;padding-top:15px;border-top:1px solid #cbb895;color:#8b7658;font-size:10px;letter-spacing:.08em}
-.close{position:absolute;right:15px;top:13px;border:1px solid #b69a70;background:transparent;color:#4a3825;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
-@media(max-width:680px){
- .topbar{height:94px;margin:0 18px}.brand-mark{width:40px;height:40px}.brand strong{font-size:22px}.back{top:-29px;transform:none;font-size:11px}
- main{padding:30px 13px 50px}.intro{margin-bottom:24px}.intro p{font-size:12px}
- .tree{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:6px;grid-template-rows:auto 35px auto 35px auto}
- .node{min-height:102px;padding:12px 7px;max-width:none}.node .generation{font-size:7px;letter-spacing:.1em;margin-bottom:8px}.node .question{font-size:11px;line-height:1.25}.node .hint{font-size:8px;margin-top:7px}
- .you{grid-column:2/4;max-width:190px}.you .question{font-size:15px}
- .connector,.connector.parents{height:35px;background-size:25% 1px,25% 1px,1px 18px,1px 18px,1px 18px,1px 18px,1px 17px,1px 17px}.connector.parents{background-size:50% 1px,1px 18px,1px 18px,1px 17px}
+.topbar{height:94px;margin:0 clamp(20px,7vw,110px);display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(205,171,116,.22);z-index:2}
+.brand{display:flex;align-items:center;gap:12px;color:#f0e5d0}
+.brand-mark{width:46px;height:46px}
+.brand strong{font:400 26px Georgia,serif;letter-spacing:.01em}
+.brand strong span{color:var(--gold2)}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:9px;color:#d7c6a7;text-decoration:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;transition:color .2s}
+.back i{font-style:normal;width:33px;height:33px;border:1px solid #8e7048;border-radius:50%;display:grid;place-items:center;font-size:19px;transition:.2s}
+.back:hover{color:#fff}.back:hover i{background:var(--gold2);color:var(--ink);border-color:var(--gold2)}
+main{max-width:1220px;margin:0 auto;padding:43px 26px 70px;transition:transform .75s cubic-bezier(.2,.8,.2,1),filter .65s,opacity .55s;transform-origin:50% 42%}
+.intro{text-align:center;margin:0 auto 37px;transition:transform .65s,opacity .4s}
+.eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold2);font-size:9px;letter-spacing:.27em;text-transform:uppercase;margin-bottom:14px}
+.eyebrow:before,.eyebrow:after{content:"";width:28px;height:1px;background:#9c794d}
+h1{font:400 clamp(36px,4.7vw,58px)/1.04 Georgia,serif;letter-spacing:-.035em;color:#f1e7d5;margin:0 0 13px}
+.intro p{font:14px/1.65 Georgia,serif;color:#b9aa91;margin:0}
+.tree-shell{position:relative;padding:28px 22px 34px;border:1px solid rgba(190,151,94,.32);border-radius:20px;background:linear-gradient(145deg,rgba(236,223,199,.075),rgba(22,15,10,.26));box-shadow:0 28px 75px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07);perspective:1500px;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .6s}
+.tree-shell:before{content:"";position:absolute;inset:12px;border:1px solid rgba(190,151,94,.12);border-radius:13px;pointer-events:none}
+.tree-shell:after{content:"ARCHIVES DE FRANCE  ·  ARBRE DE DÉMONSTRATION";position:absolute;bottom:12px;left:0;right:0;text-align:center;color:rgba(222,194,151,.42);font-size:8px;letter-spacing:.24em}
+.tree{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 56px auto 56px auto;align-items:center;justify-items:center;gap:0 18px;max-width:1060px;margin:0 auto;transform:rotateX(2deg);transform-style:preserve-3d}
+.node{position:relative;width:100%;max-width:226px;min-height:126px;padding:17px 15px 14px;text-align:left;cursor:pointer;color:#34271c;border:1px solid #b69a70;border-radius:8px;background:linear-gradient(145deg,#f0e7d5,#d9c8a8);box-shadow:0 13px 25px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.85);transition:transform .3s,border-color .3s,box-shadow .3s,background .3s;transform-style:preserve-3d}
+.node:before{content:"";position:absolute;inset:5px;border:1px solid rgba(126,91,51,.18);border-radius:4px;pointer-events:none}
+.node:hover{transform:translateY(-7px) translateZ(22px) rotateX(2deg);border-color:#e4c28b;box-shadow:0 22px 34px rgba(0,0,0,.35),0 0 0 1px rgba(222,189,130,.18)}
+.node:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
+.node .generation{display:block;color:#967044;font-size:8px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px}
+.node .question{display:block;font:400 17px/1.25 Georgia,serif;color:#38291c}
+.node .hint{display:block;color:#806e56;font-size:9px;letter-spacing:.04em;margin-top:12px}
+.node .number{position:absolute;right:15px;top:13px;font:italic 12px Georgia,serif;color:#a98a5c}
+.grand{grid-row:1}.grand.one{grid-column:1}.grand.two{grid-column:2}.grand.three{grid-column:3}.grand.four{grid-column:4}
+.parents{grid-row:3}.parents.one{grid-column:1/3}.parents.two{grid-column:3/5}
+.you{grid-column:2/4;grid-row:5;max-width:290px;text-align:center;background:linear-gradient(145deg,#6a4c2d,#3d2a1c);border-color:#c49a5e;color:#f4e7d0;box-shadow:0 16px 35px rgba(0,0,0,.4),0 0 28px rgba(189,150,94,.12)}
+.you:before{border-color:rgba(238,211,167,.22)}
+.you .generation{color:#e2bf83}.you .question{font-size:21px;color:#fff0d6}.you .hint{color:#d4bd9b}.you .number{color:#e2bf83}
+.connector{position:relative;width:100%;height:56px;grid-row:2;grid-column:1/5;background:linear-gradient(#9b794e,#9b794e) 12.5% 100%/25% 1px no-repeat,linear-gradient(#9b794e,#9b794e) 62.5% 100%/25% 1px no-repeat,linear-gradient(#9b794e,#9b794e) 12.5% 0/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 37.5% 0/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 62.5% 0/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 87.5% 0/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 25% 28px/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 75% 28px/1px 28px no-repeat}
+.connector.parents{grid-row:4;height:56px;background:linear-gradient(#9b794e,#9b794e) 25% 0/50% 1px no-repeat,linear-gradient(#9b794e,#9b794e) 25% 0/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 75% 0/1px 28px no-repeat,linear-gradient(#9b794e,#9b794e) 50% 28px/1px 28px no-repeat}
+.footer-note{text-align:center;color:#a99576;font:italic 12px Georgia,serif;margin:23px 0 0}
+body.is-zoom main{transform:perspective(1300px) rotateX(13deg) scale(.78) translateY(55px);filter:blur(2px);opacity:.28}
+body.is-zoom .intro{transform:translateY(-20px);opacity:.15}
+body.is-zoom .tree-shell{transform:perspective(1300px) rotateX(16deg) scale(.8) translateY(70px);filter:blur(3px);opacity:.17}
+.focus-card{position:fixed;z-index:20;left:0;top:0;width:220px;height:126px;overflow:hidden;padding:18px 20px;border:1px solid #d2ae76;border-radius:8px;background:linear-gradient(145deg,#f0e7d5,#d9c8a8);color:#34271c;box-shadow:0 35px 100px #000b;transform:rotateY(-18deg) rotateX(8deg) scale(.96);transform-style:preserve-3d;transition:left .68s cubic-bezier(.18,.82,.22,1),top .68s cubic-bezier(.18,.82,.22,1),width .68s cubic-bezier(.18,.82,.22,1),height .68s cubic-bezier(.18,.82,.22,1),transform .68s cubic-bezier(.18,.82,.22,1),border-radius .68s,background .4s}
+.focus-card.expanded{transform:rotateY(0) rotateX(0) scale(1);border-radius:14px;background:linear-gradient(145deg,#f2e9d8,#e3d4b8)}
+.focus-card .focus-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#967044;margin-bottom:19px;opacity:0;transition:opacity .25s .42s}
+.focus-card h2{font:400 clamp(28px,4vw,43px)/1.12 Georgia,serif;color:#35271b;margin:0 0 20px;opacity:0;transform:translateZ(-35px) translateY(12px);transition:opacity .3s .46s,transform .5s .44s}
+.focus-card p{font:16px/1.8 Georgia,serif;color:#66543c;margin:0;opacity:0;transform:translateZ(-25px) translateY(12px);transition:opacity .35s .58s,transform .55s .52s}
+.focus-card .focus-foot{margin-top:24px;padding-top:14px;border-top:1px solid #cbb895;color:#927b59;font-size:9px;letter-spacing:.12em;opacity:0;transition:opacity .3s .72s}
+.focus-card.expanded .focus-label,.focus-card.expanded h2,.focus-card.expanded p,.focus-card.expanded .focus-foot{opacity:1;transform:translateZ(0) translateY(0)}
+.focus-close{position:absolute;right:15px;top:13px;width:34px;height:34px;border:1px solid #b69a70;border-radius:50%;background:transparent;color:#4a3825;font-size:21px;cursor:pointer;opacity:0;transition:opacity .25s .55s}
+.focus-card.expanded .focus-close{opacity:1}
+body.is-zoom:after{content:"";position:fixed;inset:0;z-index:10;background:rgba(17,11,7,.54);backdrop-filter:blur(4px);pointer-events:none}
+@media(max-width:700px){
+ .topbar{height:88px;margin:0 16px}.brand-mark{width:39px;height:39px}.brand strong{font-size:21px}.back{top:-29px;transform:none;font-size:9px}
+ main{padding:30px 12px 50px}.intro{margin-bottom:26px}h1{font-size:38px}.intro p{font-size:12px}
+ .tree-shell{padding:20px 7px 34px;border-radius:14px}
+ .tree{grid-template-rows:auto 34px auto 34px auto;column-gap:5px;transform:none}
+ .node{min-height:108px;padding:12px 7px;border-radius:6px}
+ .node .generation{font-size:6px;letter-spacing:.08em;margin-bottom:8px}
+ .node .question{font-size:11px;line-height:1.24}
+ .node .hint{font-size:7px;margin-top:8px}
+ .node .number{right:7px;top:7px;font-size:9px}
+ .you .question{font-size:15px}
+ .connector{height:34px;background-size:25% 1px,25% 1px,1px 17px,1px 17px,1px 17px,1px 17px,1px 17px,1px 17px}
+ .connector.parents{height:34px;background-size:50% 1px,1px 17px,1px 17px,1px 17px}
+ .focus-card{padding:15px}.focus-card p{font-size:14px;line-height:1.65}.focus-card .focus-label{margin-bottom:14px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
-
-/* Nouvelle direction visuelle : forêt, archives et profondeur */
-html,body{background:#101d15;color:#ecebd0}
-.topbar{border-bottom-color:rgba(193,190,112,.22);background:linear-gradient(90deg,transparent,rgba(49,77,49,.18),transparent)}
-.brand{color:#efefd9}.brand strong span{color:#c6bd70}
-.back{color:#c8c8a4}.back i{border-color:#90935e}.back:hover i{background:#c6bd70;color:#142017}
-main{max-width:1240px;padding-top:42px}
-.eyebrow{color:#c6bd70;letter-spacing:.27em}
-h1{font-size:clamp(34px,4.4vw,54px);color:#f0efd9;letter-spacing:-.025em}
-.intro p{color:#aab39c}
-.tree-wrap{padding:36px 20px 48px;border:1px solid rgba(157,166,100,.2);border-radius:26px;background:radial-gradient(ellipse at 50% 30%,rgba(62,95,58,.28),transparent 65%),linear-gradient(155deg,rgba(27,48,32,.78),rgba(12,27,19,.78));box-shadow:inset 0 1px rgba(255,255,255,.035),0 25px 65px #050d09a6;overflow:hidden}
-.tree-wrap:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(185,190,119,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(185,190,119,.035) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 20%,#000 85%,transparent);pointer-events:none}
-.tree{position:relative;z-index:1;max-width:1080px;grid-template-rows:auto 66px auto 66px auto;column-gap:22px;transform:rotateX(3deg);transform-style:preserve-3d}
-.node{max-width:235px;min-height:124px;padding:18px 16px 16px;border:1px solid rgba(173,177,104,.58);border-radius:13px;background:linear-gradient(145deg,rgba(60,91,59,.96),rgba(28,53,36,.96));color:#e9e9ce;box-shadow:0 14px 30px #050d098c,inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(8px)}
-.node:hover{transform:translateY(-8px) translateZ(24px) rotateX(2deg);border-color:#d2cf79;background:linear-gradient(145deg,#55764c,#294c35);box-shadow:0 23px 42px #050d09b8,0 0 0 1px rgba(206,202,117,.12)}
-.node .generation{color:#c9c77a}
-.node .question{font-size:17px;color:#f0efd5}
-.node .hint{color:#b6c0a5}
-.you{background:linear-gradient(145deg,#687344,#354c32);border-color:#d0c978;box-shadow:0 18px 42px #050d09b8,0 0 35px rgba(191,188,104,.1)}
-.you .question{font-size:21px}
-.connector{height:66px}
-.connector.parents{height:66px}
-.modal{background:rgba(5,13,8,.8);backdrop-filter:blur(9px);perspective:1600px}
-.modal-panel{width:min(680px,100%);background:linear-gradient(145deg,rgba(65,96,61,.99),rgba(25,49,33,.99));color:#eeeecf;border:1px solid #b9b66d;border-radius:17px;box-shadow:0 35px 110px #000b,0 0 45px rgba(180,184,102,.12);transform:translateY(60px) rotateX(22deg) rotateY(-12deg) scale(.55);transform-origin:center;transition:transform .7s cubic-bezier(.16,.84,.22,1),opacity .35s}
-.modal.open .modal-panel{transform:translateY(0) rotateX(0) rotateY(0) scale(1)}
-.modal-kicker{color:#d2ce7a}
-.modal h2{color:#f2f0d2;font-size:clamp(29px,4vw,45px)}
-.modal-answer{color:#d6dec1}
-.modal-note{border-top-color:rgba(198,196,121,.35);color:#b7bd91}
-.close{border-color:#aeb06c;background:rgba(12,30,18,.3);color:#f0efd5}
-@media(max-width:680px){
- main{padding:30px 13px 50px}
- .tree-wrap{padding:24px 7px 30px;border-radius:17px}
- .tree{grid-template-rows:auto 35px auto 35px auto;column-gap:6px;transform:none}
- .node{min-height:108px;padding:12px 7px;border-radius:9px}
-}
-
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style></head><body>
 <header class="topbar"><a class="back" href="/"><i>‹</i> Retour au site</a><div class="brand" aria-label="Archives de France">
 <svg class="brand-mark" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" fill="#21170f" stroke="#c99a55" stroke-width="2"/><circle cx="36" cy="36" r="27" fill="none" stroke="#9c713e"/><path d="M19 29c6-2 11-1 17 3v19c-6-4-11-5-17-3V29Z" fill="#f0dfbf"/><path d="M53 29c-6-2-11-1-17 3v19c6-4 11-5 17-3V29Z" fill="#c99a55"/><path d="M36 32v19" stroke="#70451f" stroke-width="1.3"/><path d="m36 13 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L36 13Z" fill="#f2dfb6"/></svg>
 <strong>Archives <span>de</span> France</strong></div></header>
-<main>
-<section class="intro"><div class="eyebrow">Un arbre, sept questions</div><h1>Explorez l’histoire familiale</h1><p>Cliquez sur une case pour découvrir sa question et une réponse d’exemple.</p></section>
-<div class="tree-wrap"><div class="tree" aria-label="Arbre généalogique de démonstration">
-<button class="node you" data-q="Qui suis-je dans cet arbre ?" data-a="Je suis le point de départ de cette recherche familiale. À partir de moi, je peux remonter de génération en génération pour retrouver mes parents, mes grands-parents et les histoires qui les relient."><span class="generation">Génération actuelle</span><span class="question">Qui suis-je ?</span><span class="hint">Appuyer pour découvrir</span></button>
+<main id="page">
+<section class="intro"><div class="eyebrow">Une histoire · Des générations</div><h1>Remontez le fil de vos origines</h1><p>Chaque branche cache une histoire. Choisissez une question pour la découvrir.</p></section>
+<section class="tree-shell" aria-label="Arbre généalogique de démonstration"><div class="tree">
+<button class="node grand one" data-q="Qui est mon grand-père paternel ?" data-a="Exemple : Pierre Martin, né en 1928 à Limoges. Son acte de naissance peut mentionner ses parents et ouvrir une nouvelle piste dans cette branche."><span class="number">01</span><span class="generation">Branche paternelle</span><span class="question">Mon grand-père paternel ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
+<button class="node grand two" data-q="Qui est ma grand-mère paternelle ?" data-a="Exemple : Louise Durand, née en 1931 à Saint-Junien. Un acte de mariage peut aider à retrouver ses parents et son nom de naissance."><span class="number">02</span><span class="generation">Branche paternelle</span><span class="question">Ma grand-mère paternelle ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
+<button class="node grand three" data-q="Qui est mon grand-père maternel ?" data-a="Exemple : André Bernard, né en 1925 en Haute-Vienne. En retrouvant ses actes, on peut remonter vers la génération précédente."><span class="number">03</span><span class="generation">Branche maternelle</span><span class="question">Mon grand-père maternel ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
+<button class="node grand four" data-q="Qui est ma grand-mère maternelle ?" data-a="Exemple : Jeanne Moreau, née en 1929 en Corrèze. Les registres de naissance, de mariage et de décès peuvent aider à reconstituer son parcours."><span class="number">04</span><span class="generation">Branche maternelle</span><span class="question">Ma grand-mère maternelle ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
 <div class="connector"></div>
-<button class="node parents one" data-q="Qui est mon père ?" data-a="Exemple : mon père s’appelle Jean Martin. Son acte de naissance ou mon acte de naissance peut permettre de confirmer son identité et de poursuivre les recherches."><span class="generation">Parent · branche paternelle</span><span class="question">Qui est mon père ?</span><span class="hint">Voir la réponse</span></button>
-<button class="node parents two" data-q="Qui est ma mère ?" data-a="Exemple : ma mère s’appelle Marie Bernard. Les actes d’état civil peuvent apporter des informations sur ses parents et son lieu de naissance."><span class="generation">Parent · branche maternelle</span><span class="question">Qui est ma mère ?</span><span class="hint">Voir la réponse</span></button>
-<div class="connector parents"><span class="drop"></span><span class="mid"></span></div>
-<button class="node grand one" data-q="Qui est mon grand-père paternel ?" data-a="Exemple : Pierre Martin, né en 1928 à Limoges. Son acte de naissance peut mentionner ses parents et ouvrir une nouvelle piste dans cette branche."><span class="generation">Grand-parent</span><span class="question">Mon grand-père paternel ?</span><span class="hint">Voir la réponse</span></button>
-<button class="node grand two" data-q="Qui est ma grand-mère paternelle ?" data-a="Exemple : Louise Durand, née en 1931 à Saint-Junien. Un acte de mariage peut notamment aider à retrouver ses parents et son nom de naissance."><span class="generation">Grand-parent</span><span class="question">Ma grand-mère paternelle ?</span><span class="hint">Voir la réponse</span></button>
-<button class="node grand three" data-q="Qui est mon grand-père maternel ?" data-a="Exemple : André Bernard, né en 1925 en Haute-Vienne. En retrouvant ses actes, on peut remonter vers la génération précédente."><span class="generation">Grand-parent</span><span class="question">Mon grand-père maternel ?</span><span class="hint">Voir la réponse</span></button>
-<button class="node grand four" data-q="Qui est ma grand-mère maternelle ?" data-a="Exemple : Jeanne Moreau, née en 1929 en Corrèze. Les registres de naissance, de mariage et de décès peuvent aider à reconstituer son parcours."><span class="generation">Grand-parent</span><span class="question">Ma grand-mère maternelle ?</span><span class="hint">Voir la réponse</span></button>
-</div></div>
+<button class="node parents one" data-q="Qui est mon père ?" data-a="Exemple : mon père s’appelle Jean Martin. Son acte de naissance ou mon acte de naissance peut permettre de confirmer son identité et de poursuivre les recherches."><span class="number">05</span><span class="generation">Génération des parents</span><span class="question">Qui est mon père ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
+<button class="node parents two" data-q="Qui est ma mère ?" data-a="Exemple : ma mère s’appelle Marie Bernard. Les actes d’état civil peuvent apporter des informations sur ses parents et son lieu de naissance."><span class="number">06</span><span class="generation">Génération des parents</span><span class="question">Qui est ma mère ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
+<div class="connector parents"></div>
+<button class="node you" data-q="Qui suis-je dans cet arbre ?" data-a="Je suis le point de départ de cette recherche familiale. À partir de moi, je peux remonter de génération en génération pour retrouver mes parents, mes grands-parents et les histoires qui les relient."><span class="number">07</span><span class="generation">Point de départ</span><span class="question">Et moi, quelle est mon histoire ?</span><span class="hint">Découvrir cette histoire ↗</span></button>
+</div></section>
+<p class="footer-note">Les noms et les réponses présentés ici sont fictifs : ils servent uniquement d’exemples.</p>
 </main>
-<div class="modal" id="answer-modal" role="dialog" aria-modal="true" aria-labelledby="modal-question"><div class="modal-panel"><button class="close" type="button" aria-label="Fermer">×</button><div class="modal-kicker">Question & réponse · Exemple</div><h2 id="modal-question"></h2><p class="modal-answer" id="modal-answer"></p><div class="modal-note">NOMS ET INFORMATIONS FICTIFS — CONTENU DE DÉMONSTRATION</div></div></div>
 <script>
-(()=>{const modal=document.getElementById('answer-modal'),question=document.getElementById('modal-question'),answer=document.getElementById('modal-answer'),close=modal.querySelector('.close');let previous=null;
-function hide(){modal.classList.remove('open');if(previous)previous.focus()}
-document.querySelectorAll('.node').forEach(node=>node.addEventListener('click',()=>{previous=node;question.textContent=node.dataset.q;answer.textContent=node.dataset.a;modal.classList.add('open');close.focus()}));
-close.addEventListener('click',hide);modal.addEventListener('click',e=>{if(e.target===modal)hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))hide()});
+(()=>{let active=null,closeTimer=null;const nodes=[...document.querySelectorAll('.node')];
+function close(){if(!active)return;const card=active;active=null;document.body.classList.remove('is-zoom');card.style.opacity='0';card.style.transform='translateZ(-120px) scale(.7)';setTimeout(()=>card.remove(),450)}
+function open(node){if(active)close();const rect=node.getBoundingClientRect(),card=document.createElement('article');card.className='focus-card';card.style.left=rect.left+'px';card.style.top=rect.top+'px';card.style.width=rect.width+'px';card.style.height=rect.height+'px';card.innerHTML='<button class="focus-close" type="button" aria-label="Fermer">×</button><div class="focus-label">Question · Réponse exemple</div><h2></h2><p></p><div class="focus-foot">EXEMPLE FICTIF · ARCHIVES DE FRANCE</div>';card.querySelector('h2').textContent=node.dataset.q;card.querySelector('p').textContent=node.dataset.a;document.body.appendChild(card);active=card;document.body.classList.add('is-zoom');card.querySelector('.focus-close').addEventListener('click',close);const width=Math.min(700,window.innerWidth-36),height=Math.min(390,window.innerHeight-40),left=(window.innerWidth-width)/2,top=(window.innerHeight-height)/2;requestAnimationFrame(()=>requestAnimationFrame(()=>{card.style.left=left+'px';card.style.top=top+'px';card.style.width=width+'px';card.style.height=height+'px';card.classList.add('expanded')}));}
+nodes.forEach(node=>node.addEventListener('click',()=>open(node)));document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});document.addEventListener('click',e=>{if(active&&e.target===document.body)close()});window.addEventListener('resize',()=>{if(active)close()});
 })();
 </script></body></html>

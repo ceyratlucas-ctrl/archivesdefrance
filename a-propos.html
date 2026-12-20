@@ -8,8 +8,23 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#24170f}
-body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#382417 0%,#24170f 65%)}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#382417 0%,#24170f 65%);color:#f4ead2;font-family:Arial,sans-serif}
+.topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:112px;padding:18px 24px;border-bottom:1px solid rgba(217,184,108,.25)}
+.brand{display:flex;align-items:center;justify-content:center;gap:13px;color:#f4ead2}
+.brand svg{width:54px;height:54px;flex:none;filter:drop-shadow(0 3px 9px #0007)}
+.brand strong{font-size:clamp(17px,2.4vw,25px);font-weight:400;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.back{position:absolute;left:clamp(16px,4vw,48px);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border:1px solid #b98a4e;border-radius:999px;background:#3a2619;color:#f4ead2;text-decoration:none;font:12px Arial,sans-serif;letter-spacing:.04em;transition:background .18s,border-color .18s}
+.back:hover{background:#513521;border-color:#d9b86c}
+@media(max-width:620px){.topbar{min-height:145px;align-items:flex-end;padding:16px 12px 19px}.brand{gap:9px}.brand svg{width:42px;height:42px}.brand strong{font-size:15px;letter-spacing:.07em}.back{top:14px;left:14px;transform:none;padding:8px 13px;font-size:11px}}
 </style>
 </head>
-<body></body>
+<body>
+<header class="topbar">
+<a class="back" href="/">← Retour au site</a>
+<div class="brand" aria-label="Archives de France">
+<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b86c"/><stop offset="1" stop-color="#b9803f"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#2a1a10cc" stroke="url(#lg)" stroke-width="2.5"/><g transform="translate(0 5)"><path d="M14 41c7-3 12-3 18 1V24c-6-4-11-4-18-1z" fill="url(#lg)"/><path d="M50 41c-7-3-12-3-18 1V24c6-4 11-4 18-1z" fill="url(#lg)" opacity=".8"/></g><path d="M32 9l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#f4ead2"/></svg>
+<strong>Archives de France</strong>
+</div>
+</header>
+</body>
 </html>

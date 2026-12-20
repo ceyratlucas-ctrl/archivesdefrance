@@ -357,8 +357,8 @@ async function addUploadedPhotos(){
    });
   }
   const html=photos.map((x,index)=>{
-   const src=x.image_url||x.thumb_url,title=x.nom||'Photographie ancienne',caption=x.prenom||x.description||'',year=x.year?String(x.year):'';
-   return '<figure data-photo-index="'+index+'" role="button" tabindex="0" aria-label="Ouvrir la fiche de '+esc(title)+'"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(caption?'<br>'+esc(caption):'')+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France · Ouvrir la fiche</small></figcaption></figure>';
+   const src=x.image_url||x.thumb_url,title=x.nom||x.title||x.titre||'Photographie ancienne',year=x.year?String(x.year):'';
+   return '<figure data-photo-index="'+index+'" role="button" tabindex="0" aria-label="Ouvrir la fiche de '+esc(title)+'"><img loading="lazy" src="'+esc(src)+'" alt="'+esc(title)+'"><figcaption><b>'+esc(title)+'</b>'+(year?'<br><small>'+esc(year)+'</small>':'')+'<br><small>Contribution Archives de France · Ouvrir la fiche</small></figcaption></figure>';
   }).join('');
   gallery.insertAdjacentHTML('beforeend',html);
   gallery.querySelectorAll('figure[data-photo-index]').forEach(f=>f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}}));

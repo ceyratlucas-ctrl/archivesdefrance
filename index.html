@@ -425,6 +425,7 @@ $('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show
 
 /* Histoire des communes : listes officielles et notice historique */
 let historyReady=false,historyRegions=[],historyDepartments=[],historyCommunes=[];
+let historyAllDepartmentsPromise=null,historyDeptLoadToken=0,historyCommuneLoadToken=0;
 const historyEl=id=>document.getElementById(id);
 const HISTORY_REGIONS=[["01","Guadeloupe"],["02","Martinique"],["03","Guyane"],["04","La Réunion"],["06","Mayotte"],["11","Île-de-France"],["24","Centre-Val de Loire"],["27","Bourgogne-Franche-Comté"],["28","Normandie"],["32","Hauts-de-France"],["44","Grand Est"],["52","Pays de la Loire"],["53","Bretagne"],["75","Nouvelle-Aquitaine"],["76","Occitanie"],["84","Auvergne-Rhône-Alpes"],["93","Provence-Alpes-Côte d'Azur"],["94","Corse"]].map(([code,nom])=>({code,nom}));
 const historyRegionCombo=combo(historyEl('h-region'),'Tapez ou choisissez une région',item=>historyRegionChanged(item));
@@ -448,32 +449,53 @@ async function historyInit(){
  historyReady=true;historyEl('h-status').textContent='';
 }
 async function historyRegionChanged(item){
+ ++historyDeptLoadToken;++historyCommuneLoadToken;
  historyDepartments=[];historyCommunes=[];historyDeptCombo.set([]);historyCommuneCombo.set([]);
  historyDeptCombo.disable(!item);historyCommuneCombo.disable(true);historyEl('h-search').disabled=true;
  historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
  if(item)await historyLoadDepartments(item.value);
 }
 async function historyLoadDepartments(regionCode){
+ const token=++historyDeptLoadToken;
  historyDeptCombo.disable(true);historyCommuneCombo.disable(true);historyEl('h-search').disabled=true;
  historyEl('h-status').textContent='Chargement des départements de la région…';
  try{
-  historyDepartments=await historyFetch('https://geo.api.gouv.fr/departements?codeRegion='+encodeURIComponent(regionCode)+'&fields=nom,code&format=json');
-  historyDepartments.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  if(!historyAllDepartmentsPromise){
+   historyAllDepartmentsPromise=historyFetch('https://geo.api.gouv.fr/departements?fields=nom,code,codeRegion&format=json')
+    .then(rows=>{if(!Array.isArray(rows)||!rows.length)throw new Error('Liste vide');return rows;})
+    .catch(()=>null);
+  }
+  let all=await historyAllDepartmentsPromise;
+  if(token!==historyDeptLoadToken)return;
+  let rows=Array.isArray(all)?all.filter(x=>String(x.codeRegion)===String(regionCode)):[];
+  if(!rows.length){
+   rows=await historyFetch('https://geo.api.gouv.fr/departements?codeRegion='+encodeURIComponent(regionCode)+'&fields=nom,code&format=json');
+  }
+  if(token!==historyDeptLoadToken)return;
+  if(!Array.isArray(rows)||!rows.length)throw new Error('Aucun département retourné');
+  historyDepartments=rows.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
   historyDeptCombo.set(historyDepartments.map(x=>({value:x.code,label:x.nom+' ('+x.code+')',nom:x.nom,code:x.code})));
   historyDeptCombo.disable(false);historyEl('h-status').textContent='';
- }catch(e){historyEl('h-status').textContent='Impossible de charger les départements. Réessaie dans un instant.';}
+ }catch(e){
+  if(token===historyDeptLoadToken)historyEl('h-status').textContent='Impossible de charger les départements. Réessaie dans un instant.';
+ }
 }
 async function historyDepartmentChanged(item){
+ const token=++historyCommuneLoadToken;
  historyCommunes=[];historyCommuneCombo.set([]);historyCommuneCombo.disable(!item);historyEl('h-search').disabled=true;
  historyEl('h-result').innerHTML='';historyEl('h-status').textContent='';
  if(!item)return;
  historyEl('h-status').textContent='Chargement des communes du département…';
  try{
   const rows=await historyFetch('https://geo.api.gouv.fr/communes?codeDepartement='+encodeURIComponent(item.value)+'&fields=nom,code&format=json');
+  if(token!==historyCommuneLoadToken)return;
+  if(!Array.isArray(rows))throw new Error('Réponse invalide');
   historyCommunes=rows.sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(x=>({code:x.code,nom:x.nom}));
   historyCommuneCombo.set(historyCommunes.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
   historyCommuneCombo.disable(false);historyEl('h-status').textContent=historyCommunes.length+' communes disponibles. Tapez pour filtrer.';
- }catch(e){historyEl('h-status').textContent='Impossible de charger les communes. Réessaie dans un instant.';}
+ }catch(e){
+  if(token===historyCommuneLoadToken)historyEl('h-status').textContent='Impossible de charger les communes. Réessaie dans un instant.';
+ }
 }
 historyEl('h-search').addEventListener('click',()=>{
  const commune=historyCommunes.find(x=>x.code===historyCommuneCombo.value),dept=historyDepartments.find(x=>x.code===historyDeptCombo.value),region=historyRegions.find(x=>x.code===historyRegionCombo.value);

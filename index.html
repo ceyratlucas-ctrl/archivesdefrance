@@ -426,6 +426,45 @@ $('home').onclick=e=>{e.preventDefault();show('home')};$('adm').onclick=()=>show
 /* Histoire des communes : listes officielles et notice historique */
 let historyReady=false,historyRegions=[],historyDepartments=[],historyCommunes=[];
 let historyAllDepartmentsPromise=null,historyDeptLoadToken=0,historyCommuneLoadToken=0;
+const historyDepartmentsMemory=Object.create(null),historyDepartmentsPending=Object.create(null);
+const HISTORY_DEPARTMENTS_CACHE_KEY='adf-history-departments-v1';
+function historyReadAllDepartmentsCache(){
+ if(Array.isArray(historyDepartmentsMemory.all)&&historyDepartmentsMemory.all.length)return historyDepartmentsMemory.all;
+ try{
+  const saved=JSON.parse(localStorage.getItem(HISTORY_DEPARTMENTS_CACHE_KEY)||'null');
+  if(Array.isArray(saved)&&saved.length){historyDepartmentsMemory.all=saved;return saved;}
+ }catch(e){}
+ return null;
+}
+function historyWriteAllDepartmentsCache(rows){
+ historyDepartmentsMemory.all=rows;
+ try{localStorage.setItem(HISTORY_DEPARTMENTS_CACHE_KEY,JSON.stringify(rows));}catch(e){}
+}
+async function historyLoadAllDepartments(){
+ const cached=historyReadAllDepartmentsCache();
+ if(cached)return cached;
+ if(historyDepartmentsPending.all)return historyDepartmentsPending.all;
+ historyDepartmentsPending.all=(async()=>{
+  const urls=[
+   'https://geo.api.gouv.fr/departements?fields=nom,code,codeRegion&format=json',
+   'https://geo.api.gouv.fr/departements?fields=nom,code&format=json'
+  ];
+  let lastError=null;
+  for(const url of urls){
+   try{
+    const rows=await historyFetch(url);
+    if(!Array.isArray(rows)||!rows.length)throw new Error('Liste des départements vide');
+    const mapped=rows.filter(x=>x&&x.code&&x.nom).map(x=>({code:String(x.code),nom:String(x.nom),codeRegion:x.codeRegion==null?'':String(x.codeRegion)}));
+    if(!mapped.length)throw new Error('Aucun département valide reçu');
+    historyWriteAllDepartmentsCache(mapped);
+    return mapped;
+   }catch(e){lastError=e;}
+  }
+  throw lastError||new Error('Départements indisponibles');
+ })().finally(()=>{delete historyDepartmentsPending.all;historyAllDepartmentsPromise=null;});
+ historyAllDepartmentsPromise=historyDepartmentsPending.all;
+ return historyDepartmentsPending.all;
+}
 const historyCommunesMemory=Object.create(null),historyCommunesPending=Object.create(null);
 const HISTORY_COMMUNES_CACHE_KEY='adf-history-communes-v1-';
 function historyReadCommunesCache(code){
@@ -503,6 +542,7 @@ async function historyInit(){
  historyRegions.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
  historyRegionCombo.set(historyRegions.map(x=>({value:x.code,label:x.nom,nom:x.nom,code:x.code})));
  historyReady=true;historyEl('h-status').textContent='';
+ historyLoadAllDepartments().catch(e=>console.warn('Préchargement des départements impossible',e));
 }
 async function historyRegionChanged(item){
  ++historyDeptLoadToken;++historyCommuneLoadToken;
@@ -516,14 +556,9 @@ async function historyLoadDepartments(regionCode){
  historyDeptCombo.disable(true);historyCommuneCombo.disable(true);historyEl('h-search').disabled=true;
  historyEl('h-status').textContent='Chargement des départements de la région…';
  try{
-  if(!historyAllDepartmentsPromise){
-   historyAllDepartmentsPromise=historyFetch('https://geo.api.gouv.fr/departements?fields=nom,code,codeRegion&format=json')
-    .then(rows=>{if(!Array.isArray(rows)||!rows.length)throw new Error('Liste vide');return rows;})
-    .catch(()=>null);
-  }
-  let all=await historyAllDepartmentsPromise;
+  const all=await historyLoadAllDepartments();
   if(token!==historyDeptLoadToken)return;
-  let rows=Array.isArray(all)?all.filter(x=>String(x.codeRegion)===String(regionCode)):[];
+  let rows=all.filter(x=>String(x.codeRegion)===String(regionCode));
   if(!rows.length){
    rows=await historyFetch('https://geo.api.gouv.fr/departements?codeRegion='+encodeURIComponent(regionCode)+'&fields=nom,code&format=json');
   }

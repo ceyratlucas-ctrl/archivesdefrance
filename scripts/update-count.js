@@ -114,40 +114,34 @@ function makePage(a) {
     '<footer>Archives de France · Fiche générée à partir des informations publiques indexées sur la plateforme.</footer></main></body></html>';
 }
 async function fetchAll() {
-  const url = SUPABASE + '/rest/v1/actes?select=*&public_visible=eq.true&order=id.asc';
   const rows = [];
   let total = null;
   for (let start = 0; ; start += BATCH) {
-    let response;
+    const endpoint = SEO_SOURCE + '?offset=' + start;
+    let payload;
     for (let attempt = 1; attempt <= 5; attempt++) {
       try {
-        response = await fetch(url, {
-          headers: {
-            apikey: KEY,
-            Authorization: 'Bearer ' + KEY,
-            Prefer: 'count=exact',
-            Range: start + '-' + (start + BATCH - 1),
-            'Range-Unit': 'items'
-          },
-          signal: AbortSignal.timeout(30000)
-        });
+        const response = await fetch(endpoint, { signal: AbortSignal.timeout(30000) });
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error('Passerelle Vercel HTTP ' + response.status + ' : ' + message.slice(0, 250));
+        }
+        payload = await response.json();
         break;
       } catch (error) {
         if (attempt === 5) throw error;
-        const delay = Math.min(3000 * (2 ** (attempt - 1)), 24000);
-        console.warn('Connexion Supabase impossible (tentative ' + attempt + '/5) : ' +
-          (error.cause && error.cause.code ? error.cause.code : error.message) +
-          '. Nouvelle tentative dans ' + Math.round(delay / 1000) + ' s.');
+        const delay = Math.min(2000 * (2 ** (attempt - 1)), 16000);
+        console.warn('Lecture via Vercel impossible (tentative ' + attempt + '/5) : ' +
+          error.message + '. Nouvelle tentative dans ' + Math.round(delay / 1000) + ' s.');
         await new Promise(resolve => setTimeout(resolve, delay));
       }
     }
-    if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ' pendant la lecture des fiches');
-    const range = response.headers.get('content-range') || '';
-    const match = range.match(/\/(\d+)$/);
-    if (match) total = Number(match[1]);
-    const page = await response.json();
-    rows.push(...page);
-    if (page.length < BATCH || (total !== null && rows.length >= total)) break;
+    if (!payload || !Array.isArray(payload.rows)) {
+      throw new Error('Réponse invalide de la passerelle Vercel.');
+    }
+    rows.push(...payload.rows);
+    total = Number.isFinite(Number(payload.total)) ? Number(payload.total) : rows.length;
+    if (payload.rows.length < BATCH || rows.length >= total) break;
   }
   return { rows, total: total === null ? rows.length : total };
 }

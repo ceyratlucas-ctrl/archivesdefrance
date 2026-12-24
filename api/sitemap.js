@@ -55,6 +55,7 @@ module.exports = async function handler(req, res) {
           deptCode: String(dept.code),
           region
         });
+        params.sort();
         unique.set(key, SITE + '/commune-history.html?' + params.toString());
       }
     }

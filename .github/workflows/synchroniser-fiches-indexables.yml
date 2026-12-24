@@ -1,0 +1,49 @@
+name: Synchroniser les fiches indexables
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "acte/**"
+      - "sitemap.xml"
+      - ".seo-public-records.json"
+      - "index.html"
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Télécharger les archives publiques et générer les fiches
+        run: node scripts/update-count.js
+        env:
+          ADF_SYNC_REMOTE: "1"
+
+      - name: Publier les fiches générées
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sitemap.xml .seo-public-records.json acte/
+          if git diff --cached --quiet; then
+            echo "Aucune modification SEO à publier."
+          else
+            git commit -m "Actualiser les fiches publiques indexables"
+            git push
+          fi

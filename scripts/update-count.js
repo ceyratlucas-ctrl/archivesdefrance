@@ -2,8 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SITE = 'https://archivesdefrance.vercel.app';
-const SUPABASE = 'https://mnxiffbjylqmieidtci.supabase.co';
-const KEY = 'sb_publishable_dWfyauORVF9i9Jr1TWZ3eA_e5e-UXxN';
+const SEO_SOURCE = 'https://archivesdefrance.vercel.app/api/seo-records';
 const BATCH = 500;
 
 function esc(value) {

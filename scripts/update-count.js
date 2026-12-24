@@ -118,16 +118,29 @@ async function fetchAll() {
   const rows = [];
   let total = null;
   for (let start = 0; ; start += BATCH) {
-    const response = await fetch(url, {
-      headers: {
-        apikey: KEY,
-        Authorization: 'Bearer ' + KEY,
-        Prefer: 'count=exact',
-        Range: start + '-' + (start + BATCH - 1),
-        'Range-Unit': 'items'
-      },
-      signal: AbortSignal.timeout(30000)
-    });
+    let response;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        response = await fetch(url, {
+          headers: {
+            apikey: KEY,
+            Authorization: 'Bearer ' + KEY,
+            Prefer: 'count=exact',
+            Range: start + '-' + (start + BATCH - 1),
+            'Range-Unit': 'items'
+          },
+          signal: AbortSignal.timeout(30000)
+        });
+        break;
+      } catch (error) {
+        if (attempt === 5) throw error;
+        const delay = Math.min(3000 * (2 ** (attempt - 1)), 24000);
+        console.warn('Connexion Supabase impossible (tentative ' + attempt + '/5) : ' +
+          (error.cause && error.cause.code ? error.cause.code : error.message) +
+          '. Nouvelle tentative dans ' + Math.round(delay / 1000) + ' s.');
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
     if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ' pendant la lecture des fiches');
     const range = response.headers.get('content-range') || '';
     const match = range.match(/\/(\d+)$/);

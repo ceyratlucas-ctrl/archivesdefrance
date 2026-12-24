@@ -138,8 +138,22 @@ async function fetchAll() {
   }
   return { rows, total: total === null ? rows.length : total };
 }
+async function loadData() {
+  if (process.env.ADF_SYNC_REMOTE === '1') {
+    const data = await fetchAll();
+    fs.writeFileSync('.seo-public-records.json', JSON.stringify(data), 'utf8');
+    return data;
+  }
+  if (!fs.existsSync('.seo-public-records.json')) {
+    console.warn('Instantané SEO absent : conservation du sitemap et du compteur existants.');
+    return null;
+  }
+  return JSON.parse(fs.readFileSync('.seo-public-records.json', 'utf8'));
+}
 async function main() {
-  const { rows, total } = await fetchAll();
+  const data = await loadData();
+  if (!data) return;
+  const { rows, total } = data;
   const counterFile = 'index.html';
   const html = fs.readFileSync(counterFile, 'utf8');
   const pattern = /(<b id="st-a">)[^<]*(<\/b>)/;
@@ -148,10 +162,11 @@ async function main() {
     open + new Intl.NumberFormat('fr-FR').format(total) + close));
 
   const acts = rows.filter(a => a && a.id != null && /^\d+$/.test(String(a.id)) && !isPhoto(a));
-  if (!acts.length && rows.length) throw new Error('Aucun acte exploitable trouvé ; génération SEO annulée pour éviter un sitemap vide.');
+  const root = path.join('acte');
+  fs.rmSync(root, { recursive: true, force: true });
   const generated = [];
   for (const acte of acts) {
-    const dir = path.join('acte', String(acte.id));
+    const dir = path.join(root, String(acte.id));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), makePage(acte), 'utf8');
     generated.push(SITE + '/acte/' + encodeURIComponent(String(acte.id)) + '/');

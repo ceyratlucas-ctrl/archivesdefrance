@@ -162,10 +162,9 @@ async function main() {
   const { rows, total } = data;
   const counterFile = 'index.html';
   const html = fs.readFileSync(counterFile, 'utf8');
-  const pattern = /(<b id="st-a">)[^<]*(<\/b>)/;
-  if (!pattern.test(html)) throw new Error('Compteur st-a introuvable dans index.html');
-  fs.writeFileSync(counterFile, html.replace(pattern, (_, open, close) =>
-    open + new Intl.NumberFormat('fr-FR').format(total) + close));
+  // Le compteur est renseigné côté navigateur pour les visiteurs,
+  // sans nombre prérempli dans le HTML initial destiné aux moteurs.
+  fs.writeFileSync(counterFile, html);
 
   const acts = rows.filter(a => a && a.id != null && /^\d+$/.test(String(a.id)) && !isPhoto(a));
   const root = path.join('acte');
@@ -183,7 +182,7 @@ async function main() {
     urls.map(url => '  <url><loc>' + esc(url) + '</loc></url>').join('\n') +
     '\n</urlset>\n';
   fs.writeFileSync('sitemap.xml', xml, 'utf8');
-  console.log('Compteur HTML SEO actualisé : ' + total + ' documents publics.');
+  console.log('Compteur laissé au chargement navigateur ; ' + total + ' documents publics disponibles.');
   console.log('Fiches individuelles générées : ' + acts.length + ' actes publics (photos exclues).');
   console.log('Sitemap généré : ' + urls.length + ' URL.');
 }

@@ -189,11 +189,54 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 <div id="a-del" class="hidden"><div class="act"><button class="btn sec" type="button" data-go="del">Rechercher un acte</button></div></div>
 <h4>Ajouter des photos à la mémoire des communes</h4><p class="sub">Ajoute une ou plusieurs photographies ou cartes postales anciennes. Elles apparaîtront dans la galerie de la fiche de la commune.</p><form id="f-photo" autocomplete="off"><div class="grid"><div><label>Région</label><div class="cb" id="p-region"></div></div><div><label>Département</label><div class="cb" id="p-dept"></div><small class="note">Choisis un département dans la liste ou écris son nom ou son numéro.</small></div><div><label>Commune</label><div class="cb" id="p-commune"></div></div><div><label>Année</label><input id="p-year" type="number" min="1000" max="2100" placeholder="Ex. 1920"></div><div class="full"><label>Titre / légende courte</label><input id="p-title" placeholder="Ex. Le pont sur la Vienne"></div><div class="full"><label>Description</label><input id="p-caption" placeholder="Ex. Vue ancienne du pont et des quais"></div><div class="full"><label>Fichier image</label><input id="p-image" type="file" accept="image/*" required><small class="note" id="p-image-info">L’image originale sera conservée.</small></div></div><div class="act"><button class="btn" id="p-save">Ajouter à la galerie</button><span class="note" id="p-status"></span></div></form>
 <h4>Dernier document ajouté</h4><div id="a-list"></div>
-<div id="a-users" class="hidden"><h4>Personnes autorisées</h4><form id="f-user" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="u-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input id="u-pw" type="password" required></div></div><div class="act"><button class="btn">Ajouter cette personne</button><span class="note" id="u-ok"></span></div></form><div id="u-list" style="margin-top:14px"></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Score cumulé par personne : actes et photos, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div></div></div></section>
+<div id="a-users" class="hidden"><h4>Personnes autorisées</h4><form id="f-user" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="u-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input id="u-pw" type="password" required></div></div><div class="act"><button class="btn">Ajouter cette personne</button><span class="note" id="u-ok"></span></div></form><div id="u-list" style="margin-top:14px"></div></div><div id="a-owner-reviews" class="panel hidden" style="margin:16px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Gestion des avis</h3><p class="sub" style="margin:5px 0 0">Espace réservé au propriétaire · Répondre aux témoignages publiés.</p></div><button type="button" class="btn sec" id="a-owner-reviews-refresh">Actualiser</button></div><div id="a-owner-reviews-list" style="margin-top:16px"><div class="empty">Chargement des avis…</div></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Score cumulé par personne : actes et photos, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div></div></div></section>
 
 <section id="p-del" class="hidden"><button class="back" data-go="admin">← Retour</button><div class="panel"><h2>Rechercher un acte</h2><p class="sub">Renseignez un ou plusieurs critères, consultez la fiche, puis choisissez de modifier ou supprimer l’acte.</p>
 <form id="f-del" autocomplete="off"><div class="search-section"><h3>Document et référence</h3><p>Recherchez par type de document, date ou numéro d’identification.</p><div class="grid"><div><label>Type d’acte</label><select id="d-type"><option value="">Tous les types</option><option>Naissance</option><option>Mariage</option><option>Décès</option><option>Baptême</option><option>Sépulture</option></select></div><div><label>Prénom</label><input id="d-pre"></div><div><label>Nom</label><input id="d-nom"></div><div><label>Département</label><input id="d-dep" placeholder="Nom ou code du département"></div><div><label>Commune</label><input id="d-com"></div><div><label>Pays de naissance</label><input id="d-pays" placeholder="Ex. Italie"></div><div><label>Date</label><input id="d-date" placeholder="Année ou date (ex. 1905)"></div><div><label>ID de l’acte</label><input id="d-id" type="number" min="1" step="1" placeholder="Ex. 125"></div></div></div><div class="act"><button class="btn">Rechercher</button><span class="note" id="d-n"></span></div></form><div id="d-res" style="margin-top:18px"></div></div></section>
-<section id="p-avis" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel" style="max-width:760px;margin:0 auto;text-align:center"><h2>Les avis</h2><p class="sub">Cette page est actuellement en construction. Nous préparons un espace pour recueillir vos impressions et vos suggestions afin d’améliorer Archives de France.</p><div style="margin:30px auto 8px;padding:24px;background:#fdfaf2;border:1px solid var(--line);border-radius:18px"><h3 style="margin:0 0 8px;font-weight:normal">Bientôt disponible</h3><p style="margin:0;color:var(--mut)">Merci pour votre patience et pour votre intérêt pour le projet.</p></div></div></section>
+<section id="p-avis" class="hidden">
+<button class="back" data-go="home">← Retour</button>
+<div class="panel adf-reviews-page">
+ <div class="adf-reviews-heading"><span class="adf-reviews-kicker">LA COMMUNAUTÉ ARCHIVES DE FRANCE</span><h2>Les avis de nos utilisateurs</h2><p>Découvrez les expériences partagées par celles et ceux qui utilisent le site.</p></div>
+ <div class="adf-rating-overview">
+  <div class="adf-rating-score"><strong id="adf-rating-average">—</strong><div class="adf-rating-stars" id="adf-rating-stars">★★★★★</div><span id="adf-rating-total">Chargement des avis…</span></div>
+  <div class="adf-rating-breakdown" id="adf-rating-breakdown">
+   <div class="adf-rating-row" data-rating="5"><span>5 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="4"><span>4 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="3"><span>3 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="2"><span>2 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="1"><span>1 étoile</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+  </div>
+ </div>
+ <div class="adf-reviews-list-head"><div><h3>Les derniers avis</h3><p>Les témoignages publiés par la communauté.</p></div><label class="adf-sort-control"><span>Afficher</span><select id="adf-reviews-sort" aria-label="Ordre d’affichage des avis"><option value="recent">Plus récents</option><option value="oldest">Plus anciens</option><option value="likes">Les plus appréciés</option></select></label></div>
+ <div id="adf-reviews-list" class="adf-reviews-list"><div class="adf-reviews-empty">Chargement des avis…</div></div>
+ <div class="adf-reviews-bottom"><p>Vous utilisez Archives de France ? Votre expérience peut aider le projet à s’améliorer.</p><button class="btn" type="button" id="adf-open-review-form">Publier un avis</button></div>
+ <form id="adf-review-form" class="adf-review-form hidden">
+  <div class="adf-form-heading"><div><span class="adf-reviews-kicker">VOTRE EXPÉRIENCE</span><h3>Partager votre avis</h3><p>Votre avis sera visible par les autres visiteurs après publication.</p></div><button type="button" class="adf-form-close" id="adf-close-review-form" aria-label="Fermer">×</button></div>
+  <label for="adf-review-name">Votre nom ou pseudonyme</label><input id="adf-review-name" name="name" maxlength="60" required placeholder="Ex. Marie L." autocomplete="nickname">
+  <label>Votre note</label><div class="adf-star-picker" role="radiogroup" aria-label="Choisir une note">
+   <button type="button" data-star="1" aria-label="1 étoile">★</button><button type="button" data-star="2" aria-label="2 étoiles">★</button><button type="button" data-star="3" aria-label="3 étoiles">★</button><button type="button" data-star="4" aria-label="4 étoiles">★</button><button type="button" data-star="5" aria-label="5 étoiles">★</button>
+  </div><input type="hidden" id="adf-review-rating" value="">
+  <label for="adf-review-message">Votre avis</label><textarea id="adf-review-message" name="message" rows="5" maxlength="1200" required placeholder="Qu’avez-vous apprécié ? Que pourrait-on améliorer ?"></textarea>
+  <div class="adf-review-form-foot"><span id="adf-review-status" role="status" aria-live="polite">Votre avis sera publié sous le nom ou pseudonyme indiqué.</span><button class="btn" id="adf-submit-review" type="submit">Publier mon avis</button></div>
+ </form>
+ <p class="adf-reviews-privacy">Les avis sont publics. N’indiquez aucune information personnelle ou confidentielle.</p>
+</div>
+<style>
+.adf-reviews-page{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,42px)!important;background:linear-gradient(145deg,#fbf7ed,#f2e7d2);border:1px solid #c9b58e;border-radius:24px;box-shadow:0 12px 35px rgba(62,43,24,.08);color:#302317}
+.adf-reviews-heading{text-align:center;margin:0 auto 28px;max-width:650px}.adf-reviews-kicker{font:700 10px/1.5 Arial,sans-serif;letter-spacing:2px;color:#987347}.adf-reviews-heading h2{font:600 clamp(27px,4vw,39px)/1.15 Georgia,serif;color:#4a3422;margin:9px 0}.adf-reviews-heading p,.adf-reviews-list-head p{color:#76634d;margin:0;font:14px/1.6 Arial,sans-serif}
+.adf-rating-overview{display:grid;grid-template-columns:minmax(170px,.75fr) 1.5fr;gap:30px;align-items:center;padding:25px 28px;background:#fffdf8;border:1px solid #dfd0b4;border-radius:18px}
+.adf-rating-score{text-align:center}.adf-rating-score strong{display:block;font:600 54px/1 Georgia,serif;color:#4a3422}.adf-rating-stars{color:#b3833e;font-size:23px;letter-spacing:4px;margin:10px 0 5px}.adf-rating-score span{font:12px Arial,sans-serif;color:#79664f}
+.adf-rating-breakdown{display:grid;gap:9px}.adf-rating-row{display:grid;grid-template-columns:65px minmax(50px,1fr) 24px;gap:10px;align-items:center;font:12px Arial,sans-serif;color:#66533e}.adf-rating-row b{text-align:right;font-weight:600}.adf-rating-track{height:9px;background:#eee6d8;border-radius:20px;overflow:hidden}.adf-rating-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#a87837,#c49b5b);border-radius:20px;transition:width .35s}
+.adf-reviews-list-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:32px 2px 14px}.adf-reviews-list-head h3,.adf-form-heading h3{margin:0 0 5px;font:600 23px Georgia,serif;color:#4a3422}.adf-reviews-list-head>span{font:12px Arial,sans-serif;color:#806c54}
+.adf-reviews-list{display:grid;gap:12px}.adf-review-card{padding:19px 21px;background:#fffdf8;border:1px solid #e0d2b8;border-radius:15px}.adf-review-card-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.adf-review-author{font:600 15px Arial,sans-serif;color:#433020}.adf-review-date{font:12px Arial,sans-serif;color:#8a7965}.adf-review-card-stars{color:#b3833e;letter-spacing:2px;margin:8px 0;font-size:16px}.adf-review-text{margin:0;color:#5f503f;font:14px/1.7 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.adf-reviews-empty{padding:30px;text-align:center;background:#fffdf8;border:1px dashed #cdbb98;border-radius:15px;color:#79664f;font:14px/1.6 Arial,sans-serif}
+.adf-reviews-bottom{margin:24px 0 0;padding:24px 18px;text-align:center;background:#e9ddc7;border:1px solid #d1bd98;border-radius:17px}.adf-reviews-bottom p{margin:0 0 14px;color:#66513a;font:14px/1.6 Arial,sans-serif}.adf-reviews-bottom .btn,.adf-review-form .btn{border-radius:999px;padding:12px 24px;background:#67482e;color:#fff8e9;border:1px solid #67482e;font-weight:600}.adf-review-form{margin-top:20px;padding:25px;background:#fffdf8;border:1px solid #d9c8a8;border-radius:18px}.adf-form-heading{display:flex;justify-content:space-between;gap:15px;margin-bottom:20px}.adf-form-heading p{margin:0;color:#79664f;font:13px/1.5 Arial,sans-serif}.adf-form-close{border:0;background:transparent;color:#70583e;font-size:27px;cursor:pointer;align-self:start}.adf-review-form>label{display:block;margin:15px 0 7px;font:600 13px Arial,sans-serif;color:#493724}.adf-review-form input:not([type=hidden]),.adf-review-form textarea{box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid #cdbb9c;border-radius:10px;background:#fff;color:#302317;font:14px Arial,sans-serif}.adf-review-form textarea{resize:vertical;min-height:120px}.adf-star-picker{display:flex;gap:5px}.adf-star-picker button{border:0;background:transparent;color:#d4c7b2;font-size:34px;cursor:pointer;padding:0 3px}.adf-star-picker button.active{color:#b3833e}.adf-review-form-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:17px}.adf-review-form-foot span{font:12px/1.5 Arial,sans-serif;color:#79664f}.adf-review-form-foot button:disabled{opacity:.55;cursor:wait}.adf-reviews-privacy{margin:14px 0 0;text-align:center;color:#8a7965;font:11px/1.5 Arial,sans-serif}
+.adf-sort-control{display:flex;align-items:center;gap:10px;font:700 10px Arial,sans-serif;letter-spacing:1.1px;text-transform:uppercase;color:#8a765c;white-space:nowrap}.adf-sort-control select{appearance:none;max-width:205px;min-height:39px;padding:9px 36px 9px 14px;border:1px solid #cbb894;border-radius:999px;background:#f8f2e6;color:#4a3422;font:600 12px Arial,sans-serif;letter-spacing:.1px;cursor:pointer;box-shadow:0 2px 5px rgba(70,48,25,.045);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27 fill=%27none%27%3E%3Cpath d=%27m2.5 4.5 3.5 3 3.5-3%27 stroke=%27%23765a38%27 stroke-width=%271.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;transition:border-color .18s,background-color .18s}.adf-sort-control select:hover,.adf-sort-control select:focus{border-color:#9b7545;background-color:#fffaf0;outline:none}
+.adf-review-actions{display:flex;align-items:center;gap:8px;margin-top:12px}.adf-like-btn{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 2px;border:0;border-radius:4px;background:transparent;color:#6f6252;font:500 13px Arial,sans-serif;cursor:pointer;transition:color .16s,background .16s}.adf-like-btn svg{width:18px;height:18px;flex:none;fill:currentColor;stroke:none}.adf-like-btn b{margin-left:1px;color:inherit;font:500 12px Arial,sans-serif}.adf-like-btn:hover{color:#3f3021;text-decoration:none}.adf-like-btn:active{text-decoration:none}.adf-like-btn.liked{color:#6b4c2d;font-weight:600}.adf-like-btn.liked svg{fill:#8a6840}.adf-like-btn:focus-visible{outline:2px solid #9b7545;outline-offset:3px}.adf-like-btn:disabled{opacity:.65;cursor:wait}.adf-owner-reply{margin-top:15px;padding:13px 15px;background:#f4eee3;border-left:3px solid #a77c3e;border-radius:0 10px 10px 0}.adf-owner-reply strong{display:block;color:#64472c;font:600 12px Arial,sans-serif;margin-bottom:6px}.adf-owner-reply p{margin:0;color:#5f503f;font:13px/1.65 Arial,sans-serif;white-space:pre-wrap}
+.adf-admin-review{padding:17px;margin:12px 0;background:#fffdf8;border:1px solid #e0d2b8;border-radius:13px}.adf-admin-review-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.adf-admin-review textarea{box-sizing:border-box;width:100%;margin-top:12px;padding:11px;border:1px solid #d3c2a2;border-radius:9px;min-height:90px;font:13px/1.5 Arial,sans-serif}.adf-admin-review .btn{margin-top:9px}.adf-admin-review small{color:#806c54}
+
+@media(max-width:650px){.adf-rating-overview{grid-template-columns:1fr;gap:20px;padding:20px}.adf-rating-score{padding-bottom:15px;border-bottom:1px solid #eee3d1}.adf-reviews-list-head{align-items:start;flex-direction:column}.adf-review-form-foot{align-items:stretch;flex-direction:column}.adf-review-form-foot .btn{width:100%}.adf-review-card{padding:16px}}
+</style>
+</section>
 </main>
 <footer><div class="wrap">Archives de France · Actes et documents numérisés · Consultation libre et gratuite · <button type="button" data-go="avis">Avis</button> · <button id="adm">Administration</button></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1034,7 +1077,43 @@ const mk=async(login,pw)=>{const salt=rnd();return{login:login.trim().toLowerCas
 async function adminInit(){
  $('a-lock').classList.toggle('hidden',!!session);$('a-main').classList.toggle('hidden',!session);$('a-msg').textContent='Accès réservé aux personnes autorisées.';
  if(session){const o=session.role==='owner';$('a-who').textContent=session.login+(o?' (propriétaire)':'');$('a-users').classList.toggle('hidden',!o);$('a-del').classList.toggle('hidden',!session);
-  $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o)userList()}}
+  $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o){userList();$('a-owner-reviews').classList.remove('hidden');adminAvisLoad()}else{$('a-owner-reviews').classList.add('hidden')}}
+$('f-lock').onsubmit=async e=>{e.preventDefault();const l=$('a-log').value.trim().toLowerCase(),pw=$('a-pw').value;let ok=null;
+ try{if(l===OWNER.login){if(await sha(OWNER.salt+pw)===OWNER.hash)ok={login:l,role:'owner'}}
+  else{const result=await userCloud('user_login',{login:l,password:pw});if(result.user)ok={login:result.user.login,role:'user'}}}
+ catch(err){alert('Connexion impossible : '+(err.message||err));return}
+ if(!ok){alert('Identifiant ou mot de passe incorrect.');return}session=ok;adminSecret=ok.role==='owner'?pw:'';contributorPassword=ok.role==='owner'?'':pw;$('a-pw').value='';adminInit()};
+$('a-out').onclick=()=>{session=null;adminSecret='';contributorPassword='';$('a-log').value='';adminInit()};
+$('f-user').onsubmit=async e=>{e.preventDefault();if(session?.role!=='owner')return;const l=$('u-log').value.trim().toLowerCase();
+ if(!l||l===OWNER.login){alert('Identifiant indisponible.');return}
+ try{await userCloud('user_add',{user:await mk(l,$('u-pw').value)},true);$('u-log').value=$('u-pw').value='';$('u-ok').textContent='Personne ajoutée sur tous les appareils.';userList()}
+ catch(err){alert('Ajout impossible : '+(err.message||err))}};
+async function adminAvisLoad(){
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ if(session?.role!=='owner')return;
+ const target=$('a-owner-reviews-list');target.innerHTML='<div class="empty">Chargement des avis…</div>';
+ try{
+  const response=await fetch(RAPID_URL,{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':adminSecret},body:JSON.stringify({action:'avis_admin_list'})});
+  const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Chargement impossible.');
+  const rows=result.reviews||[];
+  target.innerHTML=rows.length?rows.map(r=>'<article class="adf-admin-review"><div class="adf-admin-review-top"><strong>'+esc(r.display_name||'Visiteur')+' · '+Number(r.rating||0)+'/5</strong><small>'+esc(new Intl.DateTimeFormat('fr-FR',{dateStyle:'long'}).format(new Date(r.created_at)))+'</small></div><p style="margin:9px 0;color:#594936;white-space:pre-wrap">'+esc(r.message)+'</p><label for="adf-admin-reply-'+Number(r.id)+'">Réponse officielle</label><textarea id="adf-admin-reply-'+Number(r.id)+'" maxlength="2000" placeholder="Rédigez une réponse au nom d’Archives de France…">'+esc(r.owner_reply||'')+'</textarea><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button type="button" class="btn" data-save-avis-reply="'+Number(r.id)+'">Publier la réponse</button><small>'+(r.owner_reply?'Réponse publiée'+(r.owner_reply_at?' le '+esc(new Intl.DateTimeFormat('fr-FR',{dateStyle:'long'}).format(new Date(r.owner_reply_at))):''):'Aucune réponse publiée')+'</small></div></article>').join(''):'<div class="empty">Aucun avis n’a encore été publié.</div>';
+ }catch(err){target.innerHTML='<div class="empty">Impossible de charger les avis : '+esc(err.message||err)+'</div>'}
+}
+$('a-owner-reviews-refresh').addEventListener('click',adminAvisLoad);
+$('a-owner-reviews-list').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-save-avis-reply]');if(!button||session?.role!=='owner')return;
+ const id=Number(button.dataset.saveAvisReply),reply=$('adf-admin-reply-'+id).value.trim();
+ button.disabled=true;button.textContent='Enregistrement…';
+ try{
+  const response=await fetch(RAPID_URL,{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':adminSecret},body:JSON.stringify({action:'avis_reply',id,reply})});
+  const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Enregistrement impossible.');
+  button.textContent='Réponse enregistrée';await adminAvisLoad();
+ }catch(err){alert('Impossible d’enregistrer la réponse : '+(err.message||err));button.disabled=false;button.textContent='Publier la réponse'}
+});
+async function adminInit(){
+ $('a-lock').classList.toggle('hidden',!!session);$('a-main').classList.toggle('hidden',!session);$('a-msg').textContent='Accès réservé aux personnes autorisées.';
+ if(session){const o=session.role==='owner';$('a-who').textContent=session.login+(o?' (propriétaire)':'');$('a-users').classList.toggle('hidden',!o);$('a-del').classList.toggle('hidden',!session);
+  $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o){userList();$('a-owner-reviews').classList.remove('hidden');adminAvisLoad()}else{$('a-owner-reviews').classList.add('hidden')}}}
 $('f-lock').onsubmit=async e=>{e.preventDefault();const l=$('a-log').value.trim().toLowerCase(),pw=$('a-pw').value;let ok=null;
  try{if(l===OWNER.login){if(await sha(OWNER.salt+pw)===OWNER.hash)ok={login:l,role:'owner'}}
   else{const result=await userCloud('user_login',{login:l,password:pw});if(result.user)ok={login:result.user.login,role:'user'}}}
@@ -1746,5 +1825,87 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 })();
 </script>
 
+<script>
+(function(){
+ const root=document.getElementById('p-avis');if(!root)return;
+ const $id=id=>document.getElementById(id);
+ const list=$id('adf-reviews-list'),average=$id('adf-rating-average'),total=$id('adf-rating-total'),breakdown=$id('adf-rating-breakdown'),form=$id('adf-review-form'),status=$id('adf-review-status'),submit=$id('adf-submit-review');
+ let selectedRating=0,loaded=false;
+ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const formatDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}).format(d)};
+ const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+ function visitorKey(){
+  try{let key=localStorage.getItem('adf_review_voter_key');if(!key){key=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));localStorage.setItem('adf_review_voter_key',key)}return key}catch{return 'session-'+String(Date.now())+'-'+Math.random().toString(36).slice(2)}
+ }
+ const voterKey=visitorKey(),likedIds=new Set();
+ try{JSON.parse(localStorage.getItem('adf_review_liked_ids')||'[]').forEach(id=>likedIds.add(Number(id)))}catch{}
+ let likeCounts={};
+ function render(rows){
+  const count=rows.length,counts=[0,0,0,0,0,0];rows.forEach(r=>{const n=Number(r.rating);if(n>=1&&n<=5)counts[n]++});
+  const avg=count?rows.reduce((sum,r)=>sum+Number(r.rating),0)/count:0;
+  average.textContent=count?avg.toFixed(1).replace('.',','):'—';
+  total.textContent=count+' avis'+(count>1?'':'');
+  root.querySelectorAll('.adf-rating-row').forEach(row=>{const n=Number(row.dataset.rating),c=counts[n];row.querySelector('b').textContent=c;row.querySelector('.adf-rating-track i').style.width=(count?c/count*100:0)+'%'});
+  const mode=$id('adf-reviews-sort').value;
+  const sorted=[...rows].sort((a,b)=>mode==='oldest'?new Date(a.created_at)-new Date(b.created_at):mode==='likes'?(Number(likeCounts[b.id]||0)-Number(likeCounts[a.id]||0)||new Date(b.created_at)-new Date(a.created_at)):new Date(b.created_at)-new Date(a.created_at));
+  list.innerHTML=count?sorted.map(r=>{
+   const liked=likedIds.has(Number(r.id)),likes=Number(likeCounts[r.id]||0);
+   const reply=r.owner_reply?'<div class="adf-owner-reply"><strong>Réponse de l’équipe Archives de France'+(r.owner_reply_at?' · '+escapeHtml(formatDate(r.owner_reply_at)):'')+'</strong><p>'+escapeHtml(r.owner_reply)+'</p></div>':'';
+   return '<article class="adf-review-card" data-review-id="'+Number(r.id)+'"><div class="adf-review-card-top"><span class="adf-review-author">'+escapeHtml(r.display_name)+'</span><time class="adf-review-date">'+escapeHtml(formatDate(r.created_at))+'</time></div><div class="adf-review-card-stars" aria-label="'+Number(r.rating)+' étoiles">'+stars(Number(r.rating))+'</div><p class="adf-review-text">'+escapeHtml(r.message)+'</p>'+reply+'<div class="adf-review-actions"><button type="button" class="adf-like-btn'+(liked?' liked':'')+'" data-like-review="'+Number(r.id)+'" aria-pressed="'+(liked?'true':'false')+'" aria-label="'+(liked?'Retirer votre vote utile':'Trouver cet avis utile')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zM23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg><span>Utile</span><b>'+likes+'</b></button></div></article>';
+  }).join(''):'<div class="adf-reviews-empty">Aucun avis publié pour le moment.<br>Vous pouvez être la première personne à partager votre expérience.</div>';
+ }
+ async function load(){
+  if(loaded)return;loaded=true;
+  try{
+   const [{data,error},{data:likeData,error:likeError}]=await Promise.all([
+    accountClient.from('avis').select('id,display_name,rating,message,created_at,owner_reply,owner_reply_at').eq('visible',true).order('created_at',{ascending:false}).limit(200),
+    accountClient.from('avis_likes_count').select('avis_id,likes_count')
+   ]);
+   if(error)throw error;if(likeError)throw likeError;
+   likeCounts=Object.fromEntries((likeData||[]).map(x=>[Number(x.avis_id),Number(x.likes_count)]));render(data||[]);
+  }catch(err){console.error('Chargement des avis:',err);list.innerHTML='<div class="adf-reviews-empty">Les avis ne peuvent pas être chargés pour le moment. La base de données des avis doit encore être activée.</div>';average.textContent='—';total.textContent='Avis indisponibles';}
+ }
+ $id('adf-reviews-sort').addEventListener('change',()=>{if(loaded)loadRowsForSort()});
+ async function loadRowsForSort(){try{const {data,error}=await accountClient.from('avis').select('id,display_name,rating,message,created_at,owner_reply,owner_reply_at').eq('visible',true).order('created_at',{ascending:false}).limit(200);if(error)throw error;render(data||[])}catch(err){console.error(err)}}
+ list.addEventListener('click',async e=>{
+  const button=e.target.closest('[data-like-review]');if(!button)return;
+  const id=Number(button.dataset.likeReview);if(!id)return;
+  const wasLiked=likedIds.has(id);button.disabled=true;
+  try{
+   if(wasLiked){
+    const {error}=await accountClient.rpc('remove_avis_like',{p_avis_id:id,p_voter_key:voterKey});
+    if(error)throw error;
+    likedIds.delete(id);
+   }else{
+    const {error}=await accountClient.from('avis_likes').insert({avis_id:id,voter_key:voterKey});
+    if(error){if(error.code==='23505'){likedIds.add(id)}else throw error}
+    else likedIds.add(id);
+   }
+   try{localStorage.setItem('adf_review_liked_ids',JSON.stringify([...likedIds]))}catch{}
+   await refreshLikes();
+  }catch(err){console.error('Vote utile avis:',err);button.disabled=false;button.title='Impossible de modifier votre vote pour le moment.'}
+ });
+ async function refreshLikes(){
+  const {data,error}=await accountClient.from('avis_likes_count').select('avis_id,likes_count');if(error)throw error;
+  likeCounts=Object.fromEntries((data||[]).map(x=>[Number(x.avis_id),Number(x.likes_count)]));
+  await loadRowsForSort();
+ }
+ root.querySelectorAll('[data-star]').forEach(btn=>btn.addEventListener('click',()=>{selectedRating=Number(btn.dataset.star);$id('adf-review-rating').value=selectedRating;root.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('active',Number(b.dataset.star)<=selectedRating));status.textContent=selectedRating+' étoile'+(selectedRating>1?'s':'')+' sélectionnée'+(selectedRating>1?'s':'')+'.'}));
+ $id('adf-open-review-form').addEventListener('click',()=>{form.classList.remove('hidden');form.scrollIntoView({behavior:'smooth',block:'center'});$id('adf-review-name').focus({preventScroll:true})});
+ $id('adf-close-review-form').addEventListener('click',()=>form.classList.add('hidden'));
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const name=$id('adf-review-name').value.trim(),message=$id('adf-review-message').value.trim();
+  if(name.length<2||message.length<10||message.length>1200||!selectedRating){status.textContent='Indiquez un nom, une note et un avis d’au moins 10 caractères.';return}
+  submit.disabled=true;submit.textContent='Publication…';status.textContent='Envoi de votre avis…';
+  try{
+   const {error}=await accountClient.from('avis').insert({display_name:name,rating:selectedRating,message,visible:true});
+   if(error)throw error;
+   form.reset();selectedRating=0;root.querySelectorAll('[data-star]').forEach(b=>b.classList.remove('active'));status.textContent='Votre avis a bien été publié. Merci !';loaded=false;await load();form.classList.add('hidden');
+  }catch(err){console.error('Publication avis:',err);status.textContent='Impossible de publier pour le moment. La table publique « avis » doit être créée dans Supabase.';}
+  finally{submit.disabled=false;submit.textContent='Publier mon avis'}
+ });
+ const observer=new MutationObserver(()=>{if(!root.classList.contains('hidden'))load()});observer.observe(root,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body></html>
 <!-- restore working version after cancelled map change -->

@@ -66,6 +66,58 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 <script>try{if(new URLSearchParams(location.search).has('act'))document.documentElement.classList.add('adf-act-loading')}catch(e){}</script>
 
 </head><body>
+
+<!-- Maintenance temporaire de 30 minutes -->
+<style id="adf-maintenance-style">
+#adf-maintenance-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:auto;padding:22px;background:radial-gradient(ellipse at 50% 0%,#f8f0df 0%,#e8dcc5 48%,#d9c7a6 100%);color:#302317;font-family:Georgia,'Times New Roman',serif}
+#adf-maintenance-overlay *{box-sizing:border-box}
+#adf-maintenance-card{width:min(650px,100%);padding:clamp(28px,6vw,54px);text-align:center;background:rgba(255,252,244,.94);border:1px solid #b99a6b;border-radius:26px;box-shadow:0 24px 70px rgba(55,37,19,.17);position:relative}
+#adf-maintenance-mark{width:72px;height:72px;margin:0 auto 23px;border:1px solid #c6a879;border-radius:50%;display:grid;place-items:center;background:#f3e8d3;color:#765433;font-size:31px}
+#adf-maintenance-kicker{font:700 10px Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#927044}
+#adf-maintenance-card h1{font-size:clamp(29px,5vw,43px);font-weight:600;line-height:1.12;color:#493321;margin:12px 0}
+#adf-maintenance-card p{max-width:470px;margin:0 auto;color:#6b5945;font:14px/1.75 Arial,sans-serif}
+#adf-maintenance-countdown{display:flex;justify-content:center;gap:12px;margin:30px 0 23px}
+.adf-maintenance-unit{min-width:83px;padding:14px 9px;background:#f4ecde;border:1px solid #ddc9a6;border-radius:14px}
+.adf-maintenance-unit strong{display:block;color:#533b25;font:600 32px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.adf-maintenance-unit span{display:block;margin-top:7px;color:#806b50;font:10px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+#adf-maintenance-reopen{font:12px/1.5 Arial,sans-serif;color:#856b49}
+#adf-maintenance-footer{margin-top:27px;padding-top:20px;border-top:1px solid #e6d9c2;color:#8a775f;font:11px/1.5 Arial,sans-serif}
+@media(max-width:420px){#adf-maintenance-countdown{gap:7px}.adf-maintenance-unit{min-width:0;flex:1;padding:13px 5px}.adf-maintenance-unit strong{font-size:27px}}
+</style>
+<div id="adf-maintenance-overlay" role="dialog" aria-modal="true" aria-labelledby="adf-maintenance-title">
+ <div id="adf-maintenance-card">
+  <div id="adf-maintenance-mark" aria-hidden="true">⌛</div>
+  <div id="adf-maintenance-kicker">Archives de France</div>
+  <h1 id="adf-maintenance-title">Le site fait une petite pause</h1>
+  <p>Nous effectuons quelques améliorations afin de vous proposer une meilleure expérience. Le site sera de nouveau accessible automatiquement à la fin de cette maintenance.</p>
+  <div id="adf-maintenance-countdown" aria-live="off">
+   <div class="adf-maintenance-unit"><strong id="adf-maintenance-min">30</strong><span>Minutes</span></div>
+   <div class="adf-maintenance-unit"><strong id="adf-maintenance-sec">00</strong><span>Secondes</span></div>
+  </div>
+  <div id="adf-maintenance-reopen">Réouverture prévue à <strong id="adf-maintenance-time">—</strong></div>
+  <div id="adf-maintenance-footer">Merci pour votre patience et votre fidélité.</div>
+ </div>
+</div>
+<script>
+(function(){
+ const end=1798235681097;
+ const overlay=document.getElementById('adf-maintenance-overlay');
+ if(!overlay)return;
+ const time=document.getElementById('adf-maintenance-time');
+ const date=new Date(end);
+ time.textContent=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(date);
+ function tick(){
+  const left=Math.max(0,end-Date.now());
+  const min=Math.floor(left/60000),sec=Math.floor((left%60000)/1000);
+  document.getElementById('adf-maintenance-min').textContent=String(min).padStart(2,'0');
+  document.getElementById('adf-maintenance-sec').textContent=String(sec).padStart(2,'0');
+  if(left<=0){overlay.remove();document.getElementById('adf-maintenance-style')?.remove();return}
+  setTimeout(tick,250);
+ }
+ tick();
+})();
+</script>
+
 <div id="adf-act-loader" aria-hidden="true"></div>
 
 

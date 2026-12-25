@@ -141,7 +141,46 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 
 <section id="p-del" class="hidden"><button class="back" data-go="admin">← Retour</button><div class="panel"><h2>Rechercher un acte</h2><p class="sub">Renseignez un ou plusieurs critères, consultez la fiche, puis choisissez de modifier ou supprimer l’acte.</p>
 <form id="f-del" autocomplete="off"><div class="search-section"><h3>Document et référence</h3><p>Recherchez par type de document, date ou numéro d’identification.</p><div class="grid"><div><label>Type d’acte</label><select id="d-type"><option value="">Tous les types</option><option>Naissance</option><option>Mariage</option><option>Décès</option><option>Baptême</option><option>Sépulture</option></select></div><div><label>Prénom</label><input id="d-pre"></div><div><label>Nom</label><input id="d-nom"></div><div><label>Département</label><input id="d-dep" placeholder="Nom ou code du département"></div><div><label>Commune</label><input id="d-com"></div><div><label>Pays de naissance</label><input id="d-pays" placeholder="Ex. Italie"></div><div><label>Date</label><input id="d-date" placeholder="Année ou date (ex. 1905)"></div><div><label>ID de l’acte</label><input id="d-id" type="number" min="1" step="1" placeholder="Ex. 125"></div></div></div><div class="act"><button class="btn">Rechercher</button><span class="note" id="d-n"></span></div></form><div id="d-res" style="margin-top:18px"></div></div></section>
-<section id="p-avis" class="hidden"><button class="back" data-go="home">← Retour</button><div class="panel" style="max-width:900px;margin:0 auto"><div style="text-align:center;margin-bottom:30px"><h2>Vos avis comptent</h2><p class="sub">Aidez-nous à faire évoluer Archives de France en partageant votre expérience.</p></div><div class="grid" style="align-items:start"><div style="background:#fdfaf2;border:1px solid var(--line);border-radius:18px;padding:24px"><h3 style="margin:0 0 8px;font-weight:normal">Laisser un avis</h3><p class="note" style="margin:0 0 18px">Un espace simple pour partager votre expérience du site.</p><label>Votre note</label><div style="font-size:30px;letter-spacing:7px;color:#a47739;margin:0 0 18px" aria-label="Sélection de la note à venir">★★★★★</div><label>Votre avis</label><textarea disabled placeholder="Racontez-nous votre expérience…" style="height:130px"></textarea><p class="note">Le formulaire sera activé lors de la mise en place de la collecte des avis.</p><div class="act"><button class="btn" type="button" disabled style="opacity:.55;cursor:not-allowed">Envoyer mon avis</button></div></div><div style="background:#fdfaf2;border:1px solid var(--line);border-radius:18px;padding:24px"><h3 style="margin:0 0 8px;font-weight:normal">Les avis de la communauté</h3><p class="sub">Retrouvez ici les retours des personnes qui utilisent Archives de France.</p><div style="padding:24px 12px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--mut)"><b style="display:block;font-weight:normal;color:var(--ink);margin-bottom:6px">Aucun avis pour le moment</b><span style="font-size:14px">Les premiers avis apparaîtront ici après l’ouverture du service.</span></div></div></div></div></section>
+<section id="p-avis" class="hidden">
+<button class="back" data-go="home">← Retour</button>
+<div class="panel adf-reviews-page">
+ <div class="adf-reviews-heading"><span class="adf-reviews-kicker">LA COMMUNAUTÉ ARCHIVES DE FRANCE</span><h2>Les avis de nos utilisateurs</h2><p>Découvrez les expériences partagées par celles et ceux qui utilisent le site.</p></div>
+ <div class="adf-rating-overview">
+  <div class="adf-rating-score"><strong id="adf-rating-average">—</strong><div class="adf-rating-stars" id="adf-rating-stars">★★★★★</div><span id="adf-rating-total">Chargement des avis…</span></div>
+  <div class="adf-rating-breakdown" id="adf-rating-breakdown">
+   <div class="adf-rating-row" data-rating="5"><span>5 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="4"><span>4 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="3"><span>3 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="2"><span>2 étoiles</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+   <div class="adf-rating-row" data-rating="1"><span>1 étoile</span><div class="adf-rating-track"><i></i></div><b>0</b></div>
+  </div>
+ </div>
+ <div class="adf-reviews-list-head"><div><h3>Les derniers avis</h3><p>Les témoignages publiés par la communauté.</p></div><span id="adf-reviews-sort-label">Les plus récents</span></div>
+ <div id="adf-reviews-list" class="adf-reviews-list"><div class="adf-reviews-empty">Chargement des avis…</div></div>
+ <div class="adf-reviews-bottom"><p>Vous utilisez Archives de France ? Votre expérience peut aider le projet à s’améliorer.</p><button class="btn" type="button" id="adf-open-review-form">Publier un avis</button></div>
+ <form id="adf-review-form" class="adf-review-form hidden">
+  <div class="adf-form-heading"><div><span class="adf-reviews-kicker">VOTRE EXPÉRIENCE</span><h3>Partager votre avis</h3><p>Votre avis sera visible par les autres visiteurs après publication.</p></div><button type="button" class="adf-form-close" id="adf-close-review-form" aria-label="Fermer">×</button></div>
+  <label for="adf-review-name">Votre nom ou pseudonyme</label><input id="adf-review-name" name="name" maxlength="60" required placeholder="Ex. Marie L." autocomplete="nickname">
+  <label>Votre note</label><div class="adf-star-picker" role="radiogroup" aria-label="Choisir une note">
+   <button type="button" data-star="1" aria-label="1 étoile">★</button><button type="button" data-star="2" aria-label="2 étoiles">★</button><button type="button" data-star="3" aria-label="3 étoiles">★</button><button type="button" data-star="4" aria-label="4 étoiles">★</button><button type="button" data-star="5" aria-label="5 étoiles">★</button>
+  </div><input type="hidden" id="adf-review-rating" value="">
+  <label for="adf-review-message">Votre avis</label><textarea id="adf-review-message" name="message" rows="5" maxlength="1200" required placeholder="Qu’avez-vous apprécié ? Que pourrait-on améliorer ?"></textarea>
+  <div class="adf-review-form-foot"><span id="adf-review-status" role="status" aria-live="polite">Votre avis sera publié sous le nom ou pseudonyme indiqué.</span><button class="btn" id="adf-submit-review" type="submit">Publier mon avis</button></div>
+ </form>
+ <p class="adf-reviews-privacy">Les avis sont publics. N’indiquez aucune information personnelle ou confidentielle.</p>
+</div>
+<style>
+.adf-reviews-page{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,42px)!important;background:linear-gradient(145deg,#fbf7ed,#f2e7d2);border:1px solid #c9b58e;border-radius:24px;box-shadow:0 12px 35px rgba(62,43,24,.08);color:#302317}
+.adf-reviews-heading{text-align:center;margin:0 auto 28px;max-width:650px}.adf-reviews-kicker{font:700 10px/1.5 Arial,sans-serif;letter-spacing:2px;color:#987347}.adf-reviews-heading h2{font:600 clamp(27px,4vw,39px)/1.15 Georgia,serif;color:#4a3422;margin:9px 0}.adf-reviews-heading p,.adf-reviews-list-head p{color:#76634d;margin:0;font:14px/1.6 Arial,sans-serif}
+.adf-rating-overview{display:grid;grid-template-columns:minmax(170px,.75fr) 1.5fr;gap:30px;align-items:center;padding:25px 28px;background:#fffdf8;border:1px solid #dfd0b4;border-radius:18px}
+.adf-rating-score{text-align:center}.adf-rating-score strong{display:block;font:600 54px/1 Georgia,serif;color:#4a3422}.adf-rating-stars{color:#b3833e;font-size:23px;letter-spacing:4px;margin:10px 0 5px}.adf-rating-score span{font:12px Arial,sans-serif;color:#79664f}
+.adf-rating-breakdown{display:grid;gap:9px}.adf-rating-row{display:grid;grid-template-columns:65px minmax(50px,1fr) 24px;gap:10px;align-items:center;font:12px Arial,sans-serif;color:#66533e}.adf-rating-row b{text-align:right;font-weight:600}.adf-rating-track{height:9px;background:#eee6d8;border-radius:20px;overflow:hidden}.adf-rating-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#a87837,#c49b5b);border-radius:20px;transition:width .35s}
+.adf-reviews-list-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:32px 2px 14px}.adf-reviews-list-head h3,.adf-form-heading h3{margin:0 0 5px;font:600 23px Georgia,serif;color:#4a3422}.adf-reviews-list-head>span{font:12px Arial,sans-serif;color:#806c54}
+.adf-reviews-list{display:grid;gap:12px}.adf-review-card{padding:19px 21px;background:#fffdf8;border:1px solid #e0d2b8;border-radius:15px}.adf-review-card-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.adf-review-author{font:600 15px Arial,sans-serif;color:#433020}.adf-review-date{font:12px Arial,sans-serif;color:#8a7965}.adf-review-card-stars{color:#b3833e;letter-spacing:2px;margin:8px 0;font-size:16px}.adf-review-text{margin:0;color:#5f503f;font:14px/1.7 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.adf-reviews-empty{padding:30px;text-align:center;background:#fffdf8;border:1px dashed #cdbb98;border-radius:15px;color:#79664f;font:14px/1.6 Arial,sans-serif}
+.adf-reviews-bottom{margin:24px 0 0;padding:24px 18px;text-align:center;background:#e9ddc7;border:1px solid #d1bd98;border-radius:17px}.adf-reviews-bottom p{margin:0 0 14px;color:#66513a;font:14px/1.6 Arial,sans-serif}.adf-reviews-bottom .btn,.adf-review-form .btn{border-radius:999px;padding:12px 24px;background:#67482e;color:#fff8e9;border:1px solid #67482e;font-weight:600}.adf-review-form{margin-top:20px;padding:25px;background:#fffdf8;border:1px solid #d9c8a8;border-radius:18px}.adf-form-heading{display:flex;justify-content:space-between;gap:15px;margin-bottom:20px}.adf-form-heading p{margin:0;color:#79664f;font:13px/1.5 Arial,sans-serif}.adf-form-close{border:0;background:transparent;color:#70583e;font-size:27px;cursor:pointer;align-self:start}.adf-review-form>label{display:block;margin:15px 0 7px;font:600 13px Arial,sans-serif;color:#493724}.adf-review-form input:not([type=hidden]),.adf-review-form textarea{box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid #cdbb9c;border-radius:10px;background:#fff;color:#302317;font:14px Arial,sans-serif}.adf-review-form textarea{resize:vertical;min-height:120px}.adf-star-picker{display:flex;gap:5px}.adf-star-picker button{border:0;background:transparent;color:#d4c7b2;font-size:34px;cursor:pointer;padding:0 3px}.adf-star-picker button.active{color:#b3833e}.adf-review-form-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:17px}.adf-review-form-foot span{font:12px/1.5 Arial,sans-serif;color:#79664f}.adf-review-form-foot button:disabled{opacity:.55;cursor:wait}.adf-reviews-privacy{margin:14px 0 0;text-align:center;color:#8a7965;font:11px/1.5 Arial,sans-serif}
+@media(max-width:650px){.adf-rating-overview{grid-template-columns:1fr;gap:20px;padding:20px}.adf-rating-score{padding-bottom:15px;border-bottom:1px solid #eee3d1}.adf-reviews-list-head{align-items:start;flex-direction:column}.adf-review-form-foot{align-items:stretch;flex-direction:column}.adf-review-form-foot .btn{width:100%}.adf-review-card{padding:16px}}
+</style>
+</section>
 </main>
 <footer><div class="wrap">Archives de France · Actes et documents numérisés · Consultation libre et gratuite · <button type="button" data-go="avis">Avis</button> · <button id="adm">Administration</button></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1785,5 +1824,47 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 })();
 </script>
 
+
+<script>
+(function(){
+ const root=document.getElementById('p-avis');if(!root)return;
+ const $id=id=>document.getElementById(id);
+ const list=$id('adf-reviews-list'),average=$id('adf-rating-average'),total=$id('adf-rating-total'),breakdown=$id('adf-rating-breakdown'),form=$id('adf-review-form'),status=$id('adf-review-status'),submit=$id('adf-submit-review');
+ let selectedRating=0,loaded=false;
+ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const formatDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}).format(d)};
+ const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+ function render(rows){
+  const count=rows.length,counts=[0,0,0,0,0,0];rows.forEach(r=>{const n=Number(r.rating);if(n>=1&&n<=5)counts[n]++});
+  const avg=count?rows.reduce((sum,r)=>sum+Number(r.rating),0)/count:0;
+  average.textContent=count?avg.toFixed(1).replace('.',','):'—';
+  total.textContent=count+' avis'+(count>1?'':'');
+  root.querySelectorAll('.adf-rating-row').forEach(row=>{const n=Number(row.dataset.rating),c=counts[n];row.querySelector('b').textContent=c;row.querySelector('.adf-rating-track i').style.width=(count?c/count*100:0)+'%'});
+  list.innerHTML=count?rows.map(r=>'<article class="adf-review-card"><div class="adf-review-card-top"><span class="adf-review-author">'+escapeHtml(r.display_name)+'</span><time class="adf-review-date">'+escapeHtml(formatDate(r.created_at))+'</time></div><div class="adf-review-card-stars" aria-label="'+Number(r.rating)+' étoiles">'+stars(Number(r.rating))+'</div><p class="adf-review-text">'+escapeHtml(r.message)+'</p></article>').join(''):'<div class="adf-reviews-empty">Aucun avis publié pour le moment.<br>Vous pouvez être la première personne à partager votre expérience.</div>';
+ }
+ async function load(){
+  if(loaded)return;loaded=true;
+  try{
+   const {data,error}=await accountClient.from('avis').select('id,display_name,rating,message,created_at').eq('visible',true).order('created_at',{ascending:false}).limit(200);
+   if(error)throw error;render(data||[]);
+  }catch(err){console.error('Chargement des avis:',err);list.innerHTML='<div class="adf-reviews-empty">Les avis ne peuvent pas être chargés pour le moment. La base de données des avis doit encore être activée.</div>';average.textContent='—';total.textContent='Avis indisponibles';}
+ }
+ root.querySelectorAll('[data-star]').forEach(btn=>btn.addEventListener('click',()=>{selectedRating=Number(btn.dataset.star);$id('adf-review-rating').value=selectedRating;root.querySelectorAll('[data-star]').forEach(b=>b.classList.toggle('active',Number(b.dataset.star)<=selectedRating));status.textContent=selectedRating+' étoile'+(selectedRating>1?'s':'')+' sélectionnée'+(selectedRating>1?'s':'')+'.'}));
+ $id('adf-open-review-form').addEventListener('click',()=>{form.classList.remove('hidden');form.scrollIntoView({behavior:'smooth',block:'center'});$id('adf-review-name').focus({preventScroll:true})});
+ $id('adf-close-review-form').addEventListener('click',()=>form.classList.add('hidden'));
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const name=$id('adf-review-name').value.trim(),message=$id('adf-review-message').value.trim();
+  if(name.length<2||message.length<10||message.length>1200||!selectedRating){status.textContent='Indiquez un nom, une note et un avis d’au moins 10 caractères.';return}
+  submit.disabled=true;submit.textContent='Publication…';status.textContent='Envoi de votre avis…';
+  try{
+   const {error}=await accountClient.from('avis').insert({display_name:name,rating:selectedRating,message,visible:true});
+   if(error)throw error;
+   form.reset();selectedRating=0;root.querySelectorAll('[data-star]').forEach(b=>b.classList.remove('active'));status.textContent='Votre avis a bien été publié. Merci !';loaded=false;await load();form.classList.add('hidden');
+  }catch(err){console.error('Publication avis:',err);status.textContent='Impossible de publier pour le moment. La table publique « avis » doit être créée dans Supabase.';}
+  finally{submit.disabled=false;submit.textContent='Publier mon avis'}
+ });
+ const observer=new MutationObserver(()=>{if(!root.classList.contains('hidden'))load()});observer.observe(root,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body></html>
 <!-- restore working version after cancelled map change -->

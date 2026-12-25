@@ -1114,7 +1114,7 @@ const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.to
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const mk=async(login,pw)=>{const salt=rnd();return{login:login.trim().toLowerCase(),salt,hash:await sha(salt+pw),role:'user'}};
 async function adminAvisLoad(){
- const esc=value=>String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  if(session?.role!=='owner')return;
  const target=$('a-owner-reviews-list');target.innerHTML='<div class="empty">Chargement des avis…</div>';
  try{

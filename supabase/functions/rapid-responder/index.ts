@@ -268,6 +268,7 @@ Deno.serve(async (req) => {
         description: acte.description || "",
         caption: acte.caption || "",
         notes: acte.notes || "",
+        personne_ref: acte.personne_ref || null,
       };
     }
 

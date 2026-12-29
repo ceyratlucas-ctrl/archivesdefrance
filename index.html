@@ -1244,7 +1244,7 @@ function duplicateModal(matches){
  $('duplicate-list').innerHTML=matches.map(a=>'<div style="border:1px solid #9995;border-radius:10px;padding:12px;margin:10px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+esc((a.nom||'')+' '+(a.prenom||''))+'</b>'+(a._sameSurname?'<span style="font-size:12px;background:#e8f2f8;color:#245b7a;padding:4px 7px;border-radius:8px">Même nom de famille</span>':'')+'<strong style="color:#2877a8;font-size:18px">'+(a._matchPercent||0)+'% de ressemblance</strong></div><div style="height:7px;background:#dce4e9;border-radius:8px;margin:7px 0 10px;overflow:hidden"><div style="height:100%;width:'+(a._matchPercent||0)+'%;background:#398bbd;border-radius:8px"></div></div><div>Sexe : '+esc(({F:'Féminin',M:'Masculin',I:'Non précisé'})[a.sexe]||'Non précisé')+'</div><div>Naissance : '+esc(a.naiss||'Non renseignée')+'</div><div>Décès : '+esc(a.deces||'Non renseigné')+'</div><div>Commune : '+esc(a.commune||'Non renseignée')+' ('+esc(a.deptName||a.dept||'')+')</div><div>Acte : '+esc(a.type||'')+' · '+esc(a.year||'')+'</div><div>Époux(se) : '+esc([a.epoux,a.epPre].filter(Boolean).join(' ')||'Non renseigné')+'</div><button type="button" class="btn sec duplicate-link-person" data-person-act="'+esc(a.id)+'" style="margin-top:10px">Même personne, acte différent · lier les actes</button></div>').join('');
  box.style.display='flex';
  $('duplicate-same').onclick=()=>{box.style.display='none';pendingDuplicate=null;$('a-ok').textContent='Aucun doublon enregistré : le formulaire est conservé.'};
- $('duplicate-different').onclick=async()=>{box.style.display='none';duplicateChoice=true;try{await savePendingAct()}catch(err){alert('Enregistrement impossible : '+(err&&err.message||err))}finally{duplicateChoice=false}};
+ $('duplicate-different').onclick=async()=>{box.style.display='none';if(pendingDuplicate)pendingDuplicate.acte.personne_ref='adf-person-new-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);duplicateChoice=true;try{await savePendingAct()}catch(err){alert('Enregistrement impossible : '+(err&&err.message||err))}finally{duplicateChoice=false}};
  box.querySelectorAll('.duplicate-link-person').forEach(btn=>btn.onclick=async()=>{try{await linkPendingAct(btn.dataset.personAct)}catch(err){alert('Liaison impossible : '+(err&&err.message||err))}});
 }
 async function linkPendingAct(matchId){
@@ -1442,7 +1442,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    first=String(first||'').replace(/\s+/g,' ').trim();last=String(last||'').replace(/\s+/g,' ').trim();
    if(!first||!last)return null;
    const key=personRef?'ref:'+String(personRef):keyOf(first,last);if(!clean(first)||!clean(last))return null;
-   if(!nodes.has(key))nodes.set(key,{key,first,last,parents:new Set(),acts:[],mentions:[]});
+   if(!nodes.has(key))nodes.set(key,{key,first,last,personRef:personRef?String(personRef):null,parents:new Set(),acts:[],mentions:[]});
    return nodes.get(key);
   };
   const link=(child,pfirst,plast,a)=>{

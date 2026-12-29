@@ -1430,6 +1430,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  };
  const compatibleIdentity=(a,b)=>{
   if(!a||!b)return false;
+  if(a.personRef&&b.personRef&&a.personRef!==b.personRef)return false;
   return !!nameKey(a.first)&&!!nameKey(a.last)&&nameKey(a.first)===nameKey(b.first)&&nameKey(a.last)===nameKey(b.last);
  };
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

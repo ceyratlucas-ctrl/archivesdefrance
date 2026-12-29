@@ -1240,11 +1240,22 @@ let pendingDuplicate=null;
 let duplicateChoice=false;
 function duplicateModal(matches){
  let box=$('duplicate-check');
- if(!box){box=document.createElement('div');box.id='duplicate-check';box.style.cssText='position:fixed;inset:0;z-index:99999;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;';box.innerHTML='<div style="background:var(--panel,#fff);color:var(--text,#222);width:min(620px,100%);max-height:85vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 12px 50px #0005"><h2 style="margin-top:0">Personne déjà indexée ?</h2><p>Une ou plusieurs fiches pourraient correspondre à cette personne. Compare le nom, les prénoms, les dates, le lieu, la commune et les autres renseignements avant de continuer :</p><div id="duplicate-list"></div><p style="margin:16px 0 8px"><b>Est-ce la même personne ?</b></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn sec" id="duplicate-same">Oui, c’est la même personne</button><button type="button" class="btn" id="duplicate-different">Non, c’est une autre personne</button></div><p id="duplicate-help" class="note" style="margin-bottom:0">Le pourcentage mesure la ressemblance entre les informations renseignées : ce n’est pas une preuve de parenté. Si c’est la même personne, le formulaire restera rempli.</p></div>';document.body.appendChild(box)}
- $('duplicate-list').innerHTML=matches.map(a=>'<div style="border:1px solid #9995;border-radius:10px;padding:12px;margin:10px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+esc((a.nom||'')+' '+(a.prenom||''))+'</b>'+(a._sameSurname?'<span style="font-size:12px;background:#e8f2f8;color:#245b7a;padding:4px 7px;border-radius:8px">Même nom de famille</span>':'')+'<strong style="color:#2877a8;font-size:18px">'+(a._matchPercent||0)+'% de ressemblance</strong></div><div style="height:7px;background:#dce4e9;border-radius:8px;margin:7px 0 10px;overflow:hidden"><div style="height:100%;width:'+(a._matchPercent||0)+'%;background:#398bbd;border-radius:8px"></div></div><div>Sexe : '+esc(({F:'Féminin',M:'Masculin',I:'Non précisé'})[a.sexe]||'Non précisé')+'</div><div>Naissance : '+esc(a.naiss||'Non renseignée')+'</div><div>Décès : '+esc(a.deces||'Non renseigné')+'</div><div>Commune : '+esc(a.commune||'Non renseignée')+' ('+esc(a.deptName||a.dept||'')+')</div><div>Acte : '+esc(a.type||'')+' · '+esc(a.year||'')+'</div><div>Époux(se) : '+esc([a.epoux,a.epPre].filter(Boolean).join(' ')||'Non renseigné')+'</div></div>').join('');
+ if(!box){box=document.createElement('div');box.id='duplicate-check';box.style.cssText='position:fixed;inset:0;z-index:99999;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;';box.innerHTML='<div style="background:var(--panel,#fff);color:var(--text,#222);width:min(680px,100%);max-height:85vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 12px 50px #0005"><h2 style="margin-top:0">Personne déjà indexée ?</h2><p>Compare les fiches proposées avant de choisir :</p><div id="duplicate-list"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button type="button" class="btn sec" id="duplicate-same">Même personne et même acte · ne pas enregistrer</button><button type="button" class="btn" id="duplicate-different">Personne différente · enregistrer séparément</button></div><p class="note" style="margin-bottom:0">Si c’est la même personne mais un autre acte, utilise le bouton de liaison sur la fiche correspondante. Le nouvel acte sera enregistré et relié à cette personne.</p></div>';document.body.appendChild(box)}
+ $('duplicate-list').innerHTML=matches.map(a=>'<div style="border:1px solid #9995;border-radius:10px;padding:12px;margin:10px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>'+esc((a.nom||'')+' '+(a.prenom||''))+'</b>'+(a._sameSurname?'<span style="font-size:12px;background:#e8f2f8;color:#245b7a;padding:4px 7px;border-radius:8px">Même nom de famille</span>':'')+'<strong style="color:#2877a8;font-size:18px">'+(a._matchPercent||0)+'% de ressemblance</strong></div><div style="height:7px;background:#dce4e9;border-radius:8px;margin:7px 0 10px;overflow:hidden"><div style="height:100%;width:'+(a._matchPercent||0)+'%;background:#398bbd;border-radius:8px"></div></div><div>Sexe : '+esc(({F:'Féminin',M:'Masculin',I:'Non précisé'})[a.sexe]||'Non précisé')+'</div><div>Naissance : '+esc(a.naiss||'Non renseignée')+'</div><div>Décès : '+esc(a.deces||'Non renseigné')+'</div><div>Commune : '+esc(a.commune||'Non renseignée')+' ('+esc(a.deptName||a.dept||'')+')</div><div>Acte : '+esc(a.type||'')+' · '+esc(a.year||'')+'</div><div>Époux(se) : '+esc([a.epoux,a.epPre].filter(Boolean).join(' ')||'Non renseigné')+'</div><button type="button" class="btn sec duplicate-link-person" data-person-act="'+esc(a.id)+'" style="margin-top:10px">Même personne, acte différent · lier les actes</button></div>').join('');
  box.style.display='flex';
- $('duplicate-same').onclick=()=>{box.style.display='none';pendingDuplicate=null;$('a-ok').textContent='Formulaire conservé. Vérifie ou complète les informations avant de réessayer.'};
- $('duplicate-different').onclick=async()=>{box.style.display='none';duplicateChoice=true;try{await savePendingAct()}catch(err){alert('Enregistrement impossible : '+(err&&err.message||err))}finally{duplicateChoice=false}};
+ $('duplicate-same').onclick=()=>{box.style.display='none';pendingDuplicate=null;$('a-ok').textContent='Aucun doublon enregistré : le formulaire est conservé.'};
+ $('duplicate-different').onclick=async()=>{box.style.display='none';if(pendingDuplicate)pendingDuplicate.acte.personne_ref='adf-person-new-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);duplicateChoice=true;try{await savePendingAct()}catch(err){alert('Enregistrement impossible : '+(err&&err.message||err))}finally{duplicateChoice=false}};
+ box.querySelectorAll('.duplicate-link-person').forEach(btn=>btn.onclick=async()=>{try{await linkPendingAct(btn.dataset.personAct)}catch(err){alert('Liaison impossible : '+(err&&err.message||err))}});
+}
+async function linkPendingAct(matchId){
+ const p=pendingDuplicate;if(!p)return;
+ const records=await all('actes'),match=records.find(a=>String(a.id)===String(matchId));
+ if(!match)throw new Error('La fiche à relier est introuvable. Actualise les données et réessaie.');
+ const ref=match.personne_ref||('adf-person-'+match.id);
+ if(!match.personne_ref)await cloudUpdate(match.id,{...match,personne_ref:ref});
+ p.acte.personne_ref=ref;
+ $('duplicate-check').style.display='none';
+ await savePendingAct();
 }
 async function savePendingAct(){
  const p=pendingDuplicate;if(!p)return;
@@ -1419,6 +1430,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  };
  const compatibleIdentity=(a,b)=>{
   if(!a||!b)return false;
+  if(a.personRef&&b.personRef&&a.personRef!==b.personRef)return false;
   return !!nameKey(a.first)&&!!nameKey(a.last)&&nameKey(a.first)===nameKey(b.first)&&nameKey(a.last)===nameKey(b.last);
  };
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1427,11 +1439,11 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  function addActToNode(node,a){if(!node.acts.some(x=>String(x.id)===String(a.id)))node.acts.push(a)}
  function createGraphBuilder(){
   const nodes=new Map();
-  const ensure=(first,last)=>{
+  const ensure=(first,last,personRef=null)=>{
    first=String(first||'').replace(/\s+/g,' ').trim();last=String(last||'').replace(/\s+/g,' ').trim();
    if(!first||!last)return null;
-   const key=keyOf(first,last);if(!clean(first)||!clean(last))return null;
-   if(!nodes.has(key))nodes.set(key,{key,first,last,parents:new Set(),acts:[],mentions:[]});
+   const key=personRef?'ref:'+String(personRef):keyOf(first,last);if(!clean(first)||!clean(last))return null;
+   if(!nodes.has(key))nodes.set(key,{key,first,last,personRef:personRef?String(personRef):null,parents:new Set(),acts:[],mentions:[]});
    return nodes.get(key);
   };
   const link=(child,pfirst,plast,a)=>{
@@ -1440,9 +1452,9 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
    if(!parent.mentions.some(x=>String(x.id)===String(a.id)))parent.mentions.push(a);
   };
   return {nodes,add(a){
-   const child=ensure(a.prenom,a.nom);
+   const child=ensure(a.prenom,a.nom,a.personne_ref||null);
    if(child){addActToNode(child,a);link(child,a.prenom_pere,a.nom_pere,a);link(child,a.prenom_mere,a.nom_mere,a)}
-   const spouse=ensure(a.epPre,a.epoux);
+   const spouse=ensure(a.epPre,a.epoux,a.ep_personne_ref||null);
    if(spouse){addActToNode(spouse,a);link(spouse,a.ep_prenom_pere,a.ep_nom_pere,a);link(spouse,a.ep_prenom_mere,a.ep_nom_mere,a)}
   }};
  }

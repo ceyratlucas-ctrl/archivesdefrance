@@ -66,18 +66,20 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 <script>try{if(new URLSearchParams(location.search).has('act'))document.documentElement.classList.add('adf-act-loading')}catch(e){}</script>
 
 <style id="adf-newyear-style">
-#adf-newyear{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(22,14,9,.78);overflow:hidden}
+#adf-newyear{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(18,11,7,.82);overflow:hidden}
 #adf-newyear[hidden]{display:none}
-#adf-newyear canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#adf-newyear .adf-newyear-card{position:relative;z-index:1;width:min(560px,100%);box-sizing:border-box;padding:38px 34px 30px;text-align:center;color:#f6ead1;background:linear-gradient(145deg,#49301f,#2b1b12);border:2px solid #c79a51;border-radius:20px;box-shadow:0 18px 70px #0009, inset 0 0 0 5px rgba(225,190,126,.08);font-family:Georgia,'Times New Roman',serif}
+#adf-newyear canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#adf-newyear .adf-newyear-card{position:relative;z-index:2;width:min(570px,100%);box-sizing:border-box;padding:34px 32px 28px;text-align:center;color:#f6ead1;background:linear-gradient(145deg,#49301f,#2b1b12);border:2px solid #c79a51;border-radius:20px;box-shadow:0 18px 70px #0009,inset 0 0 0 5px rgba(225,190,126,.08);font-family:Georgia,'Times New Roman',serif}
 #adf-newyear .adf-newyear-mark{width:54px;height:54px;margin:0 auto 15px;border:1px solid #d5ad65;border-radius:50%;display:grid;place-items:center;color:#e6c27c;font-size:26px}
-#adf-newyear h2{margin:0 0 16px;font-size:clamp(28px,5vw,39px);font-weight:600;letter-spacing:1.5px;color:#f2d69d}
-#adf-newyear .adf-newyear-year{font-size:clamp(34px,7vw,54px);line-height:1.1;color:#e6bd70;margin:0 0 15px;letter-spacing:5px}
-#adf-newyear p{font-size:18px;line-height:1.55;margin:0 auto 24px;max-width:440px;color:#f4ead9}
-#adf-newyear button{appearance:none;border:1px solid #e1b969;border-radius:999px;background:#d7ad62;color:#2b1b12;padding:13px 34px;font:700 14px/1.2 Arial,sans-serif;letter-spacing:1.3px;cursor:pointer}
+#adf-newyear h2{margin:0 0 8px;font-size:clamp(29px,5vw,41px);font-weight:600;letter-spacing:.5px;color:#f2d69d}
+#adf-newyear .adf-newyear-year{font-size:clamp(36px,7vw,56px);line-height:1.1;color:#e6bd70;margin:0 0 15px;letter-spacing:5px}
+#adf-newyear p{font-size:18px;line-height:1.55;margin:0 auto 22px;max-width:455px;color:#f4ead9}
+#adf-newyear .adf-newyear-actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+#adf-newyear button{appearance:none;border:1px solid #e1b969;border-radius:999px;background:#d7ad62;color:#2b1b12;padding:13px 28px;font:700 14px/1.2 Arial,sans-serif;letter-spacing:1.1px;cursor:pointer}
 #adf-newyear button:hover{background:#f0d08d}
+#adf-newyear button.adf-newyear-sound{background:transparent;color:#f2d69d;border-color:#b98c4d}
 #adf-newyear button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-@media(max-width:480px){#adf-newyear .adf-newyear-card{padding:30px 20px 24px}#adf-newyear p{font-size:16px}}
+@media(max-width:480px){#adf-newyear .adf-newyear-card{padding:28px 19px 23px}#adf-newyear p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#adf-newyear canvas{display:none}}
 </style>
 </head><body>
@@ -1952,32 +1954,41 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  <canvas id="adf-newyear-canvas" aria-hidden="true"></canvas>
  <section class="adf-newyear-card">
   <div class="adf-newyear-mark" aria-hidden="true">✦</div>
-  <h2 id="adf-newyear-title">Toute l’équipe vous souhaite</h2>
+  <h2 id="adf-newyear-title">Bonne année&nbsp;!</h2>
   <div class="adf-newyear-year">2027</div>
-  <p>Une très belle année à toutes et à tous ! Qu’elle soit remplie de bonheur, de santé, de découvertes et de belles trouvailles dans vos recherches généalogiques.</p>
-  <button type="button" id="adf-newyear-close">FERMER</button>
+  <p>Toute l’équipe d’Archives de France vous souhaite une merveilleuse année, remplie de bonheur, de santé, de découvertes et de belles trouvailles généalogiques.</p>
+  <div class="adf-newyear-actions"><button type="button" class="adf-newyear-sound" id="adf-newyear-sound">ACTIVER LE SON</button><button type="button" id="adf-newyear-close">FERMER</button></div>
  </section>
 </div>
 <script id="adf-newyear-script">
 (function(){
- const root=document.getElementById('adf-newyear'),close=document.getElementById('adf-newyear-close'),canvas=document.getElementById('adf-newyear-canvas');
- if(!root||!close||!canvas)return;
- const key='adf_newyear_2027_seen';
- let seen=false;try{seen=localStorage.getItem(key)==='1'}catch(e){}
- if(seen)return;
+ const root=document.getElementById('adf-newyear'),close=document.getElementById('adf-newyear-close'),soundButton=document.getElementById('adf-newyear-sound'),canvas=document.getElementById('adf-newyear-canvas');
+ if(!root||!close||!soundButton||!canvas)return;
+ const key='adf_newyear_2027_seen';let seen=false;try{seen=localStorage.getItem(key)==='1'}catch(e){}if(seen)return;
  root.hidden=false;
  const ctx=canvas.getContext('2d');if(!ctx)return;
- let w=0,h=0,raf=0,active=true,last=0,rockets=[],sparks=[];
- const colors=['#e8c477','#f4e3bf','#c98e45','#fff0d2','#b87943'];
+ let w=0,h=0,raf=0,active=true,last=0,rockets=[],sparks=[],audio=null,soundOn=false;
+ const colors=['#f6d58d','#fff0d2','#dba64e','#f7e8b8','#bd8040','#ffffff'];
  function resize(){const d=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
- function launch(){rockets.push({x:w*(.12+Math.random()*.76),y:h+10,tx:w*(.12+Math.random()*.76),ty:h*(.12+Math.random()*.48),speed:5+Math.random()*2,trail:[]})}
- function burst(x,y){const color=colors[Math.floor(Math.random()*colors.length)],count=48+Math.floor(Math.random()*28);for(let i=0;i<count;i++){const a=Math.PI*2*i/count+Math.random()*.08,v=1.4+Math.random()*4.1;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:55+Math.random()*35,max:90,color,size:1+Math.random()*2.2})}}
- function frame(t){if(!active)return;if(t-last>460){launch();last=t}ctx.clearRect(0,0,w,h);
-  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y-=r.speed;r.x+=(r.tx-r.x)*.012;r.trail.push({x:r.x,y:r.y});if(r.trail.length>5)r.trail.shift();ctx.strokeStyle='#e7c47d';ctx.lineWidth=2;ctx.beginPath();r.trail.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();if(r.y<=r.ty){burst(r.x,r.y);rockets.splice(i,1)}}
-  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();if(p.life<=0)sparks.splice(i,1)}ctx.globalAlpha=1;raf=requestAnimationFrame(frame)}
- function stop(){if(!active)return;active=false;cancelAnimationFrame(raf);rockets=[];sparks=[];ctx.clearRect(0,0,w,h);root.hidden=true;window.removeEventListener('resize',resize);try{localStorage.setItem(key,'1')}catch(e){}}
- close.addEventListener('click',stop);window.addEventListener('resize',resize);resize();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){launch();raf=requestAnimationFrame(frame)}
- close.focus();
+ function launch(){const x=w*(.12+Math.random()*.76);rockets.push({x,y:h+8,tx:x+(Math.random()-.5)*w*.22,ty:h*(.12+Math.random()*.43),speed:6+Math.random()*2.5,trail:[]})}
+ function boomSound(){
+  if(!soundOn||!audio)return;
+  const now=audio.currentTime;
+  const n=Math.floor(audio.sampleRate*.32),buf=audio.createBuffer(1,n,audio.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<n;i++){const fade=Math.pow(1-i/n,2.4);data[i]=(Math.random()*2-1)*fade}
+  const noise=audio.createBufferSource();noise.buffer=buf;
+  const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(1500,now);filter.frequency.exponentialRampToValueAtTime(120,now+.3);
+  const gain=audio.createGain();gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.42,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.32);
+  noise.connect(filter);filter.connect(gain);gain.connect(audio.destination);noise.start(now);noise.stop(now+.34);
+  const osc=audio.createOscillator(),og=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(95+Math.random()*35,now);osc.frequency.exponentialRampToValueAtTime(38,now+.28);og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(.24,now+.01);og.gain.exponentialRampToValueAtTime(.0001,now+.3);osc.connect(og);og.connect(audio.destination);osc.start(now);osc.stop(now+.31);
+ }
+ function burst(x,y){boomSound();const color=colors[Math.floor(Math.random()*colors.length)],count=105+Math.floor(Math.random()*45);for(let i=0;i<count;i++){const a=Math.PI*2*i/count+Math.random()*.1,v=1.8+Math.random()*5.4;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:65+Math.random()*42,max:107,color:Math.random()<.13?'#fff':color,size:1.5+Math.random()*2.7,drag:.982+Math.random()*.009})}}
+ function frame(t){if(!active)return;if(t-last>330){launch();if(Math.random()>.35)launch();last=t}ctx.clearRect(0,0,w,h);
+  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y-=r.speed;r.x+=(r.tx-r.x)*.018;r.trail.push({x:r.x,y:r.y});if(r.trail.length>11)r.trail.shift();ctx.strokeStyle='rgba(255,224,158,.95)';ctx.lineWidth=2.4;ctx.shadowBlur=12;ctx.shadowColor='#f3c66e';ctx.beginPath();r.trail.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.shadowBlur=0;if(r.y<=r.ty){burst(r.x,r.y);rockets.splice(i,1)}}
+  for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vx*=p.drag;p.vy=p.vy*p.drag+.045;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=9;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();if(p.life<=0)sparks.splice(i,1)}ctx.globalAlpha=1;ctx.shadowBlur=0;raf=requestAnimationFrame(frame)}
+ function stop(){if(!active)return;active=false;cancelAnimationFrame(raf);rockets=[];sparks=[];ctx.clearRect(0,0,w,h);root.hidden=true;window.removeEventListener('resize',resize);try{localStorage.setItem(key,'1')}catch(e){}if(audio){audio.close().catch(()=>{});audio=null}}
+ soundButton.addEventListener('click',async()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();await audio.resume();soundOn=true;soundButton.textContent='SON ACTIVÉ';soundButton.disabled=true;soundButton.style.opacity='.75'}catch(e){soundButton.textContent='SON INDISPONIBLE'}});
+ close.addEventListener('click',stop);window.addEventListener('resize',resize);resize();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){launch();launch();raf=requestAnimationFrame(frame)}close.focus();
 })();
 </script>
 </body></html>

@@ -1964,7 +1964,7 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
 (function(){
  const root=document.getElementById('adf-newyear'),close=document.getElementById('adf-newyear-close'),canvas=document.getElementById('adf-newyear-canvas');
  if(!root||!close||!canvas)return;
- const key='adf_newyear_2027_seen';let seen=false;try{seen=localStorage.getItem(key)==='1'}catch(e){}if(seen)return;
+ const key='adf_newyear_2027_seen_v2';let seen=false;try{seen=localStorage.getItem(key)==='1'}catch(e){}if(seen)return;
  root.hidden=false;
  const ctx=canvas.getContext('2d');if(!ctx)return;
  let w=0,h=0,raf=0,active=true,last=0,rockets=[],sparks=[],audio=null,soundOn=false,audioStarting=false;

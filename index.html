@@ -68,7 +68,7 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 <style id="adf-newyear-style">
 #adf-newyear{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(18,11,7,.82);overflow:hidden}
 #adf-newyear[hidden]{display:none}
-#adf-newyear canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#adf-newyear canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:screen;opacity:.9}
 #adf-newyear .adf-newyear-card{position:relative;z-index:2;width:min(570px,100%);box-sizing:border-box;padding:34px 32px 28px;text-align:center;color:#f6ead1;background:linear-gradient(145deg,#49301f,#2b1b12);border:2px solid #c79a51;border-radius:20px;box-shadow:0 18px 70px #0009,inset 0 0 0 5px rgba(225,190,126,.08);font-family:Georgia,'Times New Roman',serif}
 #adf-newyear .adf-newyear-mark{width:54px;height:54px;margin:0 auto 15px;border:1px solid #d5ad65;border-radius:50%;display:grid;place-items:center;color:#e6c27c;font-size:26px}
 #adf-newyear h2{margin:0 0 8px;font-size:clamp(29px,5vw,41px);font-weight:600;letter-spacing:.5px;color:#f2d69d}
@@ -1957,22 +1957,22 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
   <h2 id="adf-newyear-title">Bonne année&nbsp;!</h2>
   <div class="adf-newyear-year">2027</div>
   <p>Toute l’équipe d’Archives de France vous souhaite une merveilleuse année, remplie de bonheur, de santé, de découvertes et de belles trouvailles généalogiques.</p>
-  <div class="adf-newyear-actions"><button type="button" class="adf-newyear-sound" id="adf-newyear-sound">ACTIVER LE SON</button><button type="button" id="adf-newyear-close">FERMER</button></div>
+  <div class="adf-newyear-actions"><button type="button" id="adf-newyear-close">FERMER</button></div>
  </section>
 </div>
 <script id="adf-newyear-script">
 (function(){
- const root=document.getElementById('adf-newyear'),close=document.getElementById('adf-newyear-close'),soundButton=document.getElementById('adf-newyear-sound'),canvas=document.getElementById('adf-newyear-canvas');
- if(!root||!close||!soundButton||!canvas)return;
+ const root=document.getElementById('adf-newyear'),close=document.getElementById('adf-newyear-close'),canvas=document.getElementById('adf-newyear-canvas');
+ if(!root||!close||!canvas)return;
  const key='adf_newyear_2027_seen';let seen=false;try{seen=localStorage.getItem(key)==='1'}catch(e){}if(seen)return;
  root.hidden=false;
  const ctx=canvas.getContext('2d');if(!ctx)return;
- let w=0,h=0,raf=0,active=true,last=0,rockets=[],sparks=[],audio=null,soundOn=false;
+ let w=0,h=0,raf=0,active=true,last=0,rockets=[],sparks=[],audio=null,soundOn=false,audioStarting=false;
  const colors=['#f6d58d','#fff0d2','#dba64e','#f7e8b8','#bd8040','#ffffff'];
  function resize(){const d=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
  function launch(){const x=w*(.12+Math.random()*.76);rockets.push({x,y:h+8,tx:x+(Math.random()-.5)*w*.22,ty:h*(.12+Math.random()*.43),speed:6+Math.random()*2.5,trail:[]})}
  function boomSound(){
-  if(!soundOn||!audio)return;
+  if(!audio||audio.state!=='running')return;
   const now=audio.currentTime;
   const n=Math.floor(audio.sampleRate*.32),buf=audio.createBuffer(1,n,audio.sampleRate),data=buf.getChannelData(0);
   for(let i=0;i<n;i++){const fade=Math.pow(1-i/n,2.4);data[i]=(Math.random()*2-1)*fade}
@@ -1986,8 +1986,11 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  function frame(t){if(!active)return;if(t-last>330){launch();if(Math.random()>.35)launch();last=t}ctx.clearRect(0,0,w,h);
   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y-=r.speed;r.x+=(r.tx-r.x)*.018;r.trail.push({x:r.x,y:r.y});if(r.trail.length>11)r.trail.shift();ctx.strokeStyle='rgba(255,224,158,.95)';ctx.lineWidth=2.4;ctx.shadowBlur=12;ctx.shadowColor='#f3c66e';ctx.beginPath();r.trail.forEach((p,j)=>j?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.shadowBlur=0;if(r.y<=r.ty){burst(r.x,r.y);rockets.splice(i,1)}}
   for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.vx*=p.drag;p.vy=p.vy*p.drag+.045;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=9;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();if(p.life<=0)sparks.splice(i,1)}ctx.globalAlpha=1;ctx.shadowBlur=0;raf=requestAnimationFrame(frame)}
- function stop(){if(!active)return;active=false;cancelAnimationFrame(raf);rockets=[];sparks=[];ctx.clearRect(0,0,w,h);root.hidden=true;window.removeEventListener('resize',resize);try{localStorage.setItem(key,'1')}catch(e){}if(audio){audio.close().catch(()=>{});audio=null}}
- soundButton.addEventListener('click',async()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();await audio.resume();soundOn=true;soundButton.textContent='SON ACTIVÉ';soundButton.disabled=true;soundButton.style.opacity='.75'}catch(e){soundButton.textContent='SON INDISPONIBLE'}});
+ function stop(){if(!active)return;active=false;cancelAnimationFrame(raf);rockets=[];sparks=[];ctx.clearRect(0,0,w,h);root.hidden=true;window.removeEventListener('resize',resize);window.removeEventListener('pointerdown',resumeAudio);window.removeEventListener('touchstart',resumeAudio);window.removeEventListener('keydown',resumeAudio);try{localStorage.setItem(key,'1')}catch(e){}if(audio){audio.close().catch(()=>{});audio=null}}
+ async function startAudio(){if(!active||audioStarting)return;audioStarting=true;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state!=='running')await audio.resume();soundOn=audio.state==='running'}catch(e){}finally{audioStarting=false}}
+ startAudio();
+ const resumeAudio=()=>{if(active&&audio&&audio.state!=='running')startAudio()};
+ window.addEventListener('pointerdown',resumeAudio,{passive:true});window.addEventListener('touchstart',resumeAudio,{passive:true});window.addEventListener('keydown',resumeAudio);
  close.addEventListener('click',stop);window.addEventListener('resize',resize);resize();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){launch();launch();raf=requestAnimationFrame(frame)}close.focus();
 })();
 </script>

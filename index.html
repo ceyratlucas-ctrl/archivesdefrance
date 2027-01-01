@@ -1160,7 +1160,7 @@ async function adminStatsLoad(){
  adfStatsBusy=true;
  const target=$('adf-owner-stats-kpis'),lists=$('adf-owner-stats-lists'),updated=$('adf-owner-stats-updated');
  try{
-  const data=await userCloud('site_stats',{},true);
+  const data=await userCloud('site_stats',{siteKey:'production'},true);
   const escStat=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=v=>new Intl.NumberFormat('fr-FR').format(Number(v||0));
   const card=(label,value,note='')=>'<div class="adf-stat-card"><div class="adf-stat-label">'+label+'</div><div class="adf-stat-value">'+num(value)+'</div>'+(note?'<div class="adf-stat-note">'+note+'</div>':'')+'</div>';
@@ -1171,7 +1171,7 @@ async function adminStatsLoad(){
   const list=(title,rows)=>'<div class="adf-stats-list"><h4>'+title+'</h4>'+(rows?.length?rows.map(row=>'<div class="adf-stats-row"><span>'+escStat(row.label)+'</span><strong>'+num(row.count)+'</strong></div>').join(''):'<div class="note">Pas encore de données.</div>')+'</div>';
   lists.innerHTML=list('Appareils',data.devices)+list('Origine des visites',data.referrers);
   const date=new Date(data.generatedAt);
-  updated.textContent='Dernière mise à jour : '+date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(data.sampleLimited?' · Affichage limité aux 20 000 dernières visites sur 30 jours.':'');
+  updated.textContent='Dernière mise à jour : '+date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  }catch(err){updated.textContent='Impossible de charger les statistiques : '+(err.message||err);target.innerHTML='';lists.innerHTML=''}
  finally{adfStatsBusy=false}
 }

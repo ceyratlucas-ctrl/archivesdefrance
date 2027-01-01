@@ -82,6 +82,20 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 @media(max-width:480px){#adf-newyear .adf-newyear-card{padding:28px 19px 23px}#adf-newyear p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#adf-newyear canvas{display:none}}
 </style>
+<style id="adf-owner-stats-style">
+#adf-owner-stats .adf-stats-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+#adf-owner-stats .adf-stat-card{padding:14px 15px;border:1px solid #d9c7a8;border-radius:12px;background:#fbf7ef;min-width:0}
+#adf-owner-stats .adf-stat-label{font:600 11px/1.4 Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#806342}
+#adf-owner-stats .adf-stat-value{font:700 29px/1.2 Georgia,serif;color:#3e2b1d;margin-top:6px;overflow-wrap:anywhere}
+#adf-owner-stats .adf-stat-note{font:12px/1.4 Arial,sans-serif;color:#887966;margin-top:4px}
+#adf-owner-stats .adf-stats-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+#adf-owner-stats .adf-stats-list{padding:14px;border:1px solid #e1d5c2;border-radius:10px;background:#fffdf8}
+#adf-owner-stats .adf-stats-list h4{margin:0 0 10px;color:#4b3324}
+#adf-owner-stats .adf-stats-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee6d9;font:13px/1.4 Arial,sans-serif;color:#554536}
+#adf-owner-stats .adf-stats-row:last-child{border-bottom:0}
+#adf-owner-stats .adf-stats-row span:first-child{overflow-wrap:anywhere}
+#adf-owner-stats .adf-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3e9b65;margin-right:7px;box-shadow:0 0 0 3px #3e9b6522}
+</style>
 </head><body>
 
 <!-- Maintenance temporaire de 30 minutes -->
@@ -205,7 +219,16 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
 <div id="a-del" class="hidden"><div class="act"><button class="btn sec" type="button" data-go="del">Rechercher un acte</button></div></div>
 <h4>Ajouter des photos à la mémoire des communes</h4><p class="sub">Ajoute une ou plusieurs photographies ou cartes postales anciennes. Elles apparaîtront dans la galerie de la fiche de la commune.</p><form id="f-photo" autocomplete="off"><div class="grid"><div><label>Région</label><div class="cb" id="p-region"></div></div><div><label>Département</label><div class="cb" id="p-dept"></div><small class="note">Choisis un département dans la liste ou écris son nom ou son numéro.</small></div><div><label>Commune</label><div class="cb" id="p-commune"></div></div><div><label>Année</label><input id="p-year" type="number" min="1000" max="2100" placeholder="Ex. 1920"></div><div class="full"><label>Titre / légende courte</label><input id="p-title" placeholder="Ex. Le pont sur la Vienne"></div><div class="full"><label>Description</label><input id="p-caption" placeholder="Ex. Vue ancienne du pont et des quais"></div><div class="full"><label>Fichier image</label><input id="p-image" type="file" accept="image/*" required><small class="note" id="p-image-info">L’image originale sera conservée.</small></div></div><div class="act"><button class="btn" id="p-save">Ajouter à la galerie</button><span class="note" id="p-status"></span></div></form>
 <h4>Dernier document ajouté</h4><div id="a-list"></div>
-<div id="a-users" class="hidden"><h4>Personnes autorisées</h4><form id="f-user" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="u-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input id="u-pw" type="password" required></div></div><div class="act"><button class="btn">Ajouter cette personne</button><span class="note" id="u-ok"></span></div></form><div id="u-list" style="margin-top:14px"></div></div><div id="a-owner-reviews" class="panel hidden" style="margin:16px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Gestion des avis</h3><p class="sub" style="margin:5px 0 0">Espace réservé au propriétaire · Répondre aux témoignages publiés.</p></div><button type="button" class="btn sec" id="a-owner-reviews-refresh">Actualiser</button></div><div id="a-owner-reviews-list" style="margin-top:16px"><div class="empty">Chargement des avis…</div></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Score cumulé par personne : actes et photos, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div></div></div></section>
+<div id="a-users" class="hidden"><h4>Personnes autorisées</h4><form id="f-user" autocomplete="off"><div class="grid"><div><label>Identifiant</label><input id="u-log" required autocapitalize="off"></div><div><label>Mot de passe</label><input id="u-pw" type="password" required></div></div><div class="act"><button class="btn">Ajouter cette personne</button><span class="note" id="u-ok"></span></div></form><div id="u-list" style="margin-top:14px"></div></div><div id="a-owner-reviews" class="panel hidden" style="margin:16px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Gestion des avis</h3><p class="sub" style="margin:5px 0 0">Espace réservé au propriétaire · Répondre aux témoignages publiés.</p></div><button type="button" class="btn sec" id="a-owner-reviews-refresh">Actualiser</button></div><div id="a-owner-reviews-list" style="margin-top:16px"><div class="empty">Chargement des avis…</div></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Score cumulé par personne : actes et photos, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div><div id="adf-owner-stats" class="panel hidden" style="margin:16px 0">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div><h3 style="margin:0">Statistiques du site</h3><p class="sub" style="margin:5px 0 0"><span class="adf-live-dot"></span>Mesures du site officiel · Actualisation automatique toutes les 15 secondes</p></div>
+  <button type="button" class="btn sec" id="adf-owner-stats-refresh">Actualiser</button>
+ </div>
+ <div id="adf-owner-stats-updated" class="note" style="margin-top:12px">Chargement des statistiques…</div>
+ <div id="adf-owner-stats-kpis" class="adf-stats-kpis"><div class="adf-stat-card">Chargement…</div></div>
+ <div id="adf-owner-stats-lists" class="adf-stats-lists"></div>
+ <p class="note" style="margin:12px 0 0">Statistiques pseudonymisées : aucun nom, adresse e-mail ni adresse IP n’est enregistré. Un visiteur actif correspond à une session ayant envoyé un signal au cours des 2 dernières minutes.</p>
+</div></div></div></section>
 
 <section id="p-del" class="hidden"><button class="back" data-go="admin">← Retour</button><div class="panel"><h2>Rechercher un acte</h2><p class="sub">Renseignez un ou plusieurs critères, consultez la fiche, puis choisissez de modifier ou supprimer l’acte.</p>
 <form id="f-del" autocomplete="off"><div class="search-section"><h3>Document et référence</h3><p>Recherchez par type de document, date ou numéro d’identification.</p><div class="grid"><div><label>Type d’acte</label><select id="d-type"><option value="">Tous les types</option><option>Naissance</option><option>Mariage</option><option>Décès</option><option>Baptême</option><option>Sépulture</option></select></div><div><label>Prénom</label><input id="d-pre"></div><div><label>Nom</label><input id="d-nom"></div><div><label>Département</label><input id="d-dep" placeholder="Nom ou code du département"></div><div><label>Commune</label><input id="d-com"></div><div><label>Pays de naissance</label><input id="d-pays" placeholder="Ex. Italie"></div><div><label>Date</label><input id="d-date" placeholder="Année ou date (ex. 1905)"></div><div><label>ID de l’acte</label><input id="d-id" type="number" min="1" step="1" placeholder="Ex. 125"></div></div></div><div class="act"><button class="btn">Rechercher</button><span class="note" id="d-n"></span></div></form><div id="d-res" style="margin-top:18px"></div></div></section>
@@ -427,7 +450,7 @@ if(contactForm) contactForm.addEventListener('submit',async e=>{
 const pages=['home','geo','id','photo','other','history','contact','map','family','account','avis','admin','del'];let session=null,adminSecret='',contributorPassword='';
 const cnt=async()=>{const el=$('st-a');try{el.textContent='…';const url=SUPABASE_URL+'/rest/v1/actes?select=id&public_visible=eq.true';const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,Prefer:'count=exact',Range:'0-0','Range-Unit':'items','Cache-Control':'no-cache','Pragma':'no-cache'};const r=await fetch(url,{method:'GET',cache:'no-store',headers});if(!r.ok)throw new Error('Lecture Supabase HTTP '+r.status);const range=r.headers.get('content-range')||'';const match=range.match(/\/(\d+)$/);if(!match)throw new Error('Nombre total indisponible');const total=Number(match[1]);el.textContent=total.toLocaleString('fr-FR');el.removeAttribute('title')}catch(e){el.textContent='—';el.title='Erreur de chargement du compteur : '+(e&&e.message||e);}};
 let curPage='home',lastRes=null,restoring=false;
-const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;if(prev==='family'&&p!=='family')resetFamilySearch();curPage=p;if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0);}
+const SCR={};let navDepth=0;function show(p,fh){if(p==='del'&&!session)p='admin';const prev=curPage;SCR[prev]=window.scrollY||0;if(prev==='family'&&p!=='family')resetFamilySearch();curPage=p;if(window.adfTrackPage)window.adfTrackPage(p);if(p!=='admin'&&p!=='del'){session=null;adminSecret=''}pages.forEach(x=>$('p-'+x).classList.toggle('hidden',x!==p));scrollTo(0,SCR[p]||0);if((prev==='admin'||prev==='del')&&p!=='admin'&&p!=='del'){try{resetAdmin()}catch{}}if(prev==='del'&&p!=='del'){try{resetDel()}catch{}}if(p==='home'){try{resetSearch()}catch{}cnt()}if(p==='admin')adminInit();if(p==='map')setTimeout(()=>initArchiveMap(),0);if(p==='history')setTimeout(()=>historyInit(),0);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();show(b.dataset.go)}});
 
 /* Comptes personnels des visiteurs : authentification Supabase */
@@ -1131,10 +1154,33 @@ $('a-owner-reviews-list').addEventListener('click',async e=>{
   button.textContent='Réponse enregistrée';await adminAvisLoad();
  }catch(err){alert('Impossible d’enregistrer la réponse : '+(err.message||err));button.disabled=false;button.textContent='Publier la réponse'}
 });
+let adfStatsTimer=null,adfStatsBusy=false;
+async function adminStatsLoad(){
+ if(session?.role!=='owner'||adfStatsBusy)return;
+ adfStatsBusy=true;
+ const target=$('adf-owner-stats-kpis'),lists=$('adf-owner-stats-lists'),updated=$('adf-owner-stats-updated');
+ try{
+  const data=await userCloud('site_stats',{siteKey:'production'},true);
+  const escStat=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num=v=>new Intl.NumberFormat('fr-FR').format(Number(v||0));
+  const card=(label,value,note='')=>'<div class="adf-stat-card"><div class="adf-stat-label">'+label+'</div><div class="adf-stat-value">'+num(value)+'</div>'+(note?'<div class="adf-stat-note">'+note+'</div>':'')+'</div>';
+  target.innerHTML=
+   card('En direct · visiteurs',data.activeVisitors,'Sessions actives : '+num(data.activeSessions))+
+   card('Visiteurs · 24 h',data.visitors24h)+
+   card('Visiteurs · 30 jours',data.visitors30d);
+  const list=(title,rows)=>'<div class="adf-stats-list"><h4>'+title+'</h4>'+(rows?.length?rows.map(row=>'<div class="adf-stats-row"><span>'+escStat(row.label)+'</span><strong>'+num(row.count)+'</strong></div>').join(''):'<div class="note">Pas encore de données.</div>')+'</div>';
+  lists.innerHTML=list('Pages les plus consultées',data.topPages)+list('Appareils',data.devices)+list('Origine des visites',data.referrers);
+  const date=new Date(data.generatedAt);
+  updated.textContent='Dernière mise à jour : '+date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(data.sampleLimited?' · Affichage limité aux 20 000 dernières visites sur 30 jours.':'');
+ }catch(err){updated.textContent='Impossible de charger les statistiques : '+(err.message||err);target.innerHTML='';lists.innerHTML=''}
+ finally{adfStatsBusy=false}
+}
+$('adf-owner-stats-refresh').addEventListener('click',adminStatsLoad);
 async function adminInit(){
+ if(!session&&adfStatsTimer){clearInterval(adfStatsTimer);adfStatsTimer=null}
  $('a-lock').classList.toggle('hidden',!!session);$('a-main').classList.toggle('hidden',!session);$('a-msg').textContent='Accès réservé aux personnes autorisées.';
  if(session){const o=session.role==='owner';$('a-who').textContent=session.login+(o?' (propriétaire)':'');$('a-users').classList.toggle('hidden',!o);$('a-del').classList.toggle('hidden',!session);
-  $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o){userList();$('a-owner-reviews').classList.remove('hidden');adminAvisLoad()}else{$('a-owner-reviews').classList.add('hidden')}}}
+  $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o){userList();$('a-owner-reviews').classList.remove('hidden');adminAvisLoad();$('adf-owner-stats').classList.remove('hidden');adminStatsLoad();if(!adfStatsTimer)adfStatsTimer=setInterval(adminStatsLoad,15000)}else{$('a-owner-reviews').classList.add('hidden');$('adf-owner-stats').classList.add('hidden');if(adfStatsTimer){clearInterval(adfStatsTimer);adfStatsTimer=null}}}}
 $('f-lock').onsubmit=async e=>{e.preventDefault();const l=$('a-log').value.trim().toLowerCase(),pw=$('a-pw').value;let ok=null;
  try{if(l===OWNER.login){if(await sha(OWNER.salt+pw)===OWNER.hash)ok={login:l,role:'owner'}}
   else{const result=await userCloud('user_login',{login:l,password:pw});if(result.user)ok={login:result.user.login,role:'user'}}}
@@ -1984,6 +2030,35 @@ let adfMapFullActs=null,adfMapFullActsPending=null;async function adfMapRenderAc
  const resumeAudio=()=>{if(active&&audio&&audio.state!=='running')startAudio()};
  window.addEventListener('pointerdown',resumeAudio,{passive:true});window.addEventListener('touchstart',resumeAudio,{passive:true});window.addEventListener('keydown',resumeAudio);
  close.addEventListener('click',stop);window.addEventListener('resize',resize);resize();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){launch();launch();raf=requestAnimationFrame(frame)}close.focus();
+})();
+</script>
+<script id="adf-production-analytics">
+(function(){
+ if(!['archivesdefrance.vercel.app','www.archivesdefrance.vercel.app'].includes(location.hostname))return;
+ const endpoint='https://mnxiffbjylkqmieidtci.supabase.co/functions/v1/rapid-responder';
+ const makeId=()=>crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+ let visitorId,sessionId;
+ try{visitorId=localStorage.getItem('adf_production_visitor_v1');if(!visitorId){visitorId=makeId();localStorage.setItem('adf_production_visitor_v1',visitorId)}}catch(e){visitorId=makeId()}
+ try{sessionId=sessionStorage.getItem('adf_production_session_v1');if(!sessionId){sessionId=makeId();sessionStorage.setItem('adf_production_session_v1',sessionId)}}catch(e){sessionId=makeId()}
+ const ua=navigator.userAgent||'';
+ const deviceType=/ipad|tablet|playbook|silk/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'tablet':(/mobile|iphone|ipod|android/i.test(ua)?'mobile':'desktop');
+ let currentPath=location.pathname||'/';
+ let lastTracked='';
+ let busy=false;
+ let referrerHost='';try{if(document.referrer)referrerHost=new URL(document.referrer).hostname}catch(e){}
+ async function send(action){
+  if(busy)return;busy=true;
+  try{await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({action,visitorId,sessionId,pagePath:currentPath,referrerHost,deviceType})})}catch(e){}
+  finally{busy=false}
+ }
+ window.adfTrackPage=function(section){
+  currentPath=(location.pathname||'/')+'#'+String(section||'home').replace(/[^a-z0-9_-]/gi,'').slice(0,50);
+  if(lastTracked===currentPath)return;
+  lastTracked=currentPath;send('site_track');
+ };
+ window.adfTrackPage(window.curPage||'home');
+ setInterval(()=>send('site_ping'),30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)send('site_ping')});
 })();
 </script>
 </body></html>

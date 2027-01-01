@@ -1167,7 +1167,6 @@ async function adminStatsLoad(){
   target.innerHTML=
    card('En direct · visiteurs',data.activeVisitors,'Sessions actives : '+num(data.activeSessions))+
    card('Visiteurs · 24 h',data.visitors24h)+
-   card('Visiteurs · 30 jours',data.visitors30d)+
    card('Visiteurs · 30 jours',data.visitors30d);
   const list=(title,rows)=>'<div class="adf-stats-list"><h4>'+title+'</h4>'+(rows?.length?rows.map(row=>'<div class="adf-stats-row"><span>'+escStat(row.label)+'</span><strong>'+num(row.count)+'</strong></div>').join(''):'<div class="note">Pas encore de données.</div>')+'</div>';
   lists.innerHTML=list('Pages les plus consultées',data.topPages)+list('Appareils',data.devices)+list('Origine des visites',data.referrers);

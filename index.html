@@ -176,7 +176,7 @@ html.adf-act-loading body>*:not(#adf-act-loader){visibility:hidden!important}
  <div id="adf-owner-stats-updated" class="note" style="margin-top:12px">Chargement des statistiques…</div>
  <div id="adf-owner-stats-kpis" class="adf-stats-kpis"><div class="adf-stat-card">Chargement…</div></div>
  <div id="adf-owner-stats-lists" class="adf-stats-lists"></div>
- <p class="note" style="margin:12px 0 0">Statistiques anonymes : aucun nom, adresse e-mail ni adresse IP n’est enregistré. Un visiteur actif correspond à une session ayant envoyé un signal au cours des 2 dernières minutes.</p>
+ <p class="note" style="margin:12px 0 0">Statistiques pseudonymisées : aucun nom, adresse e-mail ni adresse IP n’est enregistré. Un visiteur actif correspond à une session ayant envoyé un signal au cours des 2 dernières minutes.</p>
 </div><div id="a-owner-reviews" class="panel hidden" style="margin:16px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Gestion des avis</h3><p class="sub" style="margin:5px 0 0">Espace réservé au propriétaire · Répondre aux témoignages publiés.</p></div><button type="button" class="btn sec" id="a-owner-reviews-refresh">Actualiser</button></div><div id="a-owner-reviews-list" style="margin-top:16px"><div class="empty">Chargement des avis…</div></div></div><div class="panel" style="margin:12px 0"><h3>Classement des contributeurs</h3><p class="sub">Score cumulé par personne : actes et photos, du plus actif au moins actif.</p><div id="a-ranking"><div class="empty">Chargement du classement…</div></div></div></div></div></section>
 
 <section id="p-del" class="hidden"><button class="back" data-go="admin">← Retour</button><div class="panel"><h2>Rechercher un acte</h2><p class="sub">Renseignez un ou plusieurs critères, consultez la fiche, puis choisissez de modifier ou supprimer l’acte.</p>
@@ -1203,6 +1203,7 @@ async function adminStatsLoad(){
 }
 $('adf-owner-stats-refresh').addEventListener('click',adminStatsLoad);
 async function adminInit(){
+ if(!session&&adfStatsTimer){clearInterval(adfStatsTimer);adfStatsTimer=null}
  $('a-lock').classList.toggle('hidden',!!session);$('a-main').classList.toggle('hidden',!session);$('a-msg').textContent='Accès réservé aux personnes autorisées.';
  if(session){const o=session.role==='owner';$('a-who').textContent=session.login+(o?' (propriétaire)':'');$('a-users').classList.toggle('hidden',!o);$('a-del').classList.toggle('hidden',!session);
   $('a-mem').textContent='Archives partagées : Supabase. Les nouvelles publications sont visibles par tous.';adminList();adminRanking();if(o){userList();$('a-owner-reviews').classList.remove('hidden');adminAvisLoad();$('adf-owner-stats').classList.remove('hidden');adminStatsLoad();if(!adfStatsTimer)adfStatsTimer=setInterval(adminStatsLoad,15000)}else{$('a-owner-reviews').classList.add('hidden');$('adf-owner-stats').classList.add('hidden');if(adfStatsTimer){clearInterval(adfStatsTimer);adfStatsTimer=null}}}}
